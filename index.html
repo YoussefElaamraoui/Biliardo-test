@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Traiettorie biliardo</title>
+<style>
+:root{--bg:#07110c;--ink:#eaf3ee;--acc:#ffd400}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif;overflow:hidden}
+#wrap{position:fixed;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:0}
+#view{max-width:100%;max-height:100%;touch-action:none;display:block}
+#status{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.pill{background:#000b;padding:4px 10px;border-radius:99px;font-size:13px}
+.ok{color:#7dffb0}.no{color:#ff8a7a}
+#hint{position:absolute;bottom:12px;left:12px;right:12px;text-align:center;background:#000c;padding:8px 12px;border-radius:10px;pointer-events:none}
+#bar{display:flex;gap:6px;flex-wrap:wrap;padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom));background:#030806}
+button,.btn{background:#1b2a23;color:var(--ink);border:0;border-radius:10px;padding:10px 12px;font:inherit;min-height:44px;cursor:pointer}
+button.on{background:var(--acc);color:#000}
+.btn.range{display:flex;align-items:center;gap:8px;flex:1;min-width:200px}
+input[type=range]{flex:1}
+</style></head><body>
+<div id="wrap">
+ <div id="stage">
+  <canvas id="view" width="640" height="360"></canvas>
+  <div id="status"><span class="pill no" id="sT">Tavolo</span><span class="pill no" id="sC">Bianca</span><span class="pill no" id="sS">Stecca</span><span class="pill" id="sF"></span></div>
+  <div id="hint">Premi «Fotocamera», inquadra tutto il tavolo, poi tocca il panno.</div>
+ </div>
+ <div id="bar">
+  <button id="bCam">Fotocamera</button>
+  <label class="btn">Video di prova<input id="fVid" type="file" accept="video/*" hidden></label>
+  <button id="bOri">Tavolo: verticale</button>
+  <button id="bBnc">Sponde: 3</button>
+  <button id="bDbg">Debug</button>
+  <label class="btn range">Tolleranza colore<input id="rTol" type="range" min="6" max="40" value="16"></label>
+ </div>
+</div>
+<video id="vid" playsinline muted loop hidden></video>
+<script>
+{
+const $=id=>document.getElementById(id);
+const vid=$('vid'),view=$('view'),vx=view.getContext('2d');
+const sm=document.createElement('canvas'),sx=sm.getContext('2d',{willReadFrequently:true});
+const W=240;                 // processing width (px)
+const R=0.0225,PR=0.055;     // ball radius, pocket capture radius (table short side = 1)
+let H=0,K=1,feltHue=null,feltSat=0,tol=16,vertical=true,bounces=3,debug=false;
+let corners=null,cueS=null,dirS=null,seenAt=0,frames=0,fpsT=performance.now();
+let felt,inside,dbgScores=null,lastImg=null;
+
+// ---------- math ----------
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
+const norm=a=>{const l=Math.hypot(a[0],a[1])||1;return [a[0]/l,a[1]/l]};
+function solve(A,b){const n=b.length;A=A.map((r,i)=>[...r,b[i]]);
+ for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;
+  [A[c],A[p]]=[A[p],A[c]];
+  for(let r=0;r<n;r++){if(r===c)continue;const f=A[r][c]/A[c][c];for(let k=c;k<=n;k++)A[r][k]-=f*A[c][k]}}
+ return A.map((r,i)=>r[n]/r[i])}
+function homog(s,d){const A=[],b=[];
+ for(let i=0;i<4;i++){const [x,y]=s[i],[u,v]=d[i];
+  A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v)}
+ return [...solve(A,b),1]}
+const ap=(m,[x,y])=>{const w=m[6]*x+m[7]*y+m[8];return [(m[0]*x+m[1]*y+m[2])/w,(m[3]*x+m[4]*y+m[5])/w]};
+function hsv(r,g,b){const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;
+ if(d){h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}
+ return [h,mx?d/mx:0,mx/255]}
+
+// ---------- connected components (4-neighbour) ----------
+function comps(mask,minA){const n=W*H,lab=new Int32Array(n),st=new Int32Array(n),out=[];let id=0;
+ for(let i=0;i<n;i++){if(!mask[i]||lab[i])continue;id++;let sp=0;st[sp++]=i;lab[i]=id;
+  let a=0,sx_=0,sy_=0,x0=W,x1=0,y0=H,y1=0,smin=1e9,smax=-1e9,dmin=1e9,dmax=-1e9,TL,BR,TR,BL;
+  while(sp){const j=st[--sp],x=j%W,y=(j/W)|0;a++;sx_+=x;sy_+=y;
+   if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+   const s=x+y,d=x-y;if(s<smin){smin=s;TL=[x,y]}if(s>smax){smax=s;BR=[x,y]}if(d>dmax){dmax=d;TR=[x,y]}if(d<dmin){dmin=d;BL=[x,y]}
+   if(x>0&&mask[j-1]&&!lab[j-1]){lab[j-1]=id;st[sp++]=j-1}
+   if(x<W-1&&mask[j+1]&&!lab[j+1]){lab[j+1]=id;st[sp++]=j+1}
+   if(y>0&&mask[j-W]&&!lab[j-W]){lab[j-W]=id;st[sp++]=j-W}
+   if(y<H-1&&mask[j+W]&&!lab[j+W]){lab[j+W]=id;st[sp++]=j+W}}
+  if(a>=minA)out.push({a,cx:sx_/a,cy:sy_/a,x0,x1,y0,y1,q:[TL,TR,BR,BL]})}
+ return out}
+
+// ---------- table geometry ----------
+const dims=()=>vertical?[1,2]:[2,1];
+function pockets(){const [tw,th]=dims(),p=[[0,0],[tw,0],[0,th],[tw,th]];
+ if(vertical)p.push([0,th/2],[tw,th/2]);else p.push([tw/2,0],[tw/2,th]);return p}
+function quadOk(q){let sign=0,area=0;
+ for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4],c=q[(i+2)%4];
+  const cr=(b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]);
+  if(sign&&Math.sign(cr)!==sign)return false;sign=Math.sign(cr);area+=a[0]*b[1]-b[0]*a[1]}
+ return Math.abs(area)/2>0.12*W*H}
+
+// ---------- trajectory (table coords) ----------
+function hitT(p,d,b,rr){const f=[p[0]-b[0],p[1]-b[1]],bq=dot(f,d),c=dot(f,f)-rr*rr,disc=bq*bq-c;
+ if(c<=0||disc<0)return Infinity;const t=-bq-Math.sqrt(disc);return t>1e-6?t:Infinity}
+function pocketOnSeg(p,q){let best=null,bt=2;const s=[q[0]-p[0],q[1]-p[1]],L2=dot(s,s)||1e-9;
+ for(const k of pockets()){const t=Math.max(0,Math.min(1,((k[0]-p[0])*s[0]+(k[1]-p[1])*s[1])/L2));
+  const c=[p[0]+s[0]*t,p[1]+s[1]*t];if(Math.hypot(c[0]-k[0],c[1]-k[1])<PR&&t<bt){bt=t;best={pt:c,pocket:k}}}
+ return best}
+function trace(p,d,balls,n){const [tw,th]=dims(),pts=[p];
+ for(let k=0;k<=n;k++){let t=Infinity,kind=null,bi=-1;
+  if(d[0]>1e-9){const v=(tw-R-p[0])/d[0];if(v<t){t=v;kind='x'}}
+  if(d[0]<-1e-9){const v=(R-p[0])/d[0];if(v<t){t=v;kind='x'}}
+  if(d[1]>1e-9){const v=(th-R-p[1])/d[1];if(v<t){t=v;kind='y'}}
+  if(d[1]<-1e-9){const v=(R-p[1])/d[1];if(v<t){t=v;kind='y'}}
+  balls.forEach((b,i)=>{const v=hitT(p,d,b,2*R);if(v<t){t=v;kind='b';bi=i}});
+  if(!isFinite(t))break;t=Math.max(t,0);
+  const q=[p[0]+d[0]*t,p[1]+d[1]*t],pk=pocketOnSeg(p,q);
+  if(pk){pts.push(pk.pt);return {pts,pocket:pk.pocket}}
+  pts.push(q);
+  if(kind==='b'){const b=balls[bi],nv=norm([b[0]-q[0],b[1]-q[1]]),dn=dot(d,nv);
+   const tan=[d[0]-nv[0]*dn,d[1]-nv[1]*dn],tl=Math.hypot(tan[0],tan[1]);
+   return {pts,ghost:q,obj:trace(b,nv,[],1),tan:tl>0.08?trace(q,norm(tan),[],0):null}}
+  if(kind==='x')d=[-d[0],d[1]];else d=[d[0],-d[1]];p=q}
+ return {pts}}
+
+// ---------- per-frame vision ----------
+function process(){
+ const img=sx.getImageData(0,0,W,H).data,n=W*H;
+ felt=new Uint8Array(n);const hs=new Float32Array(n*3);
+ for(let i=0,j=0;i<n;i++,j+=4){const [h,s,v]=hsv(img[j],img[j+1],img[j+2]);hs[i*3]=h;hs[i*3+1]=s;hs[i*3+2]=v;
+  let dh=Math.abs(h-feltHue);if(dh>180)dh=360-dh;felt[i]=dh<tol&&s>feltSat*0.45&&v>0.12?1:0}
+ // table = largest felt blob
+ const fc=comps(felt,200).sort((a,b)=>b.a-a.a)[0];
+ let tableOk=false;
+ if(fc&&quadOk(fc.q)){
+  corners=corners&&fc.q.every((c,i)=>Math.hypot(c[0]-corners[i][0],c[1]-corners[i][1])<W*0.15)
+   ?corners.map((c,i)=>[c[0]+(fc.q[i][0]-c[0])*0.35,c[1]+(fc.q[i][1]-c[1])*0.35]):fc.q;
+  tableOk=true}
+ setPill('sT',tableOk);
+ if(!tableOk){setPill('sC',false);setPill('sS',false);return null}
+ const [tw,th]=dims(),dst=[[0,0],[tw,0],[tw,th],[0,th]];
+ const Hm=homog(corners,dst),Hi=homog(dst,corners);
+ const rpxAt=(x,y)=>{const P=ap(Hm,[x,y]),a=ap(Hi,[P[0]+R,P[1]]),b=ap(Hi,[P[0],P[1]+R]);
+  return Math.max(Math.hypot(a[0]-x,a[1]-y),Math.hypot(b[0]-x,b[1]-y))};
+ // masks inside the table
+ inside=new Uint8Array(n);const obj=new Uint8Array(n),white=new Uint8Array(n),mg=0.02;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,[u,v]=ap(Hm,[x,y]);
+  if(u<0||v<0||u>tw||v>th)continue;inside[i]=1;
+  if(u<mg||v<mg||u>tw-mg||v>th-mg||felt[i])continue;
+  obj[i]=1;if(hs[i*3+2]>0.62&&hs[i*3+1]<0.28)white[i]=1}
+ const ballLike=(c,lo,hi)=>{const bw=c.x1-c.x0+1,bh=c.y1-c.y0+1,r=rpxAt(c.cx,c.cy),e=Math.PI*r*r;
+  return c.a>=lo*e&&c.a<=hi*e&&Math.max(bw,bh)/Math.min(bw,bh)<1.9&&c.a/(bw*bh)>0.4};
+ // cue ball: whitest round blob, prefer near previous
+ let cue=null,bestD=1e9;
+ const prevImg=cueS?ap(Hi,cueS):null;
+ for(const c of comps(white,3))if(ballLike(c,0.2,2.6)){
+  const d=prevImg?Math.hypot(c.cx-prevImg[0],c.cy-prevImg[1]):-c.a;if(d<bestD){bestD=d;cue=c}}
+ const now=performance.now();
+ if(!cue){const stale=now-seenAt>350;setPill('sC',!stale);setPill('sS',!stale&&!!dirS);
+  if(stale){cueS=null;dirS=null}return {Hm,Hi,balls:[]}}
+ // object balls
+ const balls=[];
+ for(const c of comps(obj,3))if(ballLike(c,0.3,3)&&Math.hypot(c.cx-cue.cx,c.cy-cue.cy)>rpxAt(cue.cx,cue.cy)*1.5)balls.push(ap(Hm,[c.cx,c.cy]));
+ const P=ap(Hm,[cue.cx,cue.cy]);
+ cueS=cueS&&Math.hypot(P[0]-cueS[0],P[1]-cueS[1])<0.15?[cueS[0]+(P[0]-cueS[0])*0.5,cueS[1]+(P[1]-cueS[1])*0.5]:P;
+ seenAt=now;setPill('sC',true);
+ // stick: ray from cue ball with the most non-felt pixels (inside table only)
+ const rb=rpxAt(cue.cx,cue.cy),r0=rb*1.8,r1=r0+Math.max(22,rb*8),sc=[];
+ for(let a=0;a<360;a+=3){const ca=Math.cos(a*Math.PI/180),sa=Math.sin(a*Math.PI/180);let ins=0,nf=0;
+  for(let d=r0;d<r1;d++){const x=Math.round(cue.cx+ca*d),y=Math.round(cue.cy+sa*d);
+   if(x<0||y<0||x>=W||y>=H)break;const i=y*W+x;if(!inside[i])continue;ins++;if(!felt[i])nf++}
+  sc.push(ins>=10?nf/ins:0)}
+ dbgScores={sc,cx:cue.cx,cy:cue.cy,r0,r1};
+ let bi=0;sc.forEach((s,i)=>{if(s>sc[bi])bi=i});
+ if(sc[bi]>0.7){let vx_=0,vy_=0;
+  for(let k=-4;k<=4;k++){const i=(bi+k+120)%120;if(sc[i]>sc[bi]-0.12){const a=i*3*Math.PI/180;vx_+=Math.cos(a)*sc[i];vy_+=Math.sin(a)*sc[i]}}
+  const sd=norm([-vx_,-vy_]),Q=ap(Hm,[cue.cx+sd[0]*4,cue.cy+sd[1]*4]),d=norm([Q[0]-P[0],Q[1]-P[1]]);
+  dirS=dirS&&dot(dirS,d)>0.7?norm([dirS[0]+(d[0]-dirS[0])*0.35,dirS[1]+(d[1]-dirS[1])*0.35]):d;
+  setPill('sS',true)}
+ else{dirS=null;setPill('sS',false)}
+ return {Hm,Hi,balls}}
+
+// ---------- drawing ----------
+function poly(Hi,pts,color,w,dash){if(pts.length<2)return;vx.save();vx.strokeStyle=color;vx.lineWidth=w;vx.lineCap='round';vx.lineJoin='round';
+ vx.setLineDash(dash||[]);vx.shadowColor='#000';vx.shadowBlur=6;vx.beginPath();
+ pts.forEach((p,i)=>{const [x,y]=ap(Hi,p);i?vx.lineTo(x*K,y*K):vx.moveTo(x*K,y*K)});vx.stroke();vx.restore()}
+function ring(Hi,p,r,color,w){const c=ap(Hi,p),e=ap(Hi,[p[0]+r,p[1]]);vx.save();vx.strokeStyle=color;vx.lineWidth=w;
+ vx.beginPath();vx.arc(c[0]*K,c[1]*K,Math.max(4,Math.hypot(e[0]-c[0],e[1]-c[1])*K),0,7);vx.stroke();vx.restore()}
+function render(res){
+ if(!res)return;const {Hi}=res;
+ if(debug){const id=vx.getImageData(0,0,view.width,view.height);/* tint felt */
+  for(let y=0;y<view.height;y+=2)for(let x=0;x<view.width;x+=2){const i=((y/K)|0)*W+((x/K)|0);
+   if(felt&&felt[i]){const j=(y*view.width+x)*4;id.data[j]=0;id.data[j+1]=255}}
+  vx.putImageData(id,0,0);
+  vx.strokeStyle='#0ff';vx.lineWidth=2;vx.beginPath();corners.forEach((c,i)=>i?vx.lineTo(c[0]*K,c[1]*K):vx.moveTo(c[0]*K,c[1]*K));vx.closePath();vx.stroke();
+  if(dbgScores){const {sc,cx,cy,r1}=dbgScores;sc.forEach((s,i)=>{if(s<0.4)return;const a=i*3*Math.PI/180;
+   vx.strokeStyle=`rgba(255,${s>0.7?0:160},0,${s})`;vx.beginPath();vx.moveTo(cx*K,cy*K);vx.lineTo((cx+Math.cos(a)*r1)*K,(cy+Math.sin(a)*r1)*K);vx.stroke()})}
+  res.balls.forEach(b=>ring(Hi,b,R,'#f0f',2))}
+ if(!cueS)return;
+ ring(Hi,cueS,R*1.15,'#fff',2);
+ if(!dirS)return;
+ const tr=trace(cueS,dirS,res.balls,bounces);
+ poly(Hi,tr.pts,'#ffd400',4);
+ if(tr.ghost)ring(Hi,tr.ghost,R,'#ffd400',2);
+ if(tr.tan)poly(Hi,tr.tan.pts,'#ffd400',2,[6,6]);
+ if(tr.obj){poly(Hi,tr.obj.pts,'#ffffff',3);if(tr.obj.pocket)ring(Hi,tr.obj.pocket,PR,'#3dff7a',4)}
+ if(tr.pocket)ring(Hi,tr.pocket,PR,'#ff5a4a',4)}
+
+// ---------- UI ----------
+function setPill(id,ok){const e=$(id);e.className='pill '+(ok?'ok':'no')}
+function hint(t){$('hint').textContent=t;$('hint').style.display=t?'':'none'}
+function sizeFor(){const vw=vid.videoWidth,vh=vid.videoHeight;if(!vw)return false;
+ H=Math.round(W*vh/vw);sm.width=W;sm.height=H;const dw=Math.min(vw,1280);view.width=dw;view.height=Math.round(dw*vh/vw);K=dw/W;return true}
+function loop(){requestAnimationFrame(loop);
+ if(vid.readyState<2)return;if(sm.height!==Math.round(W*vid.videoHeight/vid.videoWidth)&&!sizeFor())return;
+ vx.drawImage(vid,0,0,view.width,view.height);sx.drawImage(vid,0,0,W,H);
+ if(feltHue===null){hint('Tocca il panno verde per campionarne il colore.');return}
+ const res=process();render(res);
+ hint(!res?'Tavolo non trovato: inquadra tutto il panno o alza la tolleranza.':!cueS?'Bianca non trovata.':!dirS?'Avvicina la stecca alla bianca.':'');
+ frames++;const t=performance.now();if(t-fpsT>1000){$('sF').textContent=frames+' fps';frames=0;fpsT=t}}
+view.addEventListener('pointerdown',e=>{if(!H)return;const r=view.getBoundingClientRect();
+ const x=Math.round((e.clientX-r.left)/r.width*W),y=Math.round((e.clientY-r.top)/r.height*H);
+ const img=sx.getImageData(Math.max(0,x-3),Math.max(0,y-3),7,7).data;let cs=0,sn=0,ss=0,c=0;
+ for(let j=0;j<img.length;j+=4){const [h,s]=hsv(img[j],img[j+1],img[j+2]);cs+=Math.cos(h*Math.PI/180);sn+=Math.sin(h*Math.PI/180);ss+=s;c++}
+ feltHue=(Math.atan2(sn,cs)*180/Math.PI+360)%360;feltSat=ss/c;corners=null;cueS=null;dirS=null});
+$('bCam').onclick=async()=>{try{
+  const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+  vid.srcObject=st;await vid.play();sizeFor()}catch(err){hint('Fotocamera non disponibile ('+err.name+'). Serve una pagina HTTPS e il permesso alla fotocamera.')}};
+$('fVid').onchange=e=>{const f=e.target.files[0];if(!f)return;vid.srcObject=null;vid.src=URL.createObjectURL(f);vid.play().then(sizeFor)};
+$('bOri').onclick=e=>{vertical=!vertical;e.target.textContent='Tavolo: '+(vertical?'verticale':'orizzontale');cueS=null;dirS=null};
+$('bBnc').onclick=e=>{bounces=(bounces+1)%5;e.target.textContent='Sponde: '+bounces};
+$('bDbg').onclick=e=>{debug=!debug;e.target.classList.toggle('on',debug)};
+$('rTol').oninput=e=>{tol=+e.target.value};
+requestAnimationFrame(loop);
+}
+</script>
+</body></html>
