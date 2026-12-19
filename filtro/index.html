@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Filtro viso</title>
+<style>
+:root{--bg:#0d0a14;--ink:#f2eefa;--acc:#ff4f8b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif;overflow:hidden}
+#wrap{position:fixed;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:0}
+#view{max-width:100%;max-height:100%;display:block}
+#status{position:absolute;top:8px;left:8px;background:#000b;padding:4px 10px;border-radius:99px;font-size:13px;pointer-events:none}
+#hint{position:absolute;bottom:12px;left:12px;right:12px;text-align:center;background:#000c;padding:8px 12px;border-radius:10px;pointer-events:none}
+#bar{display:flex;gap:6px;flex-wrap:wrap;padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom));background:#06040a}
+button,a.btn{background:#251d33;color:var(--ink);border:0;border-radius:10px;padding:10px 12px;font:inherit;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button.on{background:var(--acc);color:#fff}
+#masks{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+</style></head><body>
+<div id="wrap">
+ <div id="stage">
+  <canvas id="view" width="640" height="480"></canvas>
+  <div id="status">Modello non caricato</div>
+  <div id="hint">Premi «Fotocamera» e inquadra un viso.</div>
+ </div>
+ <div id="bar">
+  <button id="bCam">Fotocamera</button>
+  <button id="bFlip">Frontale</button>
+  <div id="masks"></div>
+  <a class="btn" href="../">Biliardo</a>
+ </div>
+</div>
+<video id="vid" playsinline muted hidden></video>
+<script type="module">
+import { FaceLandmarker, FilesetResolver } from './lib/vision_bundle.mjs';
+import { MASKS, drawMask } from './masks.js';
+const MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+const $ = id => document.getElementById(id);
+const vid = $('vid'), view = $('view'), ctx = view.getContext('2d');
+let lm = null, mask = 'glasses', front = true, stream = null, frames = 0, fpsT = performance.now(), lastTs = -1;
+const status = t => $('status').textContent = t;
+const hint = t => { $('hint').textContent = t; $('hint').style.display = t ? '' : 'none'; };
+
+$('masks').innerHTML = [['none', 'Nessuna'], ...Object.entries(MASKS).map(([k, v]) => [k, v[0]])]
+  .map(([k, l]) => `<button data-m="${k}" class="${k === mask ? 'on' : ''}">${l}</button>`).join('');
+$('masks').onclick = e => { const b = e.target.closest('button'); if (!b) return; mask = b.dataset.m;
+  for (const x of $('masks').children) x.classList.toggle('on', x === b); };
+
+async function loadModel() {
+  status('Carico il modello…');
+  const fs = await FilesetResolver.forVisionTasks(new URL('./lib/wasm', location.href).href);
+  const opts = d => ({ baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: 'VIDEO', numFaces: 2 });
+  try { lm = await FaceLandmarker.createFromOptions(fs, opts('GPU')); }
+  catch { lm = await FaceLandmarker.createFromOptions(fs, opts('CPU')); }
+  status('Pronto');
+}
+async function startCam() {
+  stream?.getTracks().forEach(t => t.stop());
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: front ? 'user' : 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    vid.srcObject = stream; await vid.play();
+    view.width = vid.videoWidth; view.height = vid.videoHeight; hint('');
+  } catch (err) { hint('Fotocamera non disponibile (' + err.name + '). Consenti l\'accesso alla fotocamera.'); }
+}
+$('bCam').onclick = async () => {
+  startCam();
+  if (!lm) try { await loadModel(); } catch (err) { status('Errore modello'); hint('Non riesco a caricare il modello del viso: controlla la connessione. (' + err.message + ')'); }
+};
+$('bFlip').onclick = e => { front = !front; e.target.textContent = front ? 'Frontale' : 'Posteriore'; if (stream) startCam(); };
+
+function loop() {
+  requestAnimationFrame(loop);
+  if (vid.readyState < 2) return;
+  if (view.width !== vid.videoWidth) { view.width = vid.videoWidth; view.height = vid.videoHeight; }
+  const w = view.width, h = view.height;
+  ctx.save();
+  if (front) { ctx.translate(w, 0); ctx.scale(-1, 1); }
+  ctx.drawImage(vid, 0, 0, w, h);
+  if (lm) {
+    let ts = performance.now(); if (ts <= lastTs) ts = lastTs + 1; lastTs = ts;
+    const faces = lm.detectForVideo(vid, ts).faceLandmarks;
+    drawMask(ctx, mask, faces, w, h);
+    if (!faces.length) hint('Nessun viso inquadrato.'); else if ($('hint').textContent === 'Nessun viso inquadrato.') hint('');
+    frames++; const t = performance.now();
+    if (t - fpsT > 1000) { status(faces.length + (faces.length === 1 ? ' viso · ' : ' visi · ') + frames + ' fps'); frames = 0; fpsT = t; }
+  }
+  ctx.restore();
+}
+requestAnimationFrame(loop);
+</script>
+</body></html>
