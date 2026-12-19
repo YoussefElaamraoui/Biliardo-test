@@ -1,0 +1,10 @@
+{
+  "name": "Mario il Samurai della Stecca",
+  "short_name": "Mario Samurai",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0a0605",
+  "theme_color": "#0a0605"
+}
