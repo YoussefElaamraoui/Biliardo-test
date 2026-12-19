@@ -95,7 +95,8 @@ const CHARS=[
  {name:'Youssef',desc:'Equilibrato',hp:3,dmg:1,delay:0.36,speed:215,hair:'short',hc:'#1b1410',shirt:'#c0392b',skin:1},
  {name:'Nigo',desc:'Veloce, spara di più, meno vita',hp:2,dmg:0.9,delay:0.28,speed:250,hair:'cap',hc:'#16161a',cap:'#1f8a4a',shirt:'#2c3e50',skin:1},
  {name:'Emmanuel',desc:'Più vita e danno, più lento',hp:4,dmg:1.35,delay:0.43,speed:195,hair:'curly',hc:'#20150e',shirt:'#f0b429',glasses:true,skin:1}];
-let sel=0;
+let sel=0,secret=false,typed='',taps=[];
+function toggleSecret(){secret=!secret;initAudio();sfx.item()}
 const ITEMS=[
  {n:1,name:'Danno su',d:'+0.6 danno',f:p=>p.dmg+=0.6},
  {n:2,name:'Cadenza su',d:'spari più spesso',f:p=>p.delay*=0.78},
@@ -122,7 +123,8 @@ const DOORPOS={up:[CX,Y0],down:[CX,Y1],left:[X0,CY],right:[X1,CY]};
 // ================= input =================
 const keys={};let shootKey=null,mouse=null;const sticks={};
 addEventListener('keydown',e=>{if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();if(e.repeat)return;keys[e.code]=true;
- if(e.code.startsWith('Arrow'))shootKey=e.code;if(e.code==='KeyM'){initAudio();toggleMute()}if(e.code==='KeyF')fullscreen();
+ if(e.code.startsWith('Arrow'))shootKey=e.code;if(e.code==='KeyM'){initAudio();toggleMute()}if(e.code==='KeyF'&&G.mode==='play')fullscreen();
+ if((G.mode==='title'||G.mode==='select')&&e.key.length===1){typed=(typed+e.key.toLowerCase()).slice(-5);if(typed==='mario'){toggleSecret();typed='';return}}
  if(G.mode==='select'){if(e.code==='ArrowLeft'||e.code==='KeyA')sel=(sel+2)%3;if(e.code==='ArrowRight'||e.code==='KeyD')sel=(sel+1)%3;
   if(e.code==='KeyC')CHARS[sel].skin=(CHARS[sel].skin+1)%SKINS.length;if(e.code==='Enter'||e.code==='Space')start()}
  else if((e.code==='Enter'||e.code==='Space')&&G.mode!=='play'&&(G.mode==='title'||G.end>1)){initAudio();G={mode:'select',t:0}}});
@@ -130,6 +132,7 @@ addEventListener('keyup',e=>{keys[e.code]=false;if(e.code===shootKey)shootKey=['
 const toCanvas=e=>{const r=C.getBoundingClientRect();return [(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
 const CARD=i=>({x:90+i*270,y:110,w:240,h:330});
 C.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();const [x,y]=toCanvas(e);
+ if(G.mode==='select'&&y<90){const now=performance.now();taps=taps.filter(t=>now-t<2000);taps.push(now);if(taps.length>=5){taps=[];toggleSecret()}return}
  if(G.mode==='select'){for(let i=0;i<3;i++){const c=CARD(i);if(x>c.x&&x<c.x+c.w&&y>c.y&&y<c.y+c.h){
    if(y>c.y+c.h-50){sel=i;CHARS[i].skin=(CHARS[i].skin+1)%SKINS.length}else if(sel===i)start();else sel=i;return}}
   if(y>460)start();return}
@@ -146,7 +149,8 @@ function start(){initAudio();const c=CHARS[sel];
  P={x:CX,y:420,vx:0,vy:0,r:13,ch:c,skin:SKINS[c.skin],hp:c.hp,maxhp:c.hp,inv:0,cd:0,dmg:c.dmg,delay:c.delay,shotSpeed:420,range:0.62,speed:c.speed,
   triple:false,pierce:false,homing:false,orbit:0,tearR:6,items:[],aim:[0,1],walk:0,fire:0,blink:2,hold:null};
  rooms={};for(const k in ROOMDEF)rooms[k]={def:ROOMDEF[k],cleared:false,seen:false,visited:false,items:[],openT:0};
- tears=[];bb=[];parts=[];fx=[];pops=[];B=null;bgCache={};enterRoom('0,0',null)}
+ tears=[];bb=[];parts=[];fx=[];pops=[];B=null;bgCache={};
+ if(secret){for(const k in rooms)rooms[k].seen=true;enterRoom('3,-1',null);P.x=X0+90;P.y=CY}else enterRoom('0,0',null)}
 function neighbors(k){const [x,y]=k.split(',').map(Number),o={};for(const d in DIRS){const n=(x+DIRS[d][0])+','+(y+DIRS[d][1]);if(rooms[n])o[d]=n}return o}
 function enterRoom(k,from){room=rooms[k];room.key=k;room.visited=room.seen=true;for(const n of Object.values(neighbors(k)))rooms[n].seen=true;
  tears=[];bb=[];parts=[];fx=[];pops=[];ents=[];G.fade=0.35;
@@ -484,6 +488,7 @@ function drawSelect(){g.fillStyle='#1a0e08';g.fillRect(0,0,W,H);g.textAlign='cen
   stats(c).forEach(([l,v],j)=>{const y=k.y+222+j*18;g.textAlign='left';g.fillStyle='#bba';g.font='12px system-ui';g.fillText(l,k.x+18,y);g.fillStyle='#000a';g.fillRect(k.x+86,y-4,130,8);g.fillStyle='#ffd400';g.fillRect(k.x+86,y-4,130*Math.min(1,v),8)});
   g.textAlign='center';g.fillStyle='#ffffff14';rr(k.x+14,k.y+k.h-44,k.w-28,32,8);g.fill();g.fillStyle=SKINS[c.skin];g.beginPath();g.arc(k.x+40,k.y+k.h-28,9,0,7);g.fill();
   g.fillStyle='#fff';g.font='600 13px system-ui';g.fillText('Carnagione (C)',k.x+k.w/2+10,k.y+k.h-28)});
+ if(secret){g.fillStyle='#ff4d4d';g.font='800 15px system-ui';g.fillText('MODALITÀ SEGRETA ATTIVA: si parte direttamente da Mario',CX,92)}
  g.fillStyle='#ffd400';g.font='700 20px system-ui';g.fillText(touch?'Tocca il personaggio scelto per giocare':'← → scegli · C carnagione · Invio gioca',CX,480)}
 function draw(){g.setTransform(KS,0,0,KS,0,0);g.save();if(G.shake>0)g.translate(rnd(-1,1)*14*Math.min(1,G.shake*3),rnd(-1,1)*14*Math.min(1,G.shake*3));
  if(G.mode==='title'||G.mode==='select'){g.fillStyle='#1a0e08';g.fillRect(0,0,W,H)}
