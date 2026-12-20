@@ -28,6 +28,7 @@ export const CH = [
   { k: 'meccanico', name: 'MARIO', title: 'Il Re dell’Officina', col: '#ff5a1a', ono: 'KRA-KOOM!', sfx: 'boom', elem: 'spark', h: 255, w: 1.15, run: 480, air: 390, jump: 1080,
     story: ['L’officina è il suo castello, la chiave dinamometrica la sua corona.', 'Aggiusta tutto. A partire dalla tua faccia.'], quote: 'Coppia di serraggio: massima.',
     stats: { Potenza: 5, Velocità: 2, Portata: 3, Peso: 4 }, special: 'Schianto a Coppia', super: 'COPPIA MASSIMA' }];
+CH.push({ ...CH[4], k: 'mario3d', name: 'MARIO 3D', title: 'Il Re dell’Officina · versione 3D' }); // test: Mario rendered from the Tripo 3D model
 const BY = Object.fromEntries(CH.map(c => [c.k, c]));
 const TEAM = ['#ff3b4e', '#2f8bff'];
 
@@ -45,6 +46,7 @@ const PER = { // per-character tuning of heavy hits
   riccio: { heavy: { d: 12, g: 10 }, light: { d: 5 } },
   analista: { heavy: { x: 150, r: 100 } },
   emmanuel: { heavy: { x: 160, r: 90, d: 12 } }};
+PER.mario3d = PER.meccanico;
 function move(c, name) { const m = MV[name], o = (PER[c.k] || {})[name]; return o ? { ...m, hit: { ...m.hit, ...o } } : m; }
 const ELEM_FX = { ink: 'fx_dark_ink', nano: 'fx_energy_cyan', bolt: 'fx_energy_violet', shard: 'fx_spiral_cyan', spark: 'fx_fire' };
 const SPECIAL = {
@@ -571,7 +573,7 @@ function drawResults() {
 
 // ---------------------------------------------------------------- menus
 let sel = { p1: 'nigo', p2: 'meccanico', arena: 0, diff: 1, stage: 'p1' };
-const ROLE = { nigo: 'Picchiatore', emmanuel: 'Evocatore', riccio: 'Velocista', analista: 'Tattico', meccanico: 'Colosso' };
+const ROLE = { nigo: 'Picchiatore', emmanuel: 'Evocatore', riccio: 'Velocista', analista: 'Tattico', meccanico: 'Colosso', mario3d: 'Colosso · 3D' };
 function toTitle() { G.state = 'title'; G.F = []; G.ending = null; showOnly('title', 'soundBtn', 'fsBtn'); }
 function idleImg(k) { return `sprites/${k}_${has(k + '_idle0') ? 'idle0' : 'idle'}.webp`; }
 function buildSelect() {
