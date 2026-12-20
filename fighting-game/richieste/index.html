@@ -1,127 +1,103 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>La Cumpa · asset e domande</title>
+<title>La Cumpa · cosa manca e prompt</title>
 <style>
 body{margin:0;background:#17121f;color:#f4eee6;font:15px/1.5 system-ui,-apple-system,sans-serif;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 60px max(12px,env(safe-area-inset-left))}
 .w{max-width:980px;margin:0 auto}
-h1{font:italic 900 clamp(28px,7vw,48px)/1 Impact,"Trebuchet MS",sans-serif;margin:8px 0;color:#ffe14a;text-shadow:3px 3px 0 #000}
-h2{font:italic 900 22px "Trebuchet MS",sans-serif;margin:30px 0 8px;color:#ffe14a}
-h3{font:italic 900 17px "Trebuchet MS",sans-serif;margin:16px 0 6px}
+h1{font:italic 900 clamp(28px,7vw,46px)/1 Impact,sans-serif;margin:8px 0;color:#ffe14a;text-shadow:3px 3px 0 #000}
+h2{font:italic 900 22px Impact,sans-serif;margin:30px 0 8px;color:#ffe14a;letter-spacing:.5px}
+h3{font:800 16px system-ui;margin:16px 0 6px}
 p,li{color:#ddd6ea}
 .box{background:#231b33;border:3px solid #000;border-radius:12px;padding:12px 14px;margin:10px 0;box-shadow:4px 4px 0 #000}
-.prio{display:inline-block;font:800 11px system-ui;padding:2px 8px;border-radius:9px;background:#ff3b4e;color:#fff;margin-left:6px;vertical-align:2px}
-.prio.b{background:#ff9a2a}.prio.c{background:#4a7aff}
 pre{white-space:pre-wrap;background:#0b0814;border:2px solid #3a2f52;border-radius:8px;padding:10px;font:12.5px/1.45 ui-monospace,monospace;color:#e9fffb;margin:6px 0}
 button{font:800 13px system-ui;border:3px solid #000;border-radius:10px;padding:7px 12px;background:#ffe14a;color:#17121f;box-shadow:3px 3px 0 #000;cursor:pointer}
 button.ok{background:#6ade6a}
-.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.chars div{background:#231b33;border:3px solid #000;border-radius:10px;padding:6px;text-align:center;font:800 13px system-ui}
-.chars img{width:100%;border-radius:6px;display:block;margin-bottom:4px}
-label{display:block;margin:6px 0}select,input,textarea{font:15px system-ui;border:2px solid #000;border-radius:8px;padding:6px 8px;width:100%;box-sizing:border-box;background:#fff;color:#17121f}
-.opt{display:flex;flex-wrap:wrap;gap:6px}.opt label{display:flex;gap:6px;align-items:center;background:#231b33;border:2px solid #3a2f52;border-radius:9px;padding:6px 10px;width:auto;margin:0}
-.opt input{width:auto}
-table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid #3a2f52;padding:5px 7px;text-align:left;vertical-align:top}th{background:#2c2240}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid #3a2f52;padding:6px;text-align:center}th{background:#2c2240}td:first-child{text-align:left;font-weight:800}
+.y{color:#6ade6a;font-weight:900}.n{color:#ff4a5a;font-weight:900}
+summary{cursor:pointer;margin:4px 0;font-weight:700}
+.tag{display:inline-block;font:800 11px system-ui;padding:2px 8px;border-radius:9px;background:#ff3b4e;color:#fff;margin-left:6px;vertical-align:2px}.tag.b{background:#ff9a2a}.tag.c{background:#4a7aff}
+a{color:#ffe14a}
 </style></head><body><div class="w">
-<h1>LA CUMPA · asset e domande</h1>
-<p>Il limite principale del gioco adesso sono gli asset. Ogni personaggio ha solo 8 disegni (fermo, corsa, attacco, salto e 4 fotogrammi d'attacco), quindi le animazioni saltano. Gli sfondi delle arene li ho disegnati io in codice e non hanno la qualità dei tuoi personaggi. Questa pagina elenca tutto quello che mi serve, in ordine di importanza, con i prompt pronti da copiare nel tuo generatore di immagini.</p>
-<p><a href="../play/" style="color:#ffe14a;font-weight:800">▶ Prova la versione attuale del gioco</a></p>
+<h1>LA CUMPA · cosa manca e prompt</h1>
+<p>Questa pagina elenca, in base alla cartella <b>Desing_cumpa</b> controllata oggi (20 dicembre), tutto quello che manca per avvicinare il gioco ai riferimenti (Marvel Tōkon e Smash Ultimate). Ogni prompt è pronto da copiare. Metti i risultati nella stessa cartella del Mac: i nomi dei file non contano, li riconosco dal contenuto.</p>
+<p><a href="../play/">▶ Versione attuale del gioco</a></p>
 
-<h2>0 · Prompt per Stitch (interfaccia) <span class="prio">da copiare</span></h2>
-<div class="box">Allega l'illustrazione di gruppo e i primi piani, poi incolla questo. Alla fine esporta le schermate PNG e il file DESIGN.md e mandameli.<pre id="pStitch"></pre><button data-copy="pStitch">Copia prompt Stitch</button></div>
-<h2>0 · Primo messaggio per Gemini (personaggi e arene) <span class="prio">da copiare</span></h2>
-<div class="box">Apri una chat nuova su gemini.google.com, allega le immagini di tutti i personaggi, incolla questo. Poi usa i prompt dei fogli qui sotto, uno per messaggio, nella stessa chat. Se un foglio esce diverso dal personaggio, scrivi "rifallo uguale al riferimento".<pre id="pGem"></pre><button data-copy="pGem">Copia primo messaggio</button></div>
-<h2>Regole uguali per tutti i fogli</h2>
-<div class="box"><ul>
-<li>Immagine quadrata <b>1024×1024</b>, griglia <b>2×2</b> (4 pose), <b>sfondo bianco pieno</b>, nessuna ombra a terra.</li>
-<li>Personaggio <b>intero</b>, rivolto a <b>destra</b>, <b>stessa grandezza</b> in tutte le pose e in tutti i fogli, piedi sulla stessa linea.</li>
-<li>Stesso stile delle immagini che mi hai già dato: contorni neri spessi, colori vivaci, cel shading.</li>
-<li>Gli effetti (scintille, fulmini, ologrammi) devono restare <b>dentro il proprio riquadro</b> senza toccare le altre pose.</li>
-<li>Allega sempre come riferimento l'immagine singola del personaggio, così il generatore resta coerente.</li>
-</ul></div>
+<h2>1 · Cosa c’è e cosa manca</h2>
+<div class="box"><table id="tab"></table>
+<p style="font-size:13px">A fermo · B corsa · C salto · D danno · E difesa · F entrata e fine · G super · <b>ATT</b> tre fogli d’attacco (leggero, pesante, speciale) · <b>VOLTI</b> primi piani</p></div>
 
-<h2>1 · Animazioni dei personaggi <span class="prio">priorità massima</span></h2>
-<p>Servono 7 fogli per personaggio. I fogli A–D sono quelli che migliorano di più la fluidità.</p>
-<table>
-<tr><th>Foglio</th><th>Le 4 pose (in ordine: alto sx, alto dx, basso sx, basso dx)</th><th>A cosa serve</th></tr>
-<tr><td><b>A · Fermo</b></td><td>respiro 1 (neutro), respiro 2 (spalle alzate), respiro 3 (petto in fuori), respiro 4 (spalle giù)</td><td>Personaggio vivo quando è fermo</td></tr>
-<tr><td><b>B · Corsa</b></td><td>appoggio, spinta, sospensione, ricaduta: ciclo di corsa completo</td><td>Corsa fluida invece di una sola posa</td></tr>
-<tr><td><b>C · Salto</b></td><td>accovacciato prima del salto, salita, punto più alto, discesa con le gambe pronte</td><td>Salto e caduta</td></tr>
-<tr><td><b>D · Danno</b></td><td>colpito (testa indietro, smorfia), sbalzato in aria a mezz'aria in diagonale, a terra sdraiato, si rialza</td><td>Reazione ai colpi e lancio stile Smash</td></tr>
-<tr><td><b>E · Difesa</b></td><td>parata con le braccia, schivata in avanti (rotolata) 1, rotolata 2, aggrappato a un bordo con una mano</td><td>Scudo, schivate, presa del bordo</td></tr>
-<tr><td><b>F · Entrata e fine</b></td><td>posa d'entrata spettacolare, vittoria 1, vittoria 2 (esultanza), sconfitta (in ginocchio)</td><td>Presentazione prima del match e schermata finale</td></tr>
-<tr><td><b>G · Super</b></td><td>caricamento (aura), scatto, colpo finale enorme, posa dopo il colpo</td><td>La mossa super con il primo piano</td></tr>
-</table>
-
-<h3>Prompt da copiare (cambia solo la riga del foglio)</h3>
-<div id="prompts"></div>
-
-<h2>2 · Primi piani <span class="prio b">alta</span></h2>
-<div class="box">Per il primo piano della super e lo schermo di selezione: per ogni personaggio <b>3 volti</b> (normale, arrabbiato/urlo, colpito) e <b>1 primo piano orizzontale 16:9</b> (occhi e viso molto vicini, sguardo intenso) come nei giochi Arc System Works.
-<pre id="pFace"></pre><button data-copy="pFace">Copia prompt</button></div>
-
-<h2>3 · Arene <span class="prio b">alta</span></h2>
-<div class="box">Ogni arena va divisa in <b>livelli separati</b>, così posso animarli con l'effetto profondità:
-<ol><li><b>Cielo</b> 1920×1080, solo cielo e nuvole lontane</li><li><b>Sfondo lontano</b> 1920×1080 su sfondo bianco: edifici e paesaggio senza cielo</li><li><b>Sfondo vicino</b> 1920×1080 su sfondo bianco: pubblico, architettura, oggetti</li><li><b>Piattaforma principale</b> su sfondo bianco, vista frontale piatta, molto larga (rapporto 4:1)</li><li><b>Piattaforme piccole</b> su sfondo bianco, 2 varianti</li></ol>
-Più una <b>illustrazione completa</b> della scena, che uso come riferimento per comporre i livelli.
-<pre id="pArena"></pre><button data-copy="pArena">Copia prompt</button></div>
-<h3>Le tue 7 arene (prompt pronti)</h3><div id="arenas"></div>
-
-<h2>4 · Interfaccia e logo <span class="prio c">media</span></h2>
-<div class="box"><ul><li><b>Logo “LA CUMPA”</b> su sfondo bianco, lettering da fumetto, colori vivaci, contorno spesso</li><li><b>Sfondo del menu</b> 1920×1080: tutti i personaggi insieme in posa (come l'illustrazione di gruppo che mi hai mandato, ma con spazio vuoto a sinistra per i pulsanti)</li><li><b>Vignette per la storia iniziale</b>: 1 illustrazione 16:9 per personaggio che racconta chi è (es. Nigo nel suo studio di psicologo, Emmanuel in laboratorio con Sesia, il meccanico nella sua officina)</li></ul>
-<pre id="pUI"></pre><button data-copy="pUI">Copia prompt</button></div>
-
-<h2>Domande</h2><div class="box">✓ Risposte ricevute il 20/12: Youssef (riccio), Matty (analista), Mario (meccanico), italiano, 7 arene, poi 2 giocatori online, Sesia con Emmanuel, riferimento Marvel Tōkon. Puoi usare di nuovo il modulo se cambi idea.</div>
-<div class="box" id="form">
-<h3>Chi è chi?</h3>
-<div class="chars">
- <div><img src="../play/sprites/riccio_face.jpg">Riccio con occhiali luminosi<select data-q="Riccio con chip"><option>Youssef</option><option>Matty</option><option>Mario</option><option>Altro</option></select></div>
- <div><img src="../play/sprites/analista_face.jpg">Analista con ologrammi<select data-q="Analista con ologrammi"><option>Matty</option><option>Youssef</option><option>Mario</option><option>Altro</option></select></div>
- <div><img src="../play/sprites/meccanico_face.jpg">Meccanico con chiave<select data-q="Meccanico"><option>Mario</option><option>Youssef</option><option>Matty</option><option>Altro</option></select></div>
+<h2>2 · Scelta importante: lo stile finale <span class="tag">leggi prima</span></h2>
+<div class="box">
+<p>Marvel Tōkon è fatto da Arc System Works con <b>modelli 3D</b> renderizzati in modo che sembrino disegni 2D anime, con ombre piatte e pochi fotogrammi scelti con cura. Con disegni generati uno alla volta non si arriva a quella coerenza: ogni foglio esce leggermente diverso dagli altri. Hai due strade:</p>
+<p><b>Strada A (più veloce):</b> continui con Gemini. I prompt qui sotto spingono lo stile verso Tōkon (ombre piatte, contorni netti, colori accesi) restando sul tuo disegno. Mancano soprattutto gli attacchi (sezione 4). Il risultato migliora molto, ma resta “illustrazione animata” con 4 fotogrammi per mossa.</p>
+<p><b>Strada B (la più vicina a Tōkon):</b> crei un modello 3D per personaggio partendo dai tuoi disegni, gli dai animazioni pronte, e io qui renderizzo tutti i fotogrammi in stile anime cel-shaded (ombre piatte, contorno nero, colori vivi). Così ogni mossa può avere 8–12 fotogrammi coerenti invece di 4. Il pacchetto di Blender è scaricabile nel mio ambiente, quindi il render lo faccio io. A te servono tre servizi gratuiti (sezione 8). Se scegli questa strada, i fogli Gemini delle sezioni 4 e 5 non servono più (primi piani e arene sì).</p>
 </div>
-<label>Se “Altro”, scrivi i nomi giusti<input data-q="Nomi corretti" placeholder="es. il riccio è ..."></label>
-<h3>Lingua del gioco</h3><div class="opt"><label><input type="radio" name="lang" data-q="Lingua" value="Italiano" checked>Italiano</label><label><input type="radio" name="lang" data-q="Lingua" value="Inglese">Inglese</label></div>
-<h3>Arene che vuoi (scegline almeno 2)</h3><div class="opt">
- <label><input type="checkbox" data-q="Arene" value="Colosseo del biliardo">Colosseo del biliardo</label>
- <label><input type="checkbox" data-q="Arene" value="Officina del meccanico">Officina del meccanico</label>
- <label><input type="checkbox" data-q="Arene" value="Laboratorio di Emmanuel">Laboratorio di Emmanuel</label>
- <label><input type="checkbox" data-q="Arene" value="Sala server HPC">Sala server HPC</label>
- <label><input type="checkbox" data-q="Arene" value="Studio dello psicologo">Studio dello psicologo</label>
- <label><input type="checkbox" data-q="Arene" value="Sala da biliardo al neon">Sala da biliardo al neon</label>
- <label><input type="checkbox" data-q="Arene" value="Torri nel cielo">Torri nel cielo</label></div>
-<h3>Modalità più importante dopo il CPU</h3><div class="opt"><label><input type="radio" name="mode" data-q="Modalità" value="2 giocatori online" checked>2 giocatori online</label><label><input type="radio" name="mode" data-q="Modalità" value="Fino a 4 giocatori online">Fino a 4 online</label><label><input type="radio" name="mode" data-q="Modalità" value="2 giocatori sullo stesso dispositivo">2 sullo stesso dispositivo</label></div>
-<h3>Sesia</h3><div class="opt"><label><input type="radio" name="ses" data-q="Sesia" value="Resta con Emmanuel" checked>Resta con Emmanuel</label><label><input type="radio" name="ses" data-q="Sesia" value="Personaggio giocabile a parte">Personaggio giocabile a parte</label></div>
-<h3>Cosa ti piace di meno adesso? (anche più di uno)</h3><div class="opt">
- <label><input type="checkbox" data-q="Problemi" value="arene">Arene</label><label><input type="checkbox" data-q="Problemi" value="animazioni">Animazioni</label><label><input type="checkbox" data-q="Problemi" value="effetti dei colpi">Effetti dei colpi</label><label><input type="checkbox" data-q="Problemi" value="interfaccia/HUD">Interfaccia</label><label><input type="checkbox" data-q="Problemi" value="comandi">Comandi</label><label><input type="checkbox" data-q="Problemi" value="intro a fumetto">Intro a fumetto</label></div>
-<label>Un gioco a cui vuoi che assomigli di più (link o nome)<input data-q="Riferimento" placeholder="es. Brawlhalla, Marvel Tōkon, Smash..."></label>
-<label>Altro da dirmi<textarea data-q="Note" rows="3"></textarea></label>
-<p><button id="copyAns">Copia le risposte</button> e incollale in chat.</p>
-<pre id="out" hidden></pre>
-</div>
-</div>
+
+<h2>3 · Regole per Gemini (valgono per tutti i fogli)</h2>
+<div class="box">
+<ol><li>Una chat nuova <b>per ogni personaggio</b>. Allega il disegno di riferimento del personaggio (quello intero, es. sprite_youssef_hpc_geek) e uno dei fogli già fatti, così mantiene lo stesso stile.</li>
+<li>Incolla prima il messaggio qui sotto, poi un prompt di foglio per messaggio.</li>
+<li>Se un foglio esce con il personaggio diverso (colori, vestiti, occhiali), rigeneralo: un fotogramma incoerente si nota subito in movimento.</li>
+<li>Formato quadrato 1:1, 2×2 pose, sfondo bianco pieno, personaggio rivolto a destra.</li></ol>
+<pre id="gem1"></pre><button data-copy="gem1">Copia primo messaggio</button></div>
+
+<h2>4 · Attacchi <span class="tag">priorità 1</span></h2>
+<div class="box"><p>È la cosa che manca di più: adesso gli attacchi usano 4 pose vecchie. Tre fogli per personaggio, 15 in tutto. Ogni foglio: 1 caricamento, 2 colpo che parte con scia, 3 braccio o arma al massimo con l’impatto, 4 ritorno in guardia.</p><div id="atk"></div></div>
+
+<h2>5 · Fogli mancanti dei personaggi <span class="tag b">priorità 2</span></h2>
+<div class="box" id="miss"></div>
+
+<h2>6 · Primi piani <span class="tag b">priorità 2</span></h2>
+<div class="box"><p>Servono per l’HUD, la selezione e il primo piano della super. Mancano Youssef, Matty e Mario.</p><pre id="face"></pre><button data-copy="face">Copia</button></div>
+
+<h2>7 · Arene in stile Tōkon / Smash <span class="tag c">priorità 3</span></h2>
+<div class="box"><p>Le arene attuali sono belle ma scure e a 1376 px. Tōkon e Smash usano scenari luminosi, molto dettagliati e con un piano di gioco libero al centro. Una richiesta per arena, formato 16:9, la risoluzione più alta disponibile.</p><pre id="arena"></pre><button data-copy="arena">Copia</button><div id="arenas"></div></div>
+
+<h2>8 · Strada B: modelli 3D (tecnica di Tōkon)</h2>
+<div class="box"><ol>
+<li><b>Modello 3D dai tuoi disegni:</b> su <a href="https://www.tripo3d.ai" target="_blank">tripo3d.ai</a> o <a href="https://www.meshy.ai" target="_blank">meshy.ai</a> (piano gratuito) carica il disegno intero del personaggio, in posa a T se riesci a farlo generare a Gemini (prompt sotto). Scarica il modello in formato <b>FBX</b> o <b>GLB</b>.</li>
+<li><b>Animazioni:</b> su <a href="https://www.mixamo.com" target="_blank">mixamo.com</a> (gratis con account Adobe) carica il modello, fai l’auto-rig, poi scarica in FBX “With Skin” queste animazioni: Fighting Idle, Running, Jump, Punching (jab), Hook Punch, Uppercut, Mma Kick, Hit Reaction, Knocked Down, Getting Up, Block, Dodge Roll, Hanging Idle, Victory, Defeated, e una “special” a scelta (es. Fireball).</li>
+<li>Metti tutti gli FBX nella cartella. Io li carico in Blender, applico ombre anime e contorno, e renderizzo i fotogrammi per il gioco.</li></ol>
+<pre id="tpose"></pre><button data-copy="tpose">Copia prompt posa a T</button></div>
+
+<h2>9 · Effetti (facoltativo)</h2>
+<div class="box"><p>Gli effetti dei colpi li disegno io in codice con uno stile fumetto anime. Se vuoi provarne di generati, chiedili su <b>sfondo nero pieno</b> (sul bianco gli effetti chiari non si possono ritagliare).</p><pre id="vfx"></pre><button data-copy="vfx">Copia</button></div>
+
+<h2>10 · Musica</h2>
+<div class="box"><p>Su <a href="https://suno.com" target="_blank">suno.com</a> (piano gratuito) genera due brani strumentali e scaricali in MP3. Il piano gratuito di Suno non permette l’uso commerciale: per un gioco tra amici va bene.</p><pre id="music"></pre><button data-copy="music">Copia</button></div>
+
 <script>
-const STYLE='2D fighting game character sprite sheet, bold comic/anime illustration style, thick clean black outlines, vivid saturated colors, cel shading, same character design as the attached reference image, full body, side view facing right, 2x2 grid of 4 poses on a pure white background, every pose the same size with the feet on the same baseline, no ground shadow, effects stay inside each pose\'s cell, consistent proportions and colors in every pose.';
-const C={nigo:'Nigo: muscular man with brown spiky hair, green eyes, olive knit sweater vest over a white shirt with rolled sleeves and a dark tie, bandaged forearms, holds a Rorschach inkblot card and a golden pendulum on a chain, grey trousers, brown laced boots',
- emmanuel:'Emmanuel: Black man with a shaved head and rectangular glasses, long white lab coat, dark shirt and trousers, glowing cyan nanotech gauntlets, brown boots, together with his brindle pit bull Sesia wearing a brown leather collar',
- riccio:'young man with dark curly hair, glowing cyan square glasses, purple zip hoodie, black joggers, purple sneakers, holds a glowing cyan computer chip',
- analista:'man with tousled light-brown hair and glasses, black waistcoat over a white shirt with rolled sleeves, black trousers, black shoes, holographic cyan charts and a glass tablet',
- meccanico:'mechanic with messy black hair and a welding visor pushed up on his head, stained beige work shirt, brown leather apron full of tools and rolled blueprints, giant digital torque wrench, brown work boots'};
-const SH={A:'idle breathing loop: 1 neutral fighting stance, 2 shoulders slightly raised, 3 chest out, 4 shoulders lowered',B:'run cycle: 1 contact, 2 push-off, 3 airborne passing pose, 4 landing',C:'jump: 1 crouch before jumping, 2 rising, 3 peak of the jump, 4 falling with legs ready to land',D:'damage: 1 hit flinch with head snapped back and pained face, 2 launched through the air diagonally, 3 lying on the ground, 4 getting back up',E:'defense: 1 blocking with crossed arms, 2 forward dodge roll start, 3 dodge roll mid, 4 hanging from a ledge with one hand',F:'presentation: 1 spectacular entrance pose, 2 victory pose, 3 cheering victory pose, 4 defeated on one knee',G:'super move: 1 charging with a powerful aura, 2 dash forward, 3 huge finishing blow with big effect, 4 cool pose after the blow'};
-let h='';for(const[k,d]of Object.entries(C)){h+=`<h3>${k==='riccio'?'Riccio (chip)':k==='analista'?'Analista':k==='meccanico'?'Meccanico':k[0].toUpperCase()+k.slice(1)}</h3>`;for(const[s,t]of Object.entries(SH)){const id='p_'+k+s;h+=`<details><summary style="cursor:pointer;margin:4px 0"><b>Foglio ${s}</b> · ${t.split(':')[0]}</summary><pre id="${id}">${STYLE}\nCharacter: ${d}.\nPoses: ${t}.</pre><button data-copy="${id}">Copia</button></details>`}}
-document.getElementById('prompts').innerHTML=h;
-document.getElementById('pFace').textContent='Close-up portrait set of the same character as the attached reference, bold comic/anime illustration style, thick black outlines, vivid colors, cel shading, white background. 2x2 grid: 1 neutral confident face, 2 shouting angry face, 3 face getting hit, 4 extreme close-up of the eyes and face in a wide 16:9 crop with an intense stare (fighting game super move cut-in).';
-document.getElementById('pArena').textContent='2D fighting game stage, side view, bold comic/anime illustration style, vivid saturated colors, clean outlines, painterly background like a platform fighter (Brawlhalla / Smash style). Theme: [ARENA THEME, e.g. a giant billiard colosseum at sunset with a cheering crowd]. Deliver as separate layers: (1) sky only, 1920x1080; (2) far background buildings/landscape on pure white, 1920x1080; (3) near background with crowd and props on pure white, 1920x1080; (4) the main fighting platform alone, flat front view, very wide 4:1, on pure white; (5) two small floating platforms on pure white. Also one full composed scene 1920x1080 for reference.';
-document.getElementById('pUI').textContent='Logo: the title "LA CUMPA" in bold comic-book lettering, vivid orange-to-red gradient, thick black outline, white inner stroke, dynamic tilt, on pure white background.\nMenu art: all the characters from the references together in dynamic fighting poses, bold comic/anime style, vivid colors, 1920x1080, empty space on the left third for menu buttons.\nStory panels: one 16:9 comic panel per character showing who they are in their own place (e.g. the psychologist in his office, the scientist in his lab with his pit bull, the mechanic in his workshop), same style.';
-const AR={'Colosseo del biliardo':'a giant colosseum built around a huge billiard table at sunset, pink and orange sky, cheering crowd in the stands, banners with billiard balls, a giant winged stone guardian statue holding a cue in the background',
-'Officina del meccanico':'a huge mechanic workshop at night, hydraulic lifts, hanging chains, sparks from welding, warm orange lights, tool walls, blueprints pinned up, a half-built motorbike, steam vents',
-'Laboratorio di Emmanuel':'a high-tech nanotechnology laboratory, glowing cyan containment tubes, microscopes, holographic molecule displays, clean white and teal surfaces, a dog bed and bowl for a pit bull in a corner',
-'Sala server HPC':'a gigantic supercomputer server hall, endless racks with blinking purple and cyan lights, cable bundles, cooling fog, electric arcs, glowing floor grid',
-'Studio dello psicologo':'a cozy but surreal psychologist office, leather couch, bookshelves, a giant Rorschach inkblot painting on the wall that seems alive, floating pendulum, warm lamp light with dramatic shadows',
-'Sala da biliardo al neon':'a retro billiard hall at night, neon signs in pink and blue, green felt tables, smoke, jukebox, arcade cabinets, rain on the windows',
-'Torri nel cielo':'a floating fantasy castle above the clouds, tall towers with colored flags, waterfalls falling off floating islands, bright blue sky'};
-let ah='';Object.entries(AR).forEach(([n,d],i)=>{const id='pa'+i;ah+=`<details><summary style="cursor:pointer;margin:4px 0"><b>${n}</b></summary><pre id="${id}">`+document.getElementById('pArena').textContent.replace('[ARENA THEME, e.g. a giant billiard colosseum at sunset with a cheering crowd]',d)+`</pre><button data-copy="${id}">Copia</button></details>`});
-document.getElementById('arenas').innerHTML=ah;
-document.getElementById('pStitch').textContent="Project: \"LA CUMPA\" \u2014 a 2D platform fighting game for the browser (Super Smash Bros-style rules, Brawlhalla-style presentation, Arc System Works / Marvel Tokon-style cinematic flair). All interface text in ITALIAN. Design the complete game UI as landscape screens at 1600x900 (must also work on phones held sideways: 44px safe margins, touch targets at least 64px).\n\nART DIRECTION\n- Match the attached character illustrations exactly: bold comic/anime style, thick black outlines, vivid saturated colors, cel shading, halftone dots, speed lines, diagonal comic panels.\n- Palette: ink #17121F, sun yellow #FFE14A, hot red #FF3B4E, orange #FF7A1A, cyan #22E6D4, purple #B44DFF, blue #2F8BFF. Player 1 = red, CPU/Player 2 = blue.\n- Typography: heavy italic condensed display font for titles and numbers (Impact-like, black outline + white inner stroke); clean sans-serif for body text.\n- Buttons: skewed comic panels with thick black border and hard drop shadow; pressed state shifts down-right.\n- Logo: \"LA CUMPA\" in comic lettering, orange-to-red gradient, thick outline, tilted.\n\nCHARACTERS (use the attached images, never redraw them generically)\n1. NIGO \u2014 Lo Strizzacervelli dai Tricipiti (psychologist, sweater vest, bandaged fists, Rorschach card, pendulum). Color #FF9A2A\n2. EMMANUEL & SESIA \u2014 Il Dottore Nano (lab coat, cyan nanotech gauntlets, brindle pit bull). Color #22E6D4\n3. YOUSSEF \u2014 L'Overclocker (curly hair, glowing glasses, purple hoodie, CPU chip). Color #B44DFF\n4. MATTY \u2014 Il Rompidati (glasses, black waistcoat, holographic charts). Color #3AB8FF\n5. MARIO \u2014 Il Re dell'Officina (welding visor, leather apron, giant torque wrench). Color #FF5A1A\n\nSCREENS\n1. Caricamento: logo, progress bar, rotating gameplay tip.\n2. Titolo: key art of all 5 fighters + Sesia on a sunburst, logo, buttons SFIDA LA CPU, ONLINE, STORIA, COME SI GIOCA, settings (audio, schermo intero).\n3. Selezione personaggio: 5 tilted portrait tiles (P1 red cursor, CPU blue cursor), big full-body preview on a radial-burst panel in the fighter's color, name, title, 2-line bio, stat bars (Potenza, Velocit\u00e0, Portata, Peso), special and super move names, INDIETRO / AVANTI.\n4. Selezione arena: 7 arena cards (Colosseo del Biliardo, Officina del Meccanico, Laboratorio di Emmanuel, Sala Server HPC, Studio dello Psicologo, Sala da Biliardo al Neon, Torri nel Cielo) with thumbnail and one line; CPU difficulty chips FACILE / NORMALE / DIFFICILE; COMBATTI button.\n5. Schermata VS: two fighters split diagonally, giant \"VS\", names and a quote each.\n6. HUD over a gameplay screenshot: top-left P1 plate and top-right CPU plate with circular portrait, name, big damage percent (white \u2192 yellow \u2192 orange \u2192 red), 3 stock icons, super meter with \"SUPER PRONTA!\" state, small pause button top-center, off-screen character bubble.\n7. Comandi touch (landscape): left floating joystick; right round buttons ATT (largest), PESANTE, SPEC, SALTO, SCUDO, \u2605 SUPER (glows when ready). Semi-transparent.\n8. Primo piano della super: full-width diagonal band in the fighter's color, extreme close-up of the face, super move name in huge outlined type, speed lines.\n9. Scritte: \"3\", \"2\", \"1\", \"VIA!\", \"FINE!\", \"K.O.!\", \"SUPER!\", \"VITTORIA!\" and hit words (\"POW!\", \"BAM!\", \"WHAM!\") as comic stamps.\n10. Pausa: RIPRENDI, COMANDI, MENU.\n11. Risultati: winner full-body pose with light rays, \"VITTORIA!\" stamp, quote, stats for both players (K.O. inflitti, danno inflitto, vite rimaste), RIVINCITA / LOTTATORI / MENU.\n12. Online: create room (big 4-letter room code to share), join room (code input), waiting for opponent, connection status.\n13. Storia a fumetto: 5 comic pages (one per fighter) with big action panel, portrait panel, name + caption box with a 2-line backstory; opening page; final lineup page with \"TOCCA PER INIZIARE\".\n\nDELIVERABLES\n- One consistent design system across all screens, exported as DESIGN.md (colors, fonts, spacing, buttons, panels, HUD components).\n- Every screen as PNG 1600x900 and HTML/CSS.\n- Reusable pieces as separate transparent PNGs where possible: logo, buttons (normal/pressed), HUD plates, stock icon, super meter, touch buttons, cut-in band, comic stamps.";document.getElementById('pGem').textContent="Sei il mio art director per un picchiaduro 2D a piattaforme chiamato LA CUMPA (regole tipo Super Smash Bros, presentazione e animazioni ispirate a Marvel Tokon di Arc System Works). Ti allego le illustrazioni dei 5 personaggi e del cane Sesia: sono il riferimento definitivo, non cambiare MAI facce, capelli, vestiti, colori o proporzioni.\nRegole per OGNI immagine che ti chieder\u00f2 in questa chat:\n- stile identico ai riferimenti: fumetto/anime, contorni neri spessi e puliti, colori vivaci e saturi, cel shading;\n- fogli di animazione: immagine quadrata, griglia 2x2 con 4 pose, sfondo bianco pieno, nessuna ombra a terra, personaggio intero rivolto a destra, stessa grandezza in tutte le pose, piedi sulla stessa linea, effetti dentro il proprio riquadro;\n- arene: 16:9, livelli separati come ti dir\u00f2, piattaforme viste di fronte e piatte;\n- niente testo nelle immagini, salvo il logo.\nRispondi solo \"Pronto\" e aspetta le mie richieste. Poi ti incoller\u00f2 un foglio alla volta.";
-document.addEventListener('click',e=>{const id=e.target.dataset.copy;if(id){navigator.clipboard.writeText(document.getElementById(id).textContent).then(()=>{e.target.textContent='Copiato ✓';e.target.classList.add('ok')})}});
-document.getElementById('copyAns').onclick=e=>{const R={};for(const el of document.querySelectorAll('[data-q]')){const q=el.dataset.q;if((el.type==='radio'||el.type==='checkbox')&&!el.checked)continue;const v=el.value.trim();if(!v)continue;(R[q]=R[q]||[]).push(v)}
- const txt='RISPOSTE LA CUMPA\n'+Object.entries(R).map(([q,v])=>`- ${q}: ${v.join(', ')}`).join('\n');const o=document.getElementById('out');o.hidden=false;o.textContent=txt;navigator.clipboard.writeText(txt).then(()=>{e.target.textContent='Copiato ✓ incollalo in chat';e.target.classList.add('ok')}).catch(()=>{})};
-</script></body></html>
+const $=id=>document.getElementById(id);
+const CH={nigo:['Nigo','muscular man with brown spiky hair, green eyes, olive knit sweater vest over a white shirt with rolled sleeves and a dark tie, bandaged forearms and fists, holds a Rorschach inkblot card and a golden pendulum on a chain, grey trousers, brown laced boots'],
+emmanuel:['Emmanuel','Black man with a shaved head and rectangular glasses, long white lab coat, dark shirt and trousers, glowing cyan nanotech gauntlets, brown boots, his brindle pit bull Sesia beside him'],
+riccio:['Youssef','young man with dark curly hair, glowing cyan square glasses, purple zip hoodie, black joggers, purple sneakers, holds a glowing cyan computer chip'],
+analista:['Matty','man with tousled light-brown hair and glasses, black waistcoat over a white shirt with rolled sleeves, dark tie, black trousers, black shoes, floating holographic cyan charts and a glass tablet'],
+meccanico:['Mario','mechanic with messy black hair and a welding visor pushed up on his head, stained beige work shirt, brown leather apron full of tools and rolled blueprints, giant digital torque wrench, brown work boots']};
+const HAVE={nigo:'EFG V',emmanuel:'ABCDEFG V',riccio:'ABCDEFG',analista:'ABCD',meccanico:'ABCDEFG'};
+const SHEETS={A:'idle breathing loop: 1 neutral fighting stance, 2 shoulders slightly raised, 3 chest out, 4 shoulders lowered',B:'run cycle: 1 contact, 2 push-off, 3 airborne passing pose, 4 landing',C:'jump: 1 crouch before jumping, 2 rising, 3 peak of the jump, 4 falling with legs ready to land',D:'damage: 1 hit flinch with head snapped back and pained face, 2 launched through the air diagonally, 3 lying on the ground, 4 getting back up',E:'defense: 1 blocking with crossed arms, 2 forward dodge roll start, 3 dodge roll tucked, 4 hanging from a ledge with one arm up',F:'presentation: 1 spectacular entrance pose, 2 victory pose, 3 cheering victory pose, 4 defeated on one knee',G:'super move: 1 charging with a powerful aura, 2 dash forward, 3 huge finishing blow with big effect, 4 cool pose after the blow'};
+const ATK={nigo:{L:'quick jab with the bandaged fist',H:'huge haymaker punch showing massive triceps, whole body twisting',S:'thrusts the Rorschach card forward and a purple-black ink shockwave bursts out of it'},
+emmanuel:{L:'fast palm strike with the glowing nanotech gauntlet',H:'the gauntlet morphs into a giant metal fist for a rising uppercut',S:'fires a cyan nano beam from the gauntlet, Sesia barking beside him'},
+riccio:{L:'fast straight punch leaving purple-cyan sparks',H:'two-handed overclock shove that releases an electric burst',S:'throws an arc of purple lightning from the chip held in his hand'},
+analista:{L:'quick slash with the glass tablet',H:'slams a wall of holographic panels forward',S:'launches sharp holographic data shards forward'},
+meccanico:{L:'short jab with the end of the torque wrench',H:'overhead wrench smash hitting the ground with sparks',S:'spins the wrench and slams it down creating a shockwave of sparks along the floor'}};
+const RULES='2D fighting game character sprite sheet, bold anime fighting game style like Arc System Works (Guilty Gear Strive, Marvel Tokon): clean black lineart with varied line weight, flat cel shading with 2 tones, bright rim light, vivid saturated colors, dynamic foreshortening and exaggerated poses. Same character design, colors and proportions as the attached reference image. Full body, side view facing right, 2x2 grid of 4 poses on a pure white background, every pose the same scale with the feet on the same baseline, no ground shadow, no text, no frames or borders, effects stay inside each pose\'s cell.';
+$('gem1').textContent='In this chat you will draw animation frames for ONE character of my 2D fighting game "La Cumpa". The attached images are the official design: never change face, hair, clothes, colors or proportions. Every image you make must be a square 2x2 sprite sheet on a pure white background, character facing right, same size in every cell, feet on the same baseline, no text. Reply only with the image. Confirm with OK.';
+let t='<tr><th></th>'+'ABCDEFG'.split('').map(x=>'<th>'+x+'</th>').join('')+'<th>ATT</th><th>VOLTI</th></tr>';
+for(const[k,[n]]of Object.entries(CH)){t+='<tr><td>'+n+'</td>'+'ABCDEFG'.split('').map(x=>HAVE[k].includes(x)?'<td class=y>✓</td>':'<td class=n>✗</td>').join('')+'<td class=n>✗</td>'+(HAVE[k].includes('V')?'<td class=y>✓</td>':'<td class=n>✗</td>')+'</tr>'}
+$('tab').innerHTML=t;
+const pre=(id,txt,lbl)=>`<details><summary>${lbl}</summary><pre id="${id}"></pre><button data-copy="${id}">Copia</button></details>`;
+let h='',todo=[];
+for(const[k,[n,d]]of Object.entries(CH)){h+='<h3>'+n+'</h3>';for(const[s,lbl]of [['L','leggero'],['H','pesante'],['S','speciale']]){const id='a_'+k+s;h+=pre(id,'','Attacco '+lbl);todo.push([id,`${RULES}\nCharacter: ${n}, ${d}.\nAttack animation, ${lbl==='leggero'?'light attack':lbl==='pesante'?'heavy attack':'special move'}: ${ATK[k][s]}. Poses: 1 anticipation wind-up, 2 strike starting with a bold motion smear, 3 full extension at the moment of impact with a comic impact flash, 4 recovery back to guard.`])}}
+$('atk').innerHTML=h;
+let m='';for(const[k,[n,d]]of Object.entries(CH)){const miss='ABCDEFG'.split('').filter(x=>!HAVE[k].includes(x));if(!miss.length)continue;m+='<h3>'+n+' · fogli '+miss.join(', ')+'</h3>';for(const s of miss){const id='m_'+k+s;m+=pre(id,'','Foglio '+s+' · '+SHEETS[s].split(':')[0]);todo.push([id,`${RULES}\nCharacter: ${n}, ${d}.\nPoses: ${SHEETS[s]}.`])}}
+$('miss').innerHTML=m;
+const AR={'Officina di Mario':'a huge bright mechanic workshop in daylight with big windows, hydraulic lifts, hanging chains, tool walls, a half-built motorbike, warm sunlight beams','Studio dello Psicologo':'a grand sunlit library-office of a psychologist, tall shelves, a leather couch, giant framed Rorschach inkblots, a golden pendulum clock','Laboratorio di Emmanuel':'a bright high-tech nanotechnology greenhouse lab, glowing cyan containment tubes, plants, holographic molecules, white and teal surfaces, a dog bed for a pit bull','Sala Server HPC':'a futuristic server hall with endless glowing purple and cyan server racks, cables, cooling mist, a giant holographic CPU in the background','Sala Strategica':'a rooftop strategy room at sunset above a skyscraper city, giant holographic charts in the sky, glass floor','Colosseo del Biliardo':'a giant open-air colosseum built around an enormous billiard table at sunset, cheering crowd, banners with billiard balls','Sala da biliardo al neon':'a stylish neon billiard hall at night, pink and cyan neon signs, rows of pool tables, a jukebox, reflections on the floor'};
+$('arena').textContent='2D fighting game stage background in the style of Marvel Tokon and Super Smash Bros Ultimate: bright, vivid, highly detailed painterly anime background with clean lines, strong perspective, lots of depth and atmosphere, daytime or strongly lit, 16:9, side view. The lower-middle area must be a clear flat floor where the fighters stand, nothing covering the center, no characters, no text, no UI. Theme: ';
+let ar='';Object.entries(AR).forEach(([n,d],i)=>{ar+=pre('ar'+i,'',n);todo.push(['ar'+i,$('arena').textContent+d+'.'])});$('arenas').innerHTML=ar;
+$('tpose').textContent='Full-body character turnaround of the same character as the attached reference, neutral T-pose, arms straight out to the sides, front view, flat even lighting, no shadows, no effects, no held objects (draw the held item separately next to the character), pure white background, same design, colors and proportions as the reference.';
+$('face').textContent='Close-up portrait set of the same character as the attached reference, bold anime fighting game style like Arc System Works (Guilty Gear Strive, Marvel Tokon), clean black lineart, flat cel shading, vivid colors, pure white background, no text. 2x2 grid: 1 confident neutral face, 2 shouting angry face, 3 face getting hit, 4 extreme close-up of the eyes in a wide 16:9 crop with an intense stare (super move cut-in).';
+$('vfx').textContent='2D fighting game hit effect sprite sheet, anime style like Guilty Gear Strive and Marvel Tokon, bold flat shapes with clean edges, 2x4 grid showing 8 frames of the animation in order from left to right and top to bottom, each effect centered in its cell, PURE BLACK background, no text. Effect: [e.g. a white and yellow comic impact burst / a thick brush-stroke slash crescent / white cel-shaded smoke puff / purple lightning burst].';
+$('music').textContent='Brano 1 (combattimento): high-energy instrumental fighting game battle theme, 150 bpm, J-rock and electronic, distorted guitars, driving drums, synth leads, anime opening energy like Guilty Gear Strive, seamless loop, no vocals\n\nBrano 2 (menu): stylish instrumental menu theme for an anime fighting game, 110 bpm, funky bass, synths, light guitar, hype but relaxed, seamless loop, no vocals';
+for(const[id,txt]of todo)$(id).textContent=txt;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;navigator.clipboard.writeText($(b.dataset.copy).textContent).then(()=>{b.textContent='Copiato ✓';b.classList.add('ok')})});
+</script></div></body></html>

@@ -1,0 +1,106 @@
+{
+"analista_idle": {
+"w": 257,
+"h": 420
+},
+"analista_corsa": {
+"w": 408,
+"h": 418
+},
+"analista_attacco": {
+"w": 447,
+"h": 420
+},
+"analista_salto": {
+"w": 432,
+"h": 420
+},
+"meccanico_idle": {
+"w": 288,
+"h": 420
+},
+"meccanico_corsa": {
+"w": 408,
+"h": 416
+},
+"meccanico_attacco": {
+"w": 460,
+"h": 412
+},
+"meccanico_salto": {
+"w": 311,
+"h": 420
+},
+"emmanuel_idle": {
+"w": 383,
+"h": 420
+},
+"emmanuel_corsa": {
+"w": 464,
+"h": 405
+},
+"emmanuel_attacco": {
+"w": 483,
+"h": 413
+},
+"emmanuel_salto": {
+"w": 382,
+"h": 420
+},
+"riccio_idle": {
+"w": 267,
+"h": 420
+},
+"riccio_corsa": {
+"w": 338,
+"h": 420
+},
+"riccio_attacco": {
+"w": 407,
+"h": 420
+},
+"riccio_salto": {
+"w": 371,
+"h": 420
+},
+"nigo_idle": {
+"w": 275,
+"h": 420
+},
+"nigo_corsa": {
+"w": 406,
+"h": 420
+},
+"nigo_attacco": {
+"w": 455,
+"h": 420
+},
+"nigo_salto": {
+"w": 244,
+"h": 420
+},
+"analista_ritratto": {
+"w": 259,
+"h": 420
+},
+"meccanico_ritratto": {
+"w": 287,
+"h": 420
+},
+"nigo_ritratto": {
+"w": 275,
+"h": 420
+},
+"riccio_ritratto": {
+"w": 259,
+"h": 420
+},
+"emmanuel_ritratto": {
+"w": 351,
+"h": 420
+},
+"sesia_ritratto": {
+"w": 395,
+"h": 420
+}
+}

@@ -8,7 +8,7 @@ import { makeIntro } from './intro.js';
 const $ = id => document.getElementById(id);
 const cv = $('cv'), g = cv.getContext('2d');
 const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
-const TEST = location.search.includes('test');
+const TEST = location.search.includes('test'), TOUCH = matchMedia('(pointer:coarse)').matches;
 const INK = '#17121f';
 
 // ---------------------------------------------------------------- characters
@@ -64,6 +64,7 @@ async function loadAssets(onProgress) {
   jobs.push(img('sprites/sesia.webp').then(i => A.sesia = i));
   for (const n of ['key_azione', 'key_tavolo', 'vs_bg', 'cutin_bg']) jobs.push(img(`art/${n}.jpg`).then(i => A.art[n] = i));
   for (const k of ['nigo', 'emmanuel']) for (const e of ['eyes', 'angry']) jobs.push(img(`sprites/${k}_face_${e}.jpg`).then(i => { if (i) A.xp[k + '_' + e] = i; })); jobs.push(img('sprites/sesia_face.jpg').then(i => A.face.sesia = i));
+  jobs.push(FX.loadVFX().catch(() => {}));
   await Promise.all(jobs);
   for (const c of CH) c.scale = c.h / A.spr[c.k + '_idle'].bh;
   await document.fonts.load('italic 900 40px "Barlow Condensed"').catch(() => {});
@@ -167,7 +168,7 @@ function update(f, dt, inp) {
   if (f.act === 'getup' && f.at > .22) setAct(f, 'idle');
   if (f.act === 'atk') {
     const m = f.mv; if (m.upd) m.upd(f, dt, inp);
-    if (m.hit && f.at >= m.hit.t[0] && f.at <= m.hit.t[1]) { if (!f.slashed) { f.slashed = true; const hv = f.mvName === 'heavy'; FX.slash(f.x + f.face * (m.hit.x * .55), f.y + m.hit.y, f.face, c.col, hv ? .95 : .6, f.mvName === 'rise'); } tryHit(f, o, m.hit); }
+    if (m.hit && f.at >= m.hit.t[0] && f.at <= m.hit.t[1]) { if (!f.slashed) { f.slashed = true; const hv = f.mvName === 'heavy'; FX.slash(f.x + f.face * (m.hit.x * .45), f.y + m.hit.y, f.face, c.col, hv ? 1.4 : 1, f.mvName === 'rise'); } tryHit(f, o, m.hit); }
     if (f.at >= m.dur) { f.mv = null; setAct(f, grounded ? 'idle' : 'air'); if (grounded) f.lag = 0; }
   }
   if (actionable) {
@@ -230,9 +231,10 @@ function applyHit(f, o, h, hx, hy, opts = {}) {
   const e = f.c.elem;
   if (opts.fx !== false) {
     FX.burst(hx, hy, { size: .55 + h.d * .035 + (big ? .25 : 0), c1: f.c.col, ang: Math.atan2(-Math.sin(ang), Math.cos(ang) * dir) });
-    if (e === 'spark' && h.d > 9) FX.sparks(hx, hy, 24); else if (e === 'shard' && h.d > 8) FX.shards(hx, hy, 4); else if (e === 'bolt' && h.d > 8) FX.bolt(hx - dir * 100, hy - 30, hx + dir * 60, hy + 10);
+    if (e === 'spark' && h.d > 9) FX.sparks(hx, hy, 24); else if (e === 'shard' && h.d > 8) FX.shards(hx, hy, 4); else if (e === 'bolt' && h.d > 8) FX.elec(hx, hy, .9);
   }
   sfx(big ? 'big' : 'hit'); if (big) G.hype = 1;
+  if (o.stocks === 1 && kb > 1900 && !G.ending) { G.slow = .12; G.slowT = .55; G.focus = { x: o.x, y: o.y - 120, z: 1.7 }; G.focusT = .55; G.lines = { t: .35, col: f.c.col, x: o.x, y: o.y - 120 }; }
   if (navigator.vibrate && !f.ai) try { navigator.vibrate(big ? 40 : 15); } catch (e) {}
   return true;
 }
@@ -298,27 +300,30 @@ function superMove(f) {
       for (const s of [-1, 1]) G.proj.push({ k: 'wave', f, x: f.x + s * 80, y: f.y - 40, gy: f.y, vx: s * 1150, vy: 0, life: .55, r: 80, h: { ...fin, a: 70 } }); } } };
 }
 function superBox(f, key, x, y, r, h, big) { const o = other(f); if (f.hitList.has(key)) return; const hx = f.x + f.face * x, hy = f.y + y; if (big) FX.slash(hx, hy, f.face, f.c.col, 1.2); if (overlap(hx, hy, r, o)) { f.hitList.add(key); if (applyHit(f, o, h, hx, hy) && big) FX.text(o.x, o.y - 300, 'SUPER!', f.c.col, 1.2); } }
+// Super cut-in in the spirit of Tokon: full-screen speed tunnel, neon light bars, the fighter's super pose huge and close.
 function drawCutIn(t) {
-  const S = G.sup, f = S.f, c = f.c; const u = Math.min(1, t / .22), out = t > .82 ? (t - .82) / .18 : 0;
-  full(`rgba(10,6,20,${.7 * (1 - out)})`);
-  g.save(); g.translate(W / 2, H / 2); g.rotate(-.1); const bh = 380 * (1 - out); g.translate(-W, -bh / 2);
-  g.save(); g.beginPath(); g.rect(0, 0, W * 2 * u, bh); g.clip();
-  const bgi = A.art.cutin_bg; if (bgi) { g.drawImage(bgi, W * .3 - t * 120, -bh * .6, W * 1.9, bh * 2.2); g.globalCompositeOperation = 'color'; g.fillStyle = c.col; g.globalAlpha = .55; g.fillRect(0, 0, W * 2, bh); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } else { g.fillStyle = c.col; g.fillRect(0, 0, W * 2, bh); }
-  g.fillStyle = '#ffffff40'; for (let i = 0; i < 40; i++) { const y = (i * 37) % bh, x = ((t * 3200 + i * 173) % (W * 2)); g.fillRect(x, y, 140 + (i % 4) * 60, 4); }
-  const eyes = A.xp[c.k + '_eyes'], fimg = eyes || A.face[c.k];
-  if (fimg) { if (eyes) { const h = bh * .86, w = h * eyes.width / eyes.height, x = W * 1.1 + (1 - u) * 700 - t * 50; g.drawImage(eyes, x - w / 2, bh * .07, w, h); g.lineWidth = 8; g.strokeStyle = INK; g.strokeRect(x - w / 2, bh * .07, w, h); } else { const s = bh * 1.2, x = W * 1.12 + (1 - u) * 600 - t * 50; g.drawImage(fimg, x - s / 2, bh / 2 - s / 2, s, s); } }
+  const S = G.sup, f = S.f, c = f.c, L = -G.ox, T = -G.oy, FW = W + 2 * G.ox, FH = H + 2 * G.oy;
+  const vx = W * .62, vy = H * .42, out = t > .9 ? (t - .9) / .1 : 0, inn = Math.min(1, t / .12);
+  g.save(); g.globalAlpha = inn;
+  const bg = g.createRadialGradient(vx, vy, 20, vx, vy, FW * .8); bg.addColorStop(0, '#ffffff'); bg.addColorStop(.12, c.col); bg.addColorStop(.55, '#120d22'); bg.addColorStop(1, '#05030c'); g.fillStyle = bg; g.fillRect(L, T, FW, FH);
+  // speed tunnel: thin lines rushing out of the vanishing point
+  for (let i = 0; i < 90; i++) { const a = i * 2.39996, ph = ((t * 2.2 + i * .137) % 1), r0 = 60 + ph * FW * .9, r1 = r0 + 120 + ph * 500; g.strokeStyle = i % 5 ? `rgba(255,255,255,${.25 + ph * .6})` : c.col; g.lineWidth = 1 + ph * 4; g.beginPath(); g.moveTo(vx + Math.cos(a) * r0, vy + Math.sin(a) * r0); g.lineTo(vx + Math.cos(a) * r1, vy + Math.sin(a) * r1); g.stroke(); }
+  // neon light bars sweeping diagonally
+  g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 5; i++) { const off = ((t * 1.4 + i * .23) % 1.2 - .1) * FW; g.save(); g.translate(L + off, T + FH * (.15 + i * .18)); g.rotate(-.42 + i * .05); g.fillStyle = c.col; g.globalAlpha = .35 * inn; g.fillRect(-900, -16, 1800, 32); g.fillStyle = '#ffffff'; g.globalAlpha = .8 * inn; g.fillRect(-900, -4, 1800, 8); g.restore(); }
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = inn;
+  // the fighter, huge, pushing in
+  const pose = P(f, 'sup2', 'sup0', 'h3'), sp = A.spr[c.k + '_' + pose];
+  if (sp) { const z = 2.35 + t * .35, slide = (1 - Math.min(1, t / .18)) ** 3 * 700; g.save(); g.translate(W * .64 + slide, H + 120 + sp.ay * 0); g.scale(-1 * 0 + 1, 1); const sc = (H * z) / A.spr[c.k + '_idle'].bh; g.scale(sc * .55, sc * .55); g.drawImage(sp.img, -sp.ax, -sp.ay); g.restore(); }
+  // title
+  const k = Math.min(1, Math.max(0, (t - .12) / .16)), e = 1 - (1 - k) ** 3;
+  g.save(); g.translate(L + 50 + (1 - e) * -600, H * .72); g.transform(1, 0, -.18, 1, 0, 0);
+  g.font = 'italic 900 26px "Barlow Condensed"'; const tag = 'SUPER · ' + c.name; const tw = g.measureText(tag).width + 28; g.fillStyle = c.col; g.fillRect(0, -118, tw, 38); g.fillStyle = INK; g.fillText(tag, 14, -90);
+  g.font = 'italic 900 118px "Barlow Condensed"'; g.lineJoin = 'round'; const lines = c.super.split(' ').length > 2 ? [c.super.split(' ').slice(0, 2).join(' '), c.super.split(' ').slice(2).join(' ')] : [c.super];
+  lines.forEach((l, i) => { const y = i * 104; g.lineWidth = 22; g.strokeStyle = INK; g.strokeText(l, 0, y); g.lineWidth = 8; g.strokeStyle = c.col; g.strokeText(l, 0, y); g.fillStyle = '#ffffff'; g.fillText(l, 0, y); });
   g.restore();
-  g.lineWidth = 10; g.strokeStyle = '#ffe14a'; g.beginPath(); g.moveTo(0, 0); g.lineTo(W * 2 * u, 0); g.moveTo(0, bh); g.lineTo(W * 2 * u, bh); g.stroke();
   g.restore();
-  // title block
-  const k = t < .3 ? t / .3 : 1, sc = (k < 1 ? .6 + k * .5 : 1.1 - Math.min(.1, (t - .3) * .2)) * (1 - out);
-  g.save(); g.translate(W * .3, H * .5 + 40); g.rotate(-.1); g.scale(sc, sc);
-  g.font = 'italic 900 22px "Barlow Condensed"'; const tag = 'SUPER ATTIVATA · 100%'; const tw = g.measureText(tag).width + 24; g.fillStyle = '#ffe14a'; g.fillRect(-10, -150, tw, 34); g.lineWidth = 4; g.strokeStyle = INK; g.strokeRect(-10, -150, tw, 34); g.fillStyle = INK; g.fillText(tag, 2, -126);
-  g.font = 'italic 900 96px "Barlow Condensed"'; const words = c.super.split(' '); const lines = words.length > 2 ? [words.slice(0, Math.ceil(words.length / 2)).join(' '), words.slice(Math.ceil(words.length / 2)).join(' ')] : [c.super];
-  const bw = Math.max(...lines.map(l => g.measureText(l).width)) + 50, bhh = lines.length * 92 + 30; g.fillStyle = INK; g.fillRect(-10 + 12, -100 + 12, bw, bhh); g.fillStyle = '#17121f'; g.fillRect(-10, -100, bw, bhh); g.lineWidth = 6; g.strokeStyle = '#ffe14a'; g.strokeRect(-10, -100, bw, bhh);
-  g.fillStyle = '#ffe14a'; lines.forEach((l, i) => g.fillText(l, 14, -18 + i * 92));
-  g.font = 'italic 900 26px "Barlow Condensed"'; const nm = c.name + ' — ' + c.title.toUpperCase(); const nw = g.measureText(nm).width + 26; g.fillStyle = INK; g.fillRect(-10, -100 + bhh + 12, nw, 40); g.lineWidth = 4; g.strokeStyle = c.col; g.strokeRect(-10, -100 + bhh + 12, nw, 40); g.fillStyle = c.col; g.fillText(nm, 3, -100 + bhh + 42);
-  g.restore();
+  if (out > 0) { full(`rgba(255,255,255,${1 - out})`); }
 }
 // ---------------------------------------------------------------- AI
 const DIFF = [{ react: .32, shield: .08, spec: .15 }, { react: .2, shield: .25, spec: .25 }, { react: .11, shield: .45, spec: .35 }];
@@ -397,21 +402,33 @@ function drawProj() {
 }
 function face(x, y, r, k, ring) { const im = A.face[k]; g.save(); g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = '#fff'; g.fill(); g.clip(); if (im) g.drawImage(im, x - r * 1.15, y - r * 1.05, r * 2.3, r * 2.3); g.restore(); g.lineWidth = 6; g.strokeStyle = ring; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.lineWidth = 2.5; g.strokeStyle = INK; g.beginPath(); g.arc(x, y, r + 3, 0, 7); g.stroke(); }
 function drawHUD() {
-  const plate = (f, x) => {
-    const c = f.c; g.save(); g.translate(x, 16 - G.oy); g.transform(1, 0, -.14, 1, 0, 0);
-    g.fillStyle = INK; g.fillRect(8, 8, 380, 116); g.fillStyle = '#211a2d'; g.fillRect(0, 0, 380, 116); g.fillStyle = f.team; g.fillRect(0, 0, 380, 9); g.lineWidth = 4; g.strokeStyle = INK; g.strokeRect(0, 0, 380, 116);
-    g.save(); g.beginPath(); g.rect(12, 18, 88, 88); g.fillStyle = c.col; g.fill(); g.clip(); const im = A.face[c.k]; if (im) g.drawImage(im, 8, 14, 96, 96); g.restore(); g.lineWidth = 4; g.strokeStyle = INK; g.strokeRect(12, 18, 88, 88);
-    g.font = 'italic 900 26px "Barlow Condensed"'; g.fillStyle = '#fff'; g.fillText(c.name, 112, 42);
-    const tag = f.ai ? 'CPU' : 'P1'; g.font = 'italic 900 15px "Barlow Condensed"'; const tw = g.measureText(tag).width + 12, tx = 112 + g.measureText(c.name).width * 26 / 15 * 0 + 0; g.fillStyle = f.team; const nx = 112 + (() => { g.font = 'italic 900 26px "Barlow Condensed"'; return g.measureText(c.name).width; })() + 22; g.fillRect(nx, 24, tw, 20); g.fillStyle = '#fff'; g.font = 'italic 900 15px "Barlow Condensed"'; g.fillText(tag, nx + 6, 40);
-    f.dispPct = lerp(f.dispPct, f.pct, .3); const p = Math.round(f.dispPct), col = p < 35 ? '#ffffff' : p < 70 ? '#ffe14a' : p < 110 ? '#ff9a2a' : '#ff3b4e';
-    const sh = f.pctShake > 0 ? rnd(-5, 5) : 0; g.save(); g.translate(112 + sh, 100 + sh); const sc = 1 + f.pctShake * .8; g.scale(sc, sc); g.font = 'italic 900 64px "Barlow Condensed"'; g.lineJoin = 'round'; g.lineWidth = 12; g.strokeStyle = INK; g.strokeText(p + '%', 0, 0); g.fillStyle = col; g.fillText(p + '%', 0, 0); g.restore();
-    for (let i = 0; i < G.stocks; i++) { const sx = 360 - i * 26, sy = 34; g.fillStyle = i < f.stocks ? f.team : '#ffffff22'; g.beginPath(); g.arc(sx, sy, 9, 0, 7); g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke(); }
-    const full = f.meter >= 100; for (let i = 0; i < 4; i++) { const v = clamp(f.meter / 25 - i, 0, 1), x0 = 232 + i * 34; g.fillStyle = INK; g.fillRect(x0, 86, 30, 16); g.fillStyle = full ? (Math.sin(G.t * 12) > 0 ? '#fff' : '#ffe14a') : c.col; g.fillRect(x0 + 2, 88, 26 * v, 12); }
-    if (full) { g.font = 'italic 900 16px "Barlow Condensed"'; g.fillStyle = '#ffe14a'; g.fillText('SUPER PRONTA!' + (f.ai ? '' : '  (I / ★)'), 232, 78); }
-    g.restore();
+  // Tokon-style plates: slanted portrait, long danger bar that fills with damage, big percentage
+  const plate = (f, sd) => {
+    const c = f.c, ax = sd > 0 ? 22 - G.ox : W + G.ox - 22, y0 = 14 - G.oy, X = v => ax + sd * v;
+    const poly = (pts, fill, stroke, lw) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(X(x), y0 + y) : g.moveTo(X(x), y0 + y)); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.lineWidth = lw; g.strokeStyle = stroke; g.stroke(); } };
+    // portrait
+    const pp = [[0, 0], [150, 0], [124, 124], [0, 124]];
+    poly(pp.map(([x, y]) => [x + 8, y + 8]), INK); g.save(); poly(pp, c.col); g.clip(); const im = A.face[c.k]; if (im) { const L = sd > 0 ? ax - 6 : ax - 150; g.drawImage(im, L, y0 - 8, 156, 156); } g.restore(); poly(pp, null, INK, 5); poly([[0, 112], [126, 112], [124, 124], [0, 124]], f.team);
+    // danger bar
+    const bx = 160, bw = 430, bp = [[bx, 18], [bx + bw, 18], [bx + bw - 14, 52], [bx - 14, 52]];
+    f.dispPct = lerp(f.dispPct, f.pct, .3); const p = Math.round(f.dispPct), k = clamp(f.dispPct / 150, 0, 1);
+    poly(bp.map(([x, y]) => [x + 6, y + 6]), INK); poly(bp, '#2b223b');
+    if (k > 0) { g.save(); poly(bp, null); g.clip(); const gx0 = X(bx - 14), gx1 = X(bx - 14 + (bw + 14) * k); const gr = g.createLinearGradient(gx0, 0, gx1, 0); gr.addColorStop(0, '#ffe14a'); gr.addColorStop(.6, '#ff9a2a'); gr.addColorStop(1, k > .7 ? '#ff3b4e' : '#ff7a1a'); g.fillStyle = gr; g.fillRect(Math.min(gx0, gx1), y0 + 18, Math.abs(gx1 - gx0), 34); g.fillStyle = '#ffffff55'; g.fillRect(Math.min(gx0, gx1), y0 + 20, Math.abs(gx1 - gx0), 6); g.restore(); }
+    poly(bp, null, '#ffffff', 3); poly(bp, null, INK, 1);
+    // name + tag
+    g.textAlign = sd > 0 ? 'left' : 'right'; g.font = 'italic 900 30px "Barlow Condensed"'; g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = INK; g.strokeText(c.name, X(bx), y0 + 12); g.fillStyle = '#fff'; g.fillText(c.name, X(bx), y0 + 12);
+    const nw = g.measureText(c.name).width + 12; g.font = 'italic 900 16px "Barlow Condensed"'; const tag = f.ai ? 'CPU' : 'P1', tw = g.measureText(tag).width + 12; const tx = sd > 0 ? X(bx + nw) : X(bx + nw) - tw; g.fillStyle = f.team; g.fillRect(tx, y0 - 8, tw, 20); g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText(tag, tx + 6, y0 + 8);
+    // percentage
+    const col = p < 35 ? '#ffffff' : p < 70 ? '#ffe14a' : p < 110 ? '#ff9a2a' : '#ff3b4e', sh = f.pctShake > 0 ? rnd(-5, 5) : 0;
+    g.save(); g.translate(X(bx + 2) + sh, y0 + 116 + sh); const sc = 1 + f.pctShake * .7; g.scale(sc, sc); g.textAlign = sd > 0 ? 'left' : 'right'; g.font = 'italic 900 72px "Barlow Condensed"'; g.lineWidth = 12; g.strokeStyle = INK; g.strokeText(p + '%', 0, 0); g.fillStyle = col; g.fillText(p + '%', 0, 0); g.restore();
+    // stocks + super meter
+    for (let i = 0; i < G.stocks; i++) { const sx = X(bx + bw - 24 - i * 30), sy = y0 + 74; g.fillStyle = i < f.stocks ? f.team : '#ffffff22'; g.beginPath(); g.arc(sx, sy, 10, 0, 7); g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke(); }
+    const full = f.meter >= 100; for (let i = 0; i < 4; i++) { const v = clamp(f.meter / 25 - i, 0, 1), x0 = X(bx + 150 + i * 46), w = 40 * sd; g.fillStyle = INK; g.fillRect(x0, y0 + 96, w, 16); g.fillStyle = full ? (Math.sin(G.t * 12) > 0 ? '#fff' : '#ffe14a') : c.col; g.fillRect(x0 + 2 * sd, y0 + 98, (w - 4 * sd) * v, 12); }
+    if (full) { g.font = 'italic 900 17px "Barlow Condensed"'; g.textAlign = sd > 0 ? 'left' : 'right'; g.fillStyle = '#ffe14a'; g.lineWidth = 5; g.strokeStyle = INK; const t = 'SUPER PRONTA!' + (f.ai ? '' : ' (I / ★)'); g.strokeText(t, X(bx + 150), y0 + 132); g.fillText(t, X(bx + 150), y0 + 132); }
+    g.textAlign = 'left';
   };
-  plate(G.F[0], 34 - G.ox); plate(G.F[1], W - 420 + G.ox);
-  for (const f of G.F) { f.hitsT = (f.hitsT || 0) - 1 / 60; if (f.hits >= 2 && f.hitsT > 0) { const left = f === G.F[0], x = left ? 50 - G.ox : W + G.ox - 50; g.save(); g.translate(x, 190 - G.oy); g.globalAlpha = Math.min(1, f.hitsT * 3); g.textAlign = left ? 'left' : 'right'; g.font = 'italic 900 64px "Barlow Condensed"'; g.lineJoin = 'round'; g.lineWidth = 10; g.strokeStyle = INK; g.strokeText(f.hits, 0, 0); g.fillStyle = '#ffe14a'; g.fillText(f.hits, 0, 0); const w = g.measureText(f.hits + ' ').width * (left ? 1 : -1); g.font = 'italic 900 28px "Barlow Condensed"'; g.strokeText('COLPI', w, 0); g.fillStyle = '#fff'; g.fillText('COLPI', w, 0); g.restore(); } }
+  for (const [f, sd] of [[G.F[0], 1], [G.F[1], -1]]) { const behind = G.F.some(o => { if (o.act === 'dead') return false; const p = toScreen(o.x, o.y - o.c.h); return p.y < 170 - G.oy && (sd > 0 ? p.x < 640 - G.ox : p.x > W + G.ox - 640); }); f.hudA = lerp(f.hudA ?? 1, behind ? .35 : 1, .2); g.save(); g.globalAlpha = f.hudA; plate(f, sd); g.restore(); }
+  for (const f of G.F) { f.hitsT = (f.hitsT || 0) - 1 / 60; if (f.hits >= 2 && f.hitsT > 0) { const left = f === G.F[0], x = left ? 50 - G.ox : W + G.ox - 50; g.save(); g.translate(x, 205 - G.oy); g.globalAlpha = Math.min(1, f.hitsT * 3); g.textAlign = left ? 'left' : 'right'; g.font = 'italic 900 64px "Barlow Condensed"'; g.lineJoin = 'round'; g.lineWidth = 10; g.strokeStyle = INK; g.strokeText(f.hits, 0, 0); g.fillStyle = '#ffe14a'; g.fillText(f.hits, 0, 0); const w = g.measureText(f.hits + ' ').width * (left ? 1 : -1); g.font = 'italic 900 28px "Barlow Condensed"'; g.strokeText('COLPI', w, 0); g.fillStyle = '#fff'; g.fillText('COLPI', w, 0); g.restore(); } }
   for (const f of G.F) { if (f.act === 'dead') continue; const s = toScreen(f.x, f.y - f.c.h / 2); if (s.x < -G.ox || s.x > W + G.ox || s.y < -G.oy || s.y > H + G.oy) { const x = clamp(s.x, 60 - G.ox, W + G.ox - 60), y = clamp(s.y, 170 - G.oy, H + G.oy - 60); g.fillStyle = f.team; g.beginPath(); g.arc(x, y, 50, 0, 7); g.fill(); face(x, y, 40, f.c.k, '#fff'); } }
 }
 function toScreen(x, y) { const c = G.cam; return { x: (x - c.x) * c.z + W / 2, y: (y - c.y) * c.z + H / 2 }; }
@@ -429,7 +446,7 @@ function updateCam(dt) {
   if (G.focus) { c.tx = G.focus.x; c.ty = G.focus.y; c.tz = G.focus.z; }
   else if (live.length) {
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const f of live) { x0 = Math.min(x0, f.x); x1 = Math.max(x1, f.x); y0 = Math.min(y0, f.y - f.c.h); y1 = Math.max(y1, f.y); }
-    c.tx = clamp((x0 + x1) / 2, 300, 1300); c.ty = clamp((y0 + y1) / 2 + 20, 150, 560);
+    c.tx = clamp((x0 + x1) / 2, 300, 1300); c.ty = clamp((y0 + y1) / 2 + 20 + (TOUCH ? 70 : 0), 150, 620);
     c.tz = clamp(Math.min((W + G.ox) / (x1 - x0 + 640), H / (y1 - y0 + 430)), .75, 1.45);
   }
   const k = 1 - Math.exp(-(G.focus ? 7 : 4) * dt); c.x = lerp(c.x, c.tx, k); c.y = lerp(c.y, c.ty, k); c.z = lerp(c.z, c.tz + (c.punch > 0 ? .08 : 0), k);
@@ -438,7 +455,7 @@ function updateCam(dt) {
 function render(dt) {
   const c = G.cam, a = G.arena;
   // backdrop with mild parallax
-  g.save(); const bs = Math.max(1.06, 1.08 + (c.z - 1) * .25, (W + 2 * G.ox) / W * 1.04, (H + 2 * G.oy) / H * 1.04); g.translate(W / 2, H / 2); g.scale(bs, bs); g.translate(-W / 2 - (c.x - 800) * .18, -H / 2 - (c.y - 450) * .1);
+  g.save(); const px = Math.abs(c.x - 800) * .18 * 2 / W, py = Math.abs(c.y - 450) * .1 * 2 / H, bs = Math.max(1.06, 1.08 + (c.z - 1) * .25, (W + 2 * G.ox) / W * (1.03 + px), (H + 2 * G.oy) / H * (1.03 + py)); g.translate(W / 2, H / 2); g.scale(bs, bs); g.translate(-W / 2 - (c.x - 800) * .18, -H / 2 - (c.y - 450) * .1);
   a.bg(g, G.t, dt, G.hype); g.restore();
   g.save(); const sh = c.shake; g.translate(W / 2 + rnd(-sh, sh), H / 2 + rnd(-sh, sh)); g.scale(c.z, c.z); g.translate(-c.x, -c.y);
   a.fg(g, G.t);
@@ -453,7 +470,7 @@ function render(dt) {
 
 // ---------------------------------------------------------------- flow
 function setupMatch(p1, p2, arena, demo = false) {
-  G.arena = arena; G.demo = demo; G.F = [newFighter(p1, 0, demo), newFighter(p2, 1, true)]; G.proj = []; FX.FX.items.length = 0; FX.parts.length = 0; G.ending = null; G.slow = 1; G.sup = null; G.hype = 0;
+  G.arena = arena; G.demo = demo; G.F = [newFighter(p1, 0, demo), newFighter(p2, 1, true)]; G.proj = []; FX.FX.items.length = 0; FX.parts.length = 0; G.ending = null; G.focus = null; G.focusT = 0; G.slow = 1; G.sup = null; G.hype = 0;
   G.cam.x = 800; G.cam.y = 450; G.cam.z = 1;
 }
 function startVS() { G.state = 'vs'; G.vsT = 0; showOnly('skipBtn'); sfx('super'); }
@@ -516,7 +533,7 @@ function frame(now) {
   acc = Math.min(acc, .1); requestAnimationFrame(frame);
 }
 function step(dt) {
-  G.t += dt; if (G.lines) G.lines.t -= dt; G.hype = Math.max(0, G.hype - dt * .4); G.impact = Math.max(0, G.impact - dt);
+  G.t += dt; if (G.lines) G.lines.t -= dt; if (G.focusT > 0 && (G.focusT -= dt) <= 0 && G.state !== 'entrance') G.focus = null; G.hype = Math.max(0, G.hype - dt * .4); G.impact = Math.max(0, G.impact - dt);
   if (G.state === 'paused') return;
   let sdt = dt * G.slow; if (G.slowT > 0) { G.slowT -= dt; if (G.slowT <= 0) G.slow = 1; }
   if (G.state === 'entrance') { updateEntrance(dt); for (const f of G.F) { f.sx = lerp(f.sx, 1, .2); f.sy = lerp(f.sy, 1, .2); } FX.update(dt); updateCam(dt); return; }
