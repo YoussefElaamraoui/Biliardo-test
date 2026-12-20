@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#17121f">
+<title>La Cumpa</title>
+<style>
+:root{--ink:#17121f;--hot:#ff3b4e;--sun:#ffe14a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b0814;overflow:hidden;color:#fff;font-family:"Trebuchet MS",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#cv{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,calc(100dvh*16/9));height:min(100dvh,calc(100vw*9/16));display:block;background:#000}
+.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+[hidden]{display:none!important}
+.btn{font:italic 900 clamp(18px,3.2vh,28px)/1 "Trebuchet MS",system-ui;color:var(--ink);background:var(--sun);border:4px solid var(--ink);border-radius:14px;padding:.55em 1.1em;box-shadow:5px 5px 0 var(--ink);cursor:pointer;transform:skewX(-8deg);transition:transform .08s}
+.btn:active{transform:skewX(-8deg) translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+.btn.alt{background:#fff}.btn.red{background:var(--hot);color:#fff}
+.logo{font:italic 900 clamp(40px,11vh,110px)/.9 Impact,"Trebuchet MS",sans-serif;letter-spacing:1px;background:linear-gradient(#fff27a,#ff6a1a 60%,#ff3b4e);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:3px var(--ink);filter:drop-shadow(6px 6px 0 var(--ink));transform:rotate(-4deg);text-align:center;margin:0}
+#title{flex-direction:column;gap:2.2vh;background:linear-gradient(90deg,#0b0814cc,#0b081400 40%,#0b081400 60%,#0b0814cc)}
+#title .row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+#title small{opacity:.8;font-size:13px}
+.hudbtn{position:fixed;top:max(8px,env(safe-area-inset-top));width:46px;height:46px;border-radius:12px;border:3px solid var(--ink);background:#fff;color:var(--ink);font:900 22px system-ui;box-shadow:3px 3px 0 var(--ink);z-index:9;cursor:pointer}
+#soundBtn{right:max(10px,env(safe-area-inset-right))}#fsBtn{right:calc(max(10px,env(safe-area-inset-right)) + 56px)}
+#pauseBtn{left:50%;transform:translateX(-50%);top:max(6px,env(safe-area-inset-top));width:42px;height:42px;font-size:18px;opacity:.85}
+#skipBtn{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:9;font:italic 900 18px "Trebuchet MS";background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:10px 16px;box-shadow:3px 3px 0 var(--ink)}
+/* select */
+#select{background:radial-gradient(circle at 70% 40%,#ff7a1a55,#0b0814f0 60%);gap:2vw;align-items:stretch}
+.selL{display:flex;flex-direction:column;gap:1.4vh;width:min(46vw,560px);justify-content:center}
+#selStage{font:italic 900 clamp(18px,3.4vh,30px) "Trebuchet MS";margin:0;text-shadow:3px 3px 0 var(--ink)}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.pick{position:relative;border:4px solid var(--ink);border-radius:12px;padding:0;overflow:hidden;background:var(--c);aspect-ratio:1;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transform:skewX(-6deg)}
+.pick img{width:100%;height:100%;object-fit:cover;display:block;transform:skewX(6deg) scale(1.1)}
+.pick span{position:absolute;left:0;right:0;bottom:0;background:#000c;font:italic 900 clamp(9px,1.6vh,13px) "Trebuchet MS";padding:2px 0;text-align:center;color:#fff}
+.pick.on{outline:5px solid var(--sun);outline-offset:-2px;transform:skewX(-6deg) scale(1.06);z-index:2}
+.pick.p1::after,.pick.p2::after{content:"P1";position:absolute;top:2px;left:4px;font:italic 900 12px "Trebuchet MS";background:var(--hot);padding:1px 5px;border-radius:5px;color:#fff;transform:skewX(6deg)}
+.pick.p2::after{content:"CPU";background:#2f8bff}
+#arenaRow{display:flex;flex-direction:column;gap:8px}
+#arenaPick{display:flex;gap:8px}
+.apick{flex:1;border:4px solid var(--ink);border-radius:10px;padding:0 0 6px;background:#fff;color:var(--ink);cursor:pointer;text-align:left;box-shadow:3px 3px 0 var(--ink);overflow:hidden}
+.apick canvas{width:100%;display:block;border-bottom:3px solid var(--ink)}.apick b{display:block;font:italic 900 14px "Trebuchet MS";padding:4px 8px 0}.apick small{display:block;font-size:10px;padding:0 8px;opacity:.7}
+.apick.on{outline:5px solid var(--sun)}
+.chips{display:flex;gap:6px;align-items:center;font:italic 800 13px "Trebuchet MS"}.chips button{font:italic 900 13px "Trebuchet MS";border:3px solid var(--ink);border-radius:9px;padding:5px 10px;background:#fff;color:var(--ink);cursor:pointer}.chips button.on{background:var(--sun)}
+.selBtns{display:flex;gap:12px}
+#selPanel{position:relative;width:min(44vw,560px);border:5px solid var(--ink);border-radius:18px;background:linear-gradient(160deg,var(--c),#17121f 75%);box-shadow:8px 8px 0 var(--ink);overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:14px 18px;transform:skewX(-3deg)}
+#selPanel::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 45%,#ffffff14 0 6deg,transparent 6deg 14deg)}
+#bigImg{position:absolute;left:50%;bottom:30%;height:66%;transform:translateX(-50%) skewX(3deg);filter:drop-shadow(0 6px 0 #0006);animation:idle 1.6s ease-in-out infinite}
+@keyframes idle{50%{transform:translateX(-50%) skewX(3deg) scale(1.02,.98)}}
+#selName{position:relative;font:italic 900 clamp(30px,6vh,56px)/1 Impact,"Trebuchet MS";margin:0;-webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--ink)}
+#selTitle{position:relative;font:italic 800 clamp(12px,2vh,17px) "Trebuchet MS";color:#fff;margin:2px 0 4px}
+#selStory{position:relative;font:italic 13px/1.35 Georgia;color:#eee;margin:0 0 6px;max-width:95%}
+#selStats{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;font:800 11px system-ui}#selStats div{display:flex;justify-content:space-between;align-items:center}#selStats i{display:flex;gap:2px}#selStats b,#selStats em{width:14px;height:8px;border-radius:2px;background:var(--sun);border:1px solid var(--ink)}#selStats em{background:#ffffff30}
+#selMoves{position:relative;font:12px system-ui;margin-top:6px;display:flex;gap:14px;flex-wrap:wrap}#selMoves b{color:var(--sun);font-style:italic}
+/* panels */
+.panel{background:#17121fee;border:5px solid var(--ink);outline:3px solid #fff;border-radius:18px;padding:22px 26px;max-width:min(92vw,780px);max-height:88dvh;overflow:auto;box-shadow:8px 8px 0 #000}
+.panel h2{font:italic 900 32px Impact,"Trebuchet MS";margin:0 0 10px;color:var(--sun)}
+.panel table{border-collapse:collapse;font-size:14px;width:100%}.panel td{padding:5px 8px;border-bottom:1px solid #ffffff22}.panel td:first-child{font-weight:800;color:var(--sun);white-space:nowrap}
+#results{align-items:flex-end;justify-content:flex-end;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+#results .panel{max-width:min(46vw,560px)}#resWho{font:italic 900 clamp(26px,5vh,44px) Impact,"Trebuchet MS";margin:0;color:#fff;text-shadow:3px 3px 0 var(--ink)}#resQuote{font:italic 15px Georgia;color:#ddd;margin:4px 0 10px}
+#resStats{display:flex;gap:10px;margin-bottom:12px}.rs{flex:1;border:3px solid var(--c);border-radius:10px;padding:6px 10px;display:flex;flex-direction:column;font-size:13px}.rs b{font:italic 900 16px "Trebuchet MS";color:var(--c)}
+/* touch */
+#touch{position:fixed;inset:0;pointer-events:none;z-index:5}
+#pad{position:absolute;left:0;bottom:0;width:45%;height:62%;pointer-events:auto}
+#knob{position:fixed;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;border:4px solid #ffffffaa;background:#0005;pointer-events:none}#knob>div{position:absolute;left:35px;top:35px;width:60px;height:60px;border-radius:50%;background:#fff;border:4px solid var(--ink)}
+.tb{position:absolute;pointer-events:auto;border-radius:50%;border:4px solid var(--ink);font:italic 900 15px "Trebuchet MS";color:var(--ink);box-shadow:3px 3px 0 var(--ink);display:flex;align-items:center;justify-content:center;opacity:.9}
+.tb.dn{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink);filter:brightness(1.2)}
+.tb[data-b=light]{width:82px;height:82px;right:calc(28px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));background:var(--sun)}
+.tb[data-b=heavy]{width:70px;height:70px;right:calc(120px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));background:#ff9a2a}
+.tb[data-b=special]{width:70px;height:70px;right:calc(40px + env(safe-area-inset-right));bottom:calc(122px + env(safe-area-inset-bottom));background:#4ff6ff}
+.tb[data-b=jump]{width:70px;height:70px;right:calc(128px + env(safe-area-inset-right));bottom:calc(104px + env(safe-area-inset-bottom));background:#fff}
+.tb[data-b=shield]{width:56px;height:56px;right:calc(206px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom));background:#b9a8ff;font-size:12px}
+.tb[data-b=super]{width:64px;height:64px;right:calc(210px + env(safe-area-inset-right));bottom:calc(112px + env(safe-area-inset-bottom));background:#555;color:#999;font-size:22px}
+.tb[data-b=super].ready{background:linear-gradient(#fff27a,#ff3b4e);color:#fff;animation:pulse .5s infinite alternate}@keyframes pulse{to{transform:scale(1.12)}}
+#loading{flex-direction:column;gap:14px;background:#0b0814}#loading .bar{width:min(60vw,420px);height:16px;border:3px solid #fff;border-radius:9px;overflow:hidden}#loadBar{height:100%;width:0;background:linear-gradient(90deg,#ff3b4e,#ffe14a)}
+#startOverlay{flex-direction:column;gap:18px;background:radial-gradient(circle,#ff7a1a33,#0b0814 70%);cursor:pointer}
+#rot{display:none}
+@media (orientation:portrait) and (pointer:coarse){#rot{display:flex;position:fixed;inset:0;z-index:50;background:#0b0814f2;flex-direction:column;align-items:center;justify-content:center;gap:12px;font:italic 900 22px "Trebuchet MS";text-align:center;padding:30px}#rot div{font-size:60px;animation:rot 1.6s infinite}@keyframes rot{50%{transform:rotate(90deg)}}}
+@media (max-height:500px){#selPanel{padding:8px 12px}#selStory{display:none}.panel{padding:12px 16px}}
+</style></head><body>
+<canvas id="cv" width="1600" height="900"></canvas>
+
+<div class="screen" id="loading"><p class="logo" style="font-size:54px">LA CUMPA</p><div class="bar"><div id="loadBar"></div></div></div>
+<div class="screen" id="startOverlay" hidden><p class="logo">LA<br>CUMPA</p><button class="btn">▶ TAP TO START</button><small style="opacity:.7">Sound on · landscape · fullscreen recommended</small></div>
+
+<div class="screen" id="title" hidden>
+ <p class="logo">LA<br>CUMPA</p>
+ <div class="row"><button class="btn" id="playBtn">▶ FIGHT vs CPU</button></div>
+ <div class="row"><button class="btn alt" id="storyBtn">📖 STORY</button><button class="btn alt" id="howBtn">🎮 HOW TO PLAY</button></div>
+ <small>Smash-style rules: build damage %, launch your rival out of the arena · 3 stocks</small>
+</div>
+
+<div class="screen" id="how" hidden><div class="panel"><h2>HOW TO PLAY</h2>
+ <table>
+ <tr><td>Goal</td><td>Every hit raises the rival's damage %. The higher it is, the farther they fly. Knock them off screen to take a stock. Last one standing wins.</td></tr>
+ <tr><td>Move · Jump</td><td>A / D or ← → · W, ↑ or Space (double jump in the air) · S / ↓ drops through platforms and fast-falls</td></tr>
+ <tr><td>Light attack</td><td>J — fast. In the air: aerial attack. With ↑: rising strike</td></tr>
+ <tr><td>Heavy attack</td><td>K — slow wind-up, big knockback</td></tr>
+ <tr><td>Special</td><td>L — each fighter's power. In the air with ↑: recovery leap</td></tr>
+ <tr><td>Shield · Dodge</td><td>Shift or U — hold to shield, with a direction to roll, in the air to dodge</td></tr>
+ <tr><td>SUPER</td><td>I or ★ when the meter is full: cinematic super move</td></tr>
+ <tr><td>Phone</td><td>Left side: drag to move. Right: buttons. Grab the ledge by falling next to it, then press up to climb.</td></tr>
+ </table><p style="margin:14px 0 0"><button class="btn" id="howBack">◂ BACK</button></p></div></div>
+
+<div class="screen" id="select" hidden>
+ <div class="selL">
+  <h3 id="selStage">CHOOSE YOUR FIGHTER</h3>
+  <div id="grid"></div>
+  <div id="arenaRow"><div class="chips">ARENA</div><div id="arenaPick"></div>
+   <div class="chips">CPU <button data-diff="0">EASY</button><button data-diff="1">NORMAL</button><button data-diff="2">HARD</button></div></div>
+  <div class="selBtns"><button class="btn alt" id="selBack">◂</button><button class="btn red" id="nextBtn">NEXT ▸</button></div>
+ </div>
+ <div id="selPanel"><img id="bigImg" alt=""><h2 id="selName"></h2><div id="selTitle"></div><p id="selStory"></p><div id="selStats"></div><div id="selMoves"></div></div>
+</div>
+
+<div class="screen" id="pause" hidden><div class="panel" style="text-align:center"><h2>PAUSE</h2><p style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn" id="resume">▶ RESUME</button><button class="btn alt" id="quit">MENU</button></p></div></div>
+
+<div class="screen" id="results" hidden><div class="panel"><h2 id="resWho"></h2><p id="resQuote"></p><div id="resStats"></div>
+ <p style="display:flex;gap:10px;flex-wrap:wrap;margin:0"><button class="btn red" id="rematch">REMATCH</button><button class="btn alt" id="reselect">FIGHTERS</button><button class="btn alt" id="toMenu">MENU</button></p></div></div>
+
+<div id="touch" hidden><div id="pad"></div><div id="knob" hidden><div></div></div>
+ <button class="tb" data-b="light">ATK</button><button class="tb" data-b="heavy">HEAVY</button><button class="tb" data-b="special">SPEC</button><button class="tb" data-b="jump">JUMP</button><button class="tb" data-b="shield">SHIELD</button><button class="tb" data-b="super">★</button></div>
+
+<button class="hudbtn" id="pauseBtn" hidden>II</button>
+<button class="hudbtn" id="soundBtn" hidden>♪</button><button class="hudbtn" id="fsBtn" hidden>⛶</button>
+<button id="skipBtn" hidden>SKIP ▸▸</button>
+<div id="rot"><div>📱</div>Turn your phone sideways to play</div>
+<script type="module" src="js/game.js"></script>
+</body></html>
