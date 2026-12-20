@@ -369,7 +369,7 @@ function P(f, ...names) { for (const n of names) if (has(f.c.k + '_' + n)) retur
 function cyc(f, base, n, fps, ping) { if (!has(f.c.k + '_' + base + '0')) return null; let i = Math.floor((G.t + f.side * .37) * fps); if (ping) { const m = (n - 1) * 2; i %= m; if (i >= n) i = m - i; } else i %= n; return base + i; }
 function pickPose(f) {
   if (G.state === 'super' && G.sup && G.sup.f === f) return P(f, 'sup0', 'h1');
-  if (G.ending && G.ending.winner === f && f.ground) return P(f, Math.floor(G.t * 3) % 2 ? 'win1' : 'win0', 'idle');
+  if (G.ending && G.ending.winner === f && f.ground) return has(f.c.k + '_dance0') ? P(f, 'dance' + (Math.floor(G.t * 7) % 8), 'idle') : P(f, Math.floor(G.t * 3) % 2 ? 'win1' : 'win0', 'idle');   // motion-captured victory dance when the fighter has one
   if (f.act === 'atk' && f.mv) { for (const [p, until] of f.mv.frames) if (f.at < until) return p; return f.mv.frames[f.mv.frames.length - 1][0]; }
   if (f.act === 'run') { const n = has(f.c.k + '_run5') ? 6 : 4; return cyc(f, 'run', n, clamp(Math.abs(f.vx) / 46, 7, 13) * n / 4) || 'run'; }
   if (f.act === 'roll') return P(f, f.at < .18 ? 'roll0' : 'roll1', 'run');
@@ -576,7 +576,7 @@ function fillResults() {
 function drawResults() {
   const w = G.ending.winner, c = w.c, t = G.resT; full('#0b0814cc');
   g.fillStyle = c.col; g.fillRect(-G.ox, -G.oy, W * .5 + G.ox, H + 2 * G.oy); g.save(); g.translate(W * .27, H * .55); g.rotate(t * .3); for (let i = 0; i < 16; i++) { g.rotate(Math.PI / 8); g.fillStyle = i % 2 ? c.col + '55' : '#ffffff18'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-90, -1100); g.lineTo(90, -1100); g.fill(); } g.restore();
-  const wk = has(c.k + '_2d_win1') ? art(c.k, t % 1.6 < .8 ? 'win1' : 'win0') : c.k + '_' + (has(c.k + '_win1') ? (t % 1.6 < .8 ? 'win1' : 'win0') : (t % 2.4 < .5 ? 'h3' : 'idle')); const s = A.spr[wk], sc = 560 / A.spr[c.k + '_idle'].bh, bob = Math.sin(t * 3) * 6; g.save(); g.translate(W * .27, H * .95 + bob); g.scale(sc, sc); g.drawImage(A.spr[wk].img, -s.ax, -s.ay); g.restore();
+  const wk = has(c.k + '_dance0') ? c.k + '_dance' + (Math.floor(t * 7) % 8) : has(c.k + '_2d_win1') ? art(c.k, t % 1.6 < .8 ? 'win1' : 'win0') : c.k + '_' + (has(c.k + '_win1') ? (t % 1.6 < .8 ? 'win1' : 'win0') : (t % 2.4 < .5 ? 'h3' : 'idle')); const s = A.spr[wk], sc = 560 / A.spr[c.k + '_idle'].bh, bob = Math.sin(t * 3) * 6; g.save(); g.translate(W * .27, H * .95 + bob); g.scale(sc, sc); g.drawImage(A.spr[wk].img, -s.ax, -s.ay); g.restore();
   stampText('VITTORIA!', c.col, Math.min(1, t * 3) * .6, 110, -.08);
 }
 
