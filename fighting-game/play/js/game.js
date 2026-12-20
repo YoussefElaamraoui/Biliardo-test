@@ -45,6 +45,7 @@ const PER = { // per-character tuning of heavy hits
   analista: { heavy: { x: 150, r: 100 } },
   emmanuel: { heavy: { x: 160, r: 90, d: 12 } }};
 function move(c, name) { const m = MV[name], o = (PER[c.k] || {})[name]; return o ? { ...m, hit: { ...m.hit, ...o } } : m; }
+const ELEM_FX = { ink: 'fx_dark_ink', nano: 'fx_energy_cyan', bolt: 'fx_energy_violet', shard: 'fx_spiral_cyan', spark: 'fx_fire' };
 const SPECIAL = {
   ink: { dur: .44, frames: [['h2', .1], ['h3', .34], ['h4', .44]], at: .1 },
   nano: { dur: .4, frames: [['h1', .11], ['h2', .32], ['h4', .4]], at: .11 },
@@ -230,8 +231,9 @@ function applyHit(f, o, h, hx, hy, opts = {}) {
   if (big) G.cam.punch = .06;
   const e = f.c.elem;
   if (opts.fx !== false) {
-    FX.burst(hx, hy, { size: .55 + h.d * .035 + (big ? .25 : 0), c1: f.c.col, ang: Math.atan2(-Math.sin(ang), Math.cos(ang) * dir) });
-    if (e === 'spark' && h.d > 9) FX.sparks(hx, hy, 24); else if (e === 'shard' && h.d > 8) FX.shards(hx, hy, 4); else if (e === 'bolt' && h.d > 8) FX.elec(hx, hy, .9);
+    if (h.d < 10) FX.burst(hx, hy, { size: .55 + h.d * .035, c1: f.c.col, ang: Math.atan2(-Math.sin(ang), Math.cos(ang) * dir) }); // light hits: comic star; heavier hits use the volume effects below
+    if (h.d >= 10) { FX.toon(ELEM_FX[e], hx, hy, .55 + h.d * .025, e === 'shard' ? Math.atan2(o.vy, o.vx) + Math.PI / 2 : 0, 34); } // heavier hits get the element's volume effect
+    if (big) FX.toon('fx_spark', hx, hy, 1.1, Math.atan2(o.vy, o.vx) + Math.PI / 2 * 0, 30); if (e === 'bolt' && h.d > 8) FX.elec(hx, hy, .9);
   }
   sfx(big ? 'big' : 'hit'); if (big) G.hype = 1;
   if (o.stocks === 1 && kb > 1900 && !G.ending) { G.slow = .12; G.slowT = .55; G.focus = { x: o.x, y: o.y - 120, z: 1.7 }; G.focusT = .55; G.lines = { t: .35, col: f.c.col, x: o.x, y: o.y - 120 }; }
@@ -241,7 +243,7 @@ function applyHit(f, o, h, hx, hy, opts = {}) {
 function koFighter(f) {
   if (f.act === 'dead') return; const b = G.arena.blast, cm = G.cam;
   const vw = W / cm.z / 2, vh = H / cm.z / 2; const x = clamp(f.x, cm.x - vw + 40, cm.x + vw - 40), y = clamp(f.y - 120, cm.y - vh + 40, cm.y + vh - 40);
-  FX.ko(x, y, Math.atan2(f.vy, f.vx) + Math.PI, f.team); FX.text(clamp(x, cm.x - vw + 200, cm.x + vw - 200), clamp(y, cm.y - vh + 150, cm.y + vh - 120), 'K.O.!', '#ff3b4e', 1.6);
+  FX.ko(x, y, Math.atan2(f.vy, f.vx) + Math.PI, f.team); FX.toon('fx_fire', x, y, 2.2, 0, 24); FX.text(clamp(x, cm.x - vw + 200, cm.x + vw - 200), clamp(y, cm.y - vh + 150, cm.y + vh - 120), 'K.O.!', '#ff3b4e', 1.6);
   sfx('ko'); G.cam.shake = 22; G.impact = .06; G.lines = { t: .35, col: f.team, x: f.x, y: f.y }; G.hype = 1; f.stocks--; setAct(f, 'dead'); f.vx = f.vy = 0; f.x = 800; f.y = -2000; other(f).kos++;
   if (f.stocks <= 0) { G.slow = .25; G.slowT = 1.4; G.ending = { winner: other(f), t: 0 }; }
 }
@@ -250,7 +252,7 @@ function startSpecial(f, inp) {
   startMove(f, { ...sp, air: 0, upd: (f, dt) => { if (!f.fired && f.at >= sp.at) { f.fired = true; fireSpecial(f); } if (f.ground == null) { f.vy = Math.min(f.vy, 200); } } }, 'special');
 }
 function fireSpecial(f) {
-  const o = other(f), e = f.c.elem, hx = f.x + f.face * 120, hy = f.y - 150; sfx(f.c.sfx === 'boom' ? 'spark' : f.c.sfx);
+  const o = other(f), e = f.c.elem, hx = f.x + f.face * 120, hy = f.y - 150; sfx(f.c.sfx === 'boom' ? 'spark' : f.c.sfx); FX.toon(ELEM_FX[e], e === 'spark' ? f.x + f.face * 120 : hx, e === 'spark' ? f.y - 70 : hy, e === 'ink' || e === 'spark' ? 1.1 : .7, 0, 30);
   if (e === 'ink') { FX.shock(f.x + f.face * 110, hy + 20, '#b98cff', 160); G.cam.shake = 6; if (Math.abs(o.x - (f.x + f.face * 90)) < 230 && Math.abs(o.y - f.y) < 200) applyHit(f, o, { d: 12, b: 560, g: 9, a: 58 }, o.x, o.y - 130); }
   else if (e === 'nano') { G.proj.push({ k: 'nano', f, x: hx, y: hy, vx: f.face * 1500, vy: 0, life: .9, r: 46, h: { d: 9, b: 380, g: 6.5, a: 25 } }); FX.pixels(hx, hy, '#4ff6ff', 16, 1, f.face); }
   else if (e === 'bolt') { const L = 470; FX.bolt(hx, hy, hx + f.face * L, hy + 10, .22); FX.pixels(hx + f.face * L, hy, '#b44dff', 14); const dx = (o.x - hx) * f.face; if (dx > -40 && dx < L + 40 && Math.abs(o.y - 130 - hy) < 150) applyHit(f, o, { d: 11, b: 520, g: 8.5, a: 35 }, o.x, o.y - 130); }
@@ -263,8 +265,8 @@ function updateProj(dt) {
   for (const p of G.proj) {
     p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; if (p.rot != null) p.rot += dt * 14;
     if (p.k === 'wave' && (p.x < m.x0 - 30 || p.x > m.x1 + 30)) { p.life = 0; continue; } // shockwaves run along the stage floor only
-    if (p.k === 'wave' && Math.random() < .5) FX.sparks(p.x, p.gy, 4);
-    if (p.k === 'strike') { if (p.delay > 0) { p.delay -= dt; if (p.delay <= 0) { FX.bolt(p.x + rnd(-30, 30), p.y - 700, p.x, p.y + 110, .16); FX.shock(p.x, p.y + 110, '#d9b0ff', 140); sfx('zap'); G.cam.shake = 6; } continue; } }
+    if (p.k === 'wave' && (p.fxT = (p.fxT || 0) - dt) <= 0) { p.fxT = .06; FX.toon('fx_fire', p.x, p.gy - 50, .8, 0, 34); }
+    if (p.k === 'strike') { if (p.delay > 0) { p.delay -= dt; if (p.delay <= 0) { FX.bolt(p.x + rnd(-30, 30), p.y - 700, p.x, p.y + 110, .16); FX.shock(p.x, p.y + 110, '#d9b0ff', 140); FX.toon('fx_energy_violet', p.x, p.y + 60, 1.2, 0, 30); sfx('zap'); G.cam.shake = 6; } continue; } }
     else if ((p.k === 'nano' || p.k === 'shard') && Math.random() < .3) FX.parts.push({ k: 'pix', x: p.x - Math.sign(p.vx) * 20, y: p.y + rnd(-14, 14), vx: -p.vx * .1, vy: rnd(-40, 40), life: .3, t: 0, col: p.k === 'nano' ? '#4ff6ff' : '#bff8ff', r: rnd(5, 10), g: 0 });
     const o = other(p.f); if (p.done || o.act === 'dead' || !overlap(p.x, p.y, p.r, o)) continue;
     const dir = p.vx ? Math.sign(p.vx) : Math.sign(o.x - p.x) || p.f.face;
@@ -383,7 +385,7 @@ function drawFighter(f) {
   const blink = f.inv > 0 && f.act !== 'roll' && Math.floor(G.t * 20) % 2 ? .55 : 1; g.globalAlpha = blink;
   g.scale(f.face * c.scale * f.sx, c.scale * (f.sy + breathe));
   g.drawImage(A.spr[key].img, -s.ax, -s.ay);
-  if (f.flash > 0) { g.globalAlpha = .55 * f.flash / .08; g.drawImage(tinted(key, '#ffffff'), -s.ax, -s.ay); }
+  if (f.flash > 0) { g.globalAlpha = .4 * f.flash / .08; g.drawImage(tinted(key, '#ffffff'), -s.ax, -s.ay); }
   g.restore(); g.globalAlpha = 1;
   if (f.act === 'shield') { const r = 150 * (.55 + f.shield * .45); g.save(); g.translate(f.x, f.y - c.h * .45); for (let i = 0; i < 3; i++) { g.rotate(G.t * (2 + i)); g.strokeStyle = i ? '#8ffcffaa' : '#ffffffcc'; g.lineWidth = 8 - i * 2; g.beginPath(); g.arc(0, 0, r - i * 14, 0, 4.6); g.stroke(); } g.fillStyle = '#7ff6ff22'; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.restore(); }
   // P1 / CPU marker
