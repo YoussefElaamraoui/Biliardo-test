@@ -64,33 +64,36 @@ function speedVignette(g) { const gr = g.createRadialGradient(W / 2, H / 2, H * 
 
 function make(key, name, sub, owner, file, style, overlay) {
   const A = { key, name, sub, owner, thumb: `art/th_${key}.jpg`, ...structuredClone(LAYOUT) };
-  A.build = () => { A.im = img(`art/bg_${key}.jpg`); A.st = {}; };
-  A.bg = (g, t, dt) => { cover(g, A.im); overlay(g, t, dt, A.st); speedVignette(g); };
-  A.fg = (g, t) => { const m = A.main; style.main(g, m.x0, m.x1, m.y, t); A.plats.forEach((p, i) => style.plat(g, p.x0, p.x1, p.y + Math.sin(t * 1.3 + i * 2) * 2, t, i)); };
+  // static layers are painted once into offscreen canvases: the per-frame cost is two drawImage calls
+  A.build = () => { A.st = {}; A.bgc = null; A.fgc = null; A.im = img(`art/bg_${key}.jpg`); };
+  const bake = () => { if (A.bgc || !A.im.complete || !A.im.naturalWidth) return; const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); cover(x, A.im); speedVignette(x); A.bgc = c; };
+  A.bg = (g, t, dt) => { bake(); if (A.bgc) g.drawImage(A.bgc, 0, 0); else cover(g, A.im); overlay(g, t, dt, A.st); };
+  const FX0 = -200, FY0 = 200, FW = 2000, FH = 900, FS = 1.25;
+  A.fg = g => { if (!A.fgc) { const c = document.createElement('canvas'); c.width = FW * FS; c.height = FH * FS; const x = c.getContext('2d'); x.scale(FS, FS); x.translate(-FX0, -FY0); const m = A.main; style.main(x, m.x0, m.x1, m.y, 0); A.plats.forEach((p, i) => style.plat(x, p.x0, p.x1, p.y, 0, i)); A.fgc = c; } g.drawImage(A.fgc, FX0, FY0, FW, FH); };
   A.over = () => {};
   return A;
 }
 export const ARENAS2 = [
   make('garage', 'Officina di Mario', 'Ingranaggi, scintille di saldatura, ponte idraulico', 'meccanico', 'bg_garage', { main: steelLift, plat: (g, a, b, y) => bench(g, a, b, y) },
-    (g, t, dt, S) => { S.p1 = S.p1 || []; S.p2 = S.p2 || []; S.m = S.m || parts(40, () => ({ x: rnd(0, W), y: rnd(0, H), r: rnd(1, 3), s: rnd(.5, 1.5), p: rnd(0, 6) }));
+    (g, t, dt, S) => { S.p1 = S.p1 || []; S.p2 = S.p2 || []; S.m = S.m || parts(20, () => ({ x: rnd(0, W), y: rnd(0, H), r: rnd(1, 3), s: rnd(.5, 1.5), p: rnd(0, 6) }));
       const fl = .55 + .45 * Math.abs(Math.sin(t * 17) * Math.sin(t * 3)); glow(g, 560, 290, 160, '#ffb04a', .35 * fl); glow(g, 1060, 290, 160, '#ffb04a', .35 * fl);
       sparkFountain(g, S.p1, 560, 290, t, dt); sparkFountain(g, S.p2, 1060, 290, t, dt); motes(g, S.m, t, dt, '#ffcf8a', 10); }),
   make('mente', 'Studio dello Psicologo', 'Biblioteca, macchie di Rorschach, pendolo', 'nigo', 'bg_mente', { main: lectern, plat: (g, a, b, y) => books(g, a, b, y) },
-    (g, t, dt, S) => { S.m = S.m || parts(60, () => ({ x: rnd(0, W), y: rnd(0, H), r: rnd(1, 3.5), s: rnd(.3, 1.2), p: rnd(0, 6) }));
+    (g, t, dt, S) => { S.m = S.m || parts(26, () => ({ x: rnd(0, W), y: rnd(0, H), r: rnd(1, 3.5), s: rnd(.3, 1.2), p: rnd(0, 6) }));
       const f = .8 + .2 * Math.sin(t * 9) * Math.sin(t * 2.3); glow(g, 800, 230, 300, '#ffd27a', .25 * f); glow(g, 190, 470, 120, '#ffb04a', .4 * f); glow(g, 1400, 450, 120, '#ffb04a', .4 * f); motes(g, S.m, t, dt, '#ffe3a8', -8);
       g.save(); g.translate(800, 0); g.rotate(Math.sin(t * 1.4) * .35); line(g, 4, '#3a2416'); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 330); g.stroke(); g.fillStyle = '#e7b64a'; g.beginPath(); g.arc(0, 350, 30, 0, 7); g.fill(); line(g, 5, INK); g.stroke(); g.fillStyle = '#fff6'; g.beginPath(); g.arc(-9, 340, 9, 0, 7); g.fill(); g.restore(); }),
   make('lab', 'Laboratorio di Emmanuel', 'Serre di vetro, ologrammi di molecole, nanotecnologia', 'emmanuel', 'bg_lab', { main: (g, a, b, y, t) => glassSlab(g, a, b, y, t, '#22e6d4'), plat: (g, a, b, y, t) => glassSlab(g, a, b, y, t, '#7ff6ff') },
-    (g, t, dt, S) => { S.b = S.b || parts(36, () => ({ x: rnd(380, 560), y: rnd(300, 600), r: rnd(2, 6), s: rnd(.5, 1.6), p: rnd(0, 6), base: 0 })); S.b2 = S.b2 || parts(40, () => ({ x: rnd(880, 1260), y: rnd(150, 560), r: rnd(2, 7), s: rnd(.5, 1.4), p: rnd(0, 6) }));
+    (g, t, dt, S) => { S.b = S.b || parts(18, () => ({ x: rnd(380, 560), y: rnd(300, 600), r: rnd(2, 6), s: rnd(.5, 1.6), p: rnd(0, 6), base: 0 })); S.b2 = S.b2 || parts(18, () => ({ x: rnd(880, 1260), y: rnd(150, 560), r: rnd(2, 7), s: rnd(.5, 1.4), p: rnd(0, 6) }));
       motes(g, S.b, t, dt, '#bff8ff', -60); motes(g, S.b2, t, dt, '#d8fff0', -45);
       for (const [x, y] of [[180, 410], [920, 380], [1190, 360]]) { const p = .5 + .5 * Math.sin(t * 2.4 + x); glow(g, x, y, 90, '#22e6d4', .45 * p); } }),
   make('server', 'Sala Server HPC', 'Rack infiniti, LED, nebbia di raffreddamento', 'riccio', 'bg_server', { main: (g, a, b, y, t) => { glassSlab(g, a, b, y, t, '#b44dff'); }, plat: (g, a, b, y, t, i) => holo(g, a, b, y, t, i % 2 ? '#22e6d4' : '#b44dff', '#e8d0ff') },
-    (g, t, dt, S) => { S.leds = S.leds || parts(140, () => ({ x: rnd(0, W), y: rnd(80, 760), c: Math.random() < .5 ? '#7ff6ff' : '#d080ff', p: rnd(0, 6), f: rnd(2, 9) }));
-      S.d = S.d || parts(50, () => ({ x: rnd(0, W), y: rnd(0, H), r: rnd(1.5, 3), s: rnd(.5, 1.5), p: rnd(0, 6) }));
+    (g, t, dt, S) => { S.leds = S.leds || parts(70, () => ({ x: rnd(0, W), y: rnd(80, 760), c: Math.random() < .5 ? '#7ff6ff' : '#d080ff', p: rnd(0, 6), f: rnd(2, 9) }));
+      S.d = S.d || parts(22, () => ({ x: rnd(0, W), y: rnd(0, H), r: rnd(1.5, 3), s: rnd(.5, 1.5), p: rnd(0, 6) }));
       g.save(); g.globalCompositeOperation = 'lighter'; for (const l of S.leds) { if (Math.sin(t * l.f + l.p) > .3) { g.fillStyle = l.c; g.fillRect(l.x, l.y, 5, 3); } } g.restore();
-      motes(g, S.d, t, dt, '#b8a0ff', -40); g.fillStyle = 'rgba(180,120,255,.05)'; for (let y = (t * 60) % 6; y < H; y += 6) g.fillRect(0, y, W, 1);
+      motes(g, S.d, t, dt, '#b8a0ff', -40);
       const p = .5 + .5 * Math.sin(t * 1.7); glow(g, 640, 200, 160, '#22e6d4', .3 * p); glow(g, 1120, 190, 140, '#b44dff', .3 * (1 - p)); }),
   make('strategia', 'Sala Strategica', 'Grattacieli al tramonto, grafici olografici', 'analista', 'bg_strategia', { main: (g, a, b, y, t) => glassSlab(g, a, b, y, t, '#3ab8ff'), plat: (g, a, b, y, t, i) => holo(g, a, b, y, t, '#3ab8ff', '#cff2ff') },
-    (g, t, dt, S) => { S.c = S.c || parts(80, () => ({ x: rnd(320, 1300), y: rnd(300, 560), p: rnd(0, 6), f: rnd(.5, 3) }));
+    (g, t, dt, S) => { S.c = S.c || parts(40, () => ({ x: rnd(320, 1300), y: rnd(300, 560), p: rnd(0, 6), f: rnd(.5, 3) }));
       g.save(); g.globalCompositeOperation = 'lighter'; for (const c of S.c) { g.globalAlpha = .3 + .7 * Math.max(0, Math.sin(t * c.f + c.p)); g.fillStyle = '#ffe0a0'; g.fillRect(c.x, c.y, 3, 3); } g.restore(); g.globalAlpha = 1;
       for (const [x, y] of [[330, 190], [940, 200], [1240, 230], [1100, 390]]) { const p = .5 + .5 * Math.sin(t * 2 + x); glow(g, x, y, 110, '#3ab8ff', .35 * p); }
       const sx = (t * 140) % (W + 600) - 300; g.save(); g.globalCompositeOperation = 'lighter'; const gr = g.createLinearGradient(sx - 120, 0, sx + 120, 0); gr.addColorStop(0, '#ffffff00'); gr.addColorStop(.5, '#bff4ff33'); gr.addColorStop(1, '#ffffff00'); g.fillStyle = gr; g.fillRect(sx - 120, 640, 240, H - 640); g.restore(); }),

@@ -1,0 +1,1 @@
+{"name": "La Cumpa", "short_name": "La Cumpa", "start_url": "./", "scope": "./", "display": "fullscreen", "orientation": "landscape", "background_color": "#17121f", "theme_color": "#17121f", "icons": [{"src": "art/icon.png", "sizes": "512x512", "type": "image/png"}]}

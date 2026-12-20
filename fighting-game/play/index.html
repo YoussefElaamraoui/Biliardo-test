@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#17121f">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="La Cumpa"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="art/icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#17121f">
 <title>La Cumpa</title>
 <link rel="preload" href="fonts/barlow-condensed-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -15,7 +15,12 @@
 :root{--ink:#17121f;--sun:#ffe14a;--hot:#ff3b4e;--orange:#ff7a1a;--cyan:#22e6d4;--purple:#b44dff;--blue:#2f8bff;--s1:#211a2d;--s2:#2b223b;--s3:#372c4b;--muted:#cdc3d5;--D:'Barlow Condensed',Impact,sans-serif;--B:'Commissioner',system-ui,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;color:#fff;font:500 15px/1.4 var(--B);touch-action:none;user-select:none;-webkit-user-select:none}
-#cv{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,calc(100dvh*16/9));height:min(100dvh,calc(100vw*9/16));display:block;background:#000}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;background:#17121f}
+.screen>*,#touch{zoom:var(--z,1)}
+.screen{overflow-y:auto}
+@media (max-height:460px){#results>*{zoom:calc(var(--z,1)*.8)}}
+#touch .tb{opacity:.8}
+#iosHint{font:600 13px var(--B);color:#fff;background:#2b223b;border:3px solid var(--sun);padding:6px 10px;max-width:520px}
 .screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
 [hidden]{display:none!important}
 .btn{display:flex;align-items:center;justify-content:space-between;gap:14px;font:italic 900 clamp(18px,3.4vh,30px)/1 var(--D);letter-spacing:.5px;text-transform:uppercase;color:var(--ink);background:var(--sun);border:4px solid var(--ink);padding:.5em 1em;box-shadow:6px 6px 0 var(--ink);cursor:pointer;transform:skewX(-8deg);transition:transform 80ms ease-out,box-shadow 80ms ease-out;min-height:56px}
@@ -79,17 +84,17 @@ html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;color:#fff;
 .abot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .diff{display:flex;gap:8px;align-items:center;font:italic 900 15px var(--D);letter-spacing:1px}
 .diff button{cursor:pointer}.diff button.on{background:var(--sun);color:var(--ink)}
-.panel{background:var(--s1);border:4px solid var(--sun);box-shadow:8px 8px 0 var(--ink);padding:20px 24px;max-width:min(92vw,820px);max-height:88dvh;overflow:auto}
+.panel{background:var(--s1);border:4px solid var(--sun);box-shadow:8px 8px 0 var(--ink);padding:20px 24px;max-width:min(92vw,820px);max-height:calc(88dvh / var(--z,1));overflow:auto}
 .panel h2{font:italic 900 clamp(30px,6vh,48px)/1 var(--D);margin:0 0 12px;color:var(--sun);text-transform:uppercase}
 .panel table{border-collapse:collapse;font-size:14px;width:100%}.panel td{padding:6px 8px;border-bottom:2px solid var(--s3);vertical-align:top}.panel td:first-child{font:italic 900 16px var(--D);color:var(--sun);white-space:nowrap;letter-spacing:.5px;text-transform:uppercase}
 .pmenu{display:flex;flex-direction:column;gap:12px;min-width:min(420px,80vw)}
 #results{justify-content:flex-end;align-items:center;padding-right:max(30px,env(safe-area-inset-right))}
-#results .panel{border-color:var(--hot);max-width:min(48vw,620px);padding:0;overflow:hidden}
+#results .panel{border-color:var(--hot);max-width:min(48vw,620px);padding:0}
 .rhead{display:flex;justify-content:space-between;align-items:center;background:var(--hot);border-bottom:4px solid var(--ink);padding:8px 14px;font:italic 900 22px var(--D);text-transform:uppercase}
 .rgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px}
 .rbox{background:var(--s2);border:3px solid var(--ink);padding:8px 12px}.rbox span{display:block;font:italic 800 12px var(--D);letter-spacing:1px;color:var(--muted);text-transform:uppercase}.rbox b{font:italic 900 clamp(26px,6vh,46px)/1 var(--D);color:var(--c,#fff)}
 #resWho{font:italic 900 clamp(24px,5vh,40px)/1 var(--D);padding:12px 14px 0;margin:0;text-transform:uppercase;color:#fff}#resQuote{font:italic 600 14px var(--B);color:var(--muted);margin:4px 14px 0}
-.rbtns{display:flex;gap:10px;padding:0 14px 14px;flex-wrap:wrap}.rbtns .btn{min-height:48px;font-size:18px}
+.rbtns{display:flex;gap:8px;padding:0 14px 14px}.rbtns .btn{flex:1;justify-content:center;padding:.5em .6em}.rbtns .btn{min-height:48px;font-size:18px}
 #touch{position:fixed;inset:0;pointer-events:none;z-index:5}
 #pad{position:absolute;left:0;bottom:0;width:45%;height:64%;pointer-events:auto}
 #knob{position:fixed;width:136px;height:136px;margin:-68px 0 0 -68px;border-radius:50%;border:4px solid #fff9;background:#17121f66;pointer-events:none}#knob>div{position:absolute;left:32px;top:32px;width:64px;height:64px;border-radius:50%;background:var(--sun);border:4px solid var(--ink)}
@@ -118,6 +123,7 @@ html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;color:#fff;
  <button class="btn" id="playBtn"><span>▶ SFIDA LA CPU</span><small>1 GIOCATORE</small></button>
  <button class="btn red" id="onlineBtn"><span>ONLINE</span><small>IN ARRIVO</small></button>
  <div class="row"><button class="btn dark" id="storyBtn"><span>📖 STORIA</span></button><button class="btn dark" id="howBtn"><span>🎮 COMANDI</span></button></div>
+ <div id="iosHint" hidden>📲 <b>Schermo intero su iPhone:</b> tocca Condividi ⬆ → “Aggiungi alla schermata Home”, poi apri La Cumpa dall’icona.</div>
 </div></div>
 
 <div class="screen" id="how" hidden><div class="panel"><h2>Come si gioca</h2>
