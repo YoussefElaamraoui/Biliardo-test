@@ -169,12 +169,12 @@ function update(f, dt, inp) {
   if (f.act === 'getup' && f.at > .22) setAct(f, 'idle');
   if (f.act === 'atk') {
     const m = f.mv; if (m.upd) m.upd(f, dt, inp);
-    if (m.hit && f.at >= m.hit.t[0] && f.at <= m.hit.t[1]) { if (!f.slashed) { f.slashed = true; const hv = f.mvName === 'heavy'; FX.slash(f.x + f.face * (m.hit.x * .45), f.y + m.hit.y, f.face, c.col, hv ? 1.4 : 1, f.mvName === 'rise'); } tryHit(f, o, m.hit); }
+    if (m.hit && f.at >= m.hit.t[0] && f.at <= m.hit.t[1]) { if (!f.slashed) { f.slashed = true; const hv = f.mvName === 'heavy'; FX.slash(f.x + f.face * (m.hit.x * .45), f.y + m.hit.y, f.face, c.col, hv ? 1.4 : 1, f.mvName === 'rise', c.k); } tryHit(f, o, m.hit); }
     if (f.at >= m.dur) { f.mv = null; setAct(f, grounded ? 'idle' : 'air'); if (grounded) f.lag = 0; }
   }
   if (actionable) {
     if (inp.superP && f.meter >= 100 && o.act !== 'dead') { consume(f, 'superP'); startSuper(f); return; }
-    if (inp.specP) { consume(f, 'specP'); if (!grounded && inp.up && !f.upUsed) { f.upUsed = true; startMove(f, move(c, 'rise'), 'rise'); f.vy = -1350; f.vx = inp.dx * 300; f.sy = 1.3; f.sx = .8; elemTrail(f); sfx('jump'); } else startSpecial(f, inp); }
+    if (inp.specP) { consume(f, 'specP'); if (!grounded && inp.up && !f.upUsed) { f.upUsed = true; startMove(f, move(c, 'rise'), 'rise'); f.vy = -1350; f.vx = inp.dx * 300; f.sy = 1.3; f.sx = .8; FX.toon('sp_' + c.k, f.x, f.y - 80, 1.1, Math.PI, 30); sfx('jump'); } else startSpecial(f, inp); }
     else if (inp.heavyP) { consume(f, 'heavyP'); if (inp.dx) f.face = Math.sign(inp.dx); startMove(f, move(c, grounded ? 'heavy' : 'air'), grounded ? 'heavy' : 'air'); }
     else if (inp.lightP && !jabLock) { consume(f, 'lightP'); if (inp.dx) f.face = Math.sign(inp.dx); if (grounded && inp.up) { startMove(f, move(c, 'rise'), 'rise'); f.vy = -620; f.ground = null; f.sy = 1.2; f.sx = .85; } else if (grounded) startMove(f, move(c, 'light'), 'light'); else startMove(f, move(c, inp.up ? 'rise' : 'air'), 'air'); }
     else if (inp.shield) { if (grounded) { if (inp.dx && Math.abs(inp.dx) > .6) roll(f, Math.sign(inp.dx)); else { setAct(f, 'shield'); sfx('shield'); } } else if (!f.airDodged) { f.airDodged = true; roll(f, Math.sign(inp.dx) || 0); } }
@@ -206,7 +206,7 @@ function update(f, dt, inp) {
   const b = a.blast; if (f.x < b.l || f.x > b.r || f.y > b.b || f.y < b.t) koFighter(f);
 }
 function setAct2(f, a) { if (f.act !== a) setAct(f, a); }
-function jump(f) { const gnd = f.ground != null || f.coyote > 0; f.coyote = 0; f.jumpT = .16; f.vy = -(gnd ? f.c.jump : f.c.jump * .92); if (!gnd) { f.jumps--; FX.dust(f.x, f.y + 10, 0, .7); FX.shock(f.x, f.y, '#ffffffaa', 60); } else { f.jumps = 1; FX.dust(f.x, f.y); } f.ground = null; setAct(f, 'air'); f.sy = 1.25; f.sx = .8; sfx('jump'); }
+function jump(f) { const gnd = f.ground != null || f.coyote > 0; f.coyote = 0; f.jumpT = .16; f.vy = -(gnd ? f.c.jump : f.c.jump * .92); if (!gnd) { f.jumps--; FX.dust(f.x, f.y + 10, 0, .7); FX.toon('pop_' + f.c.k, f.x, f.y + 10, .6, 0, 40); } else { f.jumps = 1; FX.dust(f.x, f.y); } f.ground = null; setAct(f, 'air'); f.sy = 1.25; f.sx = .8; sfx('jump'); }
 function land(f) { f.jumps = 1; f.upUsed = false; f.airDodged = false; f.sy = .85; f.sx = 1.12; FX.dust(f.x, f.y, 0, .5); sfx('land'); if (f.act === 'atk' && f.mv.air) { f.mv = null; setAct(f, 'land'); } else if (f.act === 'air') setAct(f, 'land'); else if (f.act === 'stun' && f.tumble) { f.rot = 0; f.tumble = false; if (f.techBuf > 0) { setAct(f, 'getup'); f.inv = .4; f.vx = 0; FX.shock(f.x, f.y - 60, '#ffffff', 110); text(f.x, f.y - 260, 'TECH!', '#7ff6ff', .7); sfx('shield'); } else { setAct(f, 'down'); FX.dust(f.x, f.y, 0, 1.3); } } f.ledgeN = 0; }
 function roll(f, dir) { setAct(f, 'roll'); f.rollDir = dir; f.inv = .3; if (dir) f.face = dir; sfx('whoosh'); FX.dust(f.x, f.y, dir); }
 function ghost(f) { return { k: f.c.k + '_' + f.pose, x: f.x, y: f.y, face: f.face, rot: f.rot, t: 0 }; }
@@ -231,7 +231,7 @@ function applyHit(f, o, h, hx, hy, opts = {}) {
   if (big) G.cam.punch = .06;
   const e = f.c.elem;
   if (opts.fx !== false) {
-    if (h.d < 10) FX.burst(hx, hy, { size: .55 + h.d * .035, c1: f.c.col, ang: Math.atan2(-Math.sin(ang), Math.cos(ang) * dir) }); // light hits: comic star; heavier hits use the volume effects below
+    if (h.d < 10) FX.burst(hx, hy, { size: .55 + h.d * .035, c1: f.c.col, k: f.c.k }); // light hits: the attacker's energy pop; heavier hits use the element volume below
     if (h.d >= 10) { FX.toon(ELEM_FX[e], hx, hy, .55 + h.d * .025, e === 'shard' ? Math.atan2(o.vy, o.vx) + Math.PI / 2 : 0, 34); } // heavier hits get the element's volume effect
     if (big) FX.toon('fx_spark', hx, hy, 1.1, Math.atan2(o.vy, o.vx) + Math.PI / 2 * 0, 30); if (e === 'bolt' && h.d > 8) FX.elec(hx, hy, .9);
   }
@@ -259,7 +259,6 @@ function fireSpecial(f) {
   else if (e === 'shard') { for (const a of [-.22, 0, .22]) G.proj.push({ k: 'shard', f, x: hx, y: hy, vx: Math.cos(a) * 1250 * f.face, vy: Math.sin(a) * 1250, life: .7, r: 34, rot: 0, h: { d: 5, b: 300, g: 5.2, a: 30 } }); FX.shards(hx, hy, 6); }
   else if (e === 'spark') { FX.sparks(f.x + f.face * 120, f.y, 30); FX.shock(f.x, f.y - 20, '#ffd23f', 200); G.cam.shake = 8; if (f.ground != null && Math.abs(o.x - f.x) < 260 && Math.abs(o.y - f.y) < 160) applyHit(f, o, { d: 15, b: 600, g: 10, a: 75 }, o.x, o.y - 80, { dir: Math.sign(o.x - f.x) || f.face }); }
 }
-function elemTrail(f) { const e = f.c.elem; if (e === 'ink') FX.ink(f.x, f.y, .5); else if (e === 'spark') FX.sparks(f.x, f.y, 16, .7); else if (e === 'bolt') FX.bolt(f.x, f.y + 40, f.x, f.y - 200, .2); else FX.pixels(f.x, f.y - 60, f.c.col, 16); }
 function updateProj(dt) {
   const m = G.arena.main;
   for (const p of G.proj) {
@@ -281,7 +280,7 @@ function updateProj(dt) {
 // The opponent is never frozen or pulled: it lands only if they are in its path.
 function startSuper(f) { f.meter = 0; G.sup = { f, t: 0 }; G.state = 'super'; sfx('super'); f.vx = 0; }
 const CUT = .85;
-function updateSuper(dt) { const S = G.sup; S.t += dt; if (S.t >= CUT) { G.sup = null; G.state = 'fight'; startMove(S.f, superMove(S.f), 'super'); S.f.inv = Math.max(S.f.inv, .25); } }
+function updateSuper(dt) { const S = G.sup; S.t += dt; if (S.t >= CUT) { G.sup = null; G.state = 'fight'; startMove(S.f, superMove(S.f), 'super'); S.f.inv = Math.max(S.f.inv, .25); FX.toon('sp_' + S.f.c.k, S.f.x, S.f.y - 130, 1.6, 0, 26); } }
 function superMove(f) {
   const e = f.c.elem, sp = (a, b, c, d) => [[P(f, 'sup0', 'h1'), a], [P(f, 'sup1', 'h2'), b], [P(f, 'sup2', 'h3'), c], [P(f, 'sup3', 'h4'), d]];
   const fin = { d: 24, b: 900, g: 11, a: 40 };
@@ -301,7 +300,7 @@ function superMove(f) {
       superBox(f, 'slam', 0, -60, 190, { d: 12, b: 600, g: 6, a: 80 });
       for (const s of [-1, 1]) G.proj.push({ k: 'wave', f, x: f.x + s * 80, y: f.y - 40, gy: f.y, vx: s * 1150, vy: 0, life: .55, r: 80, h: { ...fin, a: 70 } }); } } };
 }
-function superBox(f, key, x, y, r, h, big) { const o = other(f); if (f.hitList.has(key)) return; const hx = f.x + f.face * x, hy = f.y + y; if (big) FX.slash(hx, hy, f.face, f.c.col, 1.2); if (overlap(hx, hy, r, o)) { f.hitList.add(key); if (applyHit(f, o, h, hx, hy) && big) FX.text(o.x, o.y - 300, 'SUPER!', f.c.col, 1.2); } }
+function superBox(f, key, x, y, r, h, big) { const o = other(f); if (f.hitList.has(key)) return; const hx = f.x + f.face * x, hy = f.y + y; if (big) FX.slash(hx, hy, f.face, f.c.col, 1.5, 0, f.c.k); if (overlap(hx, hy, r, o)) { f.hitList.add(key); if (applyHit(f, o, h, hx, hy) && big) FX.text(o.x, o.y - 300, 'SUPER!', f.c.col, 1.2); } }
 // Super cut-in in the spirit of Tokon: full-screen speed tunnel, neon light bars, the fighter's super pose huge and close.
 function drawCutIn(t) {
   const S = G.sup, f = S.f, c = f.c, L = -G.ox, T = -G.oy, FW = W + 2 * G.ox, FH = H + 2 * G.oy;

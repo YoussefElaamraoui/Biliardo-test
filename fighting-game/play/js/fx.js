@@ -21,7 +21,7 @@ export function sheet(name, x, y, o = {}) { if (!SH[name]) return false; FX.item
 export function burst(x, y, o = {}) {
   const s = Math.min(1.6, o.size || 1), col = o.c1 || '#ffe14a', ang = o.ang ?? null;
   const big = s > 1.15, sc = (big ? .62 : .72) * s;
-  if (sheet(big ? 'hitbig' : 'hit', x, y, { col, rot: ang ?? Math.random() * 6.3, sx: sc * (ang == null ? 1 : 1.2), sy: sc * (ang == null ? 1 : .88), fps: big ? 28 : 34 })) {
+  if (toon(o.k ? 'pop_' + o.k : 'fx_spark', x, y, sc * 1.1, 0, big ? 28 : 34)) {
     const m = big ? 6 : 3; for (let i = 0; i < m; i++) { const a = ang == null ? rnd(0, 6.283) : ang + rnd(-.6, .6), v = rnd(800, 1400) * s; P.push({ k: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(.1, .2), t: 0, col: i % 2 ? col : '#ffffff', w: 3 + s * 2, g: 0 }); }
     return; }
   const n = 9, sp = [];
@@ -40,9 +40,9 @@ export function elec(x, y, s = 1) { sheet('elec', x, y, { col: '#b44dff', sx: s 
 export function bolt(x1, y1, x2, y2, life = .14) { FX.items.push({ k: 'bolt', x1, y1, x2, y2, t: 0, life, seed: Math.random() * 99 }); }
 export function text(x, y, txt, col = '#ffd23f', s = 1) { FX.items.push({ k: 'text', x, y, txt, col, t: 0, life: .7, s: s * .8 }); }
 export function streak() {}
-export function ko(x, y, ang, col) { sheet('ko', x, y, { col, sx: 1.1, sy: 1.1, fps: 24 }); FX.items.push({ k: 'ko', x, y, ang, col, t: 0, life: .55 }); for (let i = 0; i < 12; i++) { const a = ang + rnd(-.35, .35), v = rnd(900, 2000); P.push({ k: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(.2, .45), t: 0, col: i % 2 ? col : '#fff', w: 6, g: 0 }); } }
+export function ko(x, y, ang, col) { FX.items.push({ k: 'ko', x, y, ang, col, t: 0, life: .55 }); for (let i = 0; i < 12; i++) { const a = ang + rnd(-.35, .35), v = rnd(900, 2000); P.push({ k: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(.2, .45), t: 0, col: i % 2 ? col : '#fff', w: 6, g: 0 }); } }
 // Swing trail: a thin arc that follows the strike, gone in 0.1 s.
-export function slash(x, y, dir, col, s = 1, up = 0) { if (sheet('smear', x, y, { col, sx: dir * s * .62, sy: s * .62, rot: up ? -dir * 1.1 : 0, fps: 40 })) return; FX.items.push({ k: 'slash', x, y, dir, col, s, up, t: 0, life: .1 }); }
+export function slash(x, y, dir, col, s = 1, up = 0, k = null) { if (k && sheet('sw_' + k, x, y, { col: null, sx: dir * s * .75, sy: s * .75, rot: up ? -dir * 1.1 : 0, fps: 42 })) return; return; FX.items.push({ k: 'slash', x, y, dir, col, s, up, t: 0, life: .1 }); }
 export function flare() {}
 export function shock(x, y, col = '#ffffff', r = 120) { FX.items.push({ k: 'ring', x, y, t: 0, life: .22, r, col }); }
 
