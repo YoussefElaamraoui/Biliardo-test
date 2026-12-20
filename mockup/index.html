@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mortal Biliardo · mockup stile manga</title>
+<style>
+:root{--paper:#f3ead8;--ink:#17120e;--red:#d62828}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Georgia,"Times New Roman",serif;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 40px max(12px,env(safe-area-inset-left))}
+h1{font:italic 900 clamp(28px,5vw,46px)/1.05 "Trebuchet MS",system-ui;margin:6px 0 4px;letter-spacing:.5px}
+h1 span{color:var(--red)}
+p{max-width:70ch;margin:6px 0}
+.wrap{max-width:1100px;margin:0 auto}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 8px}
+.tab{min-height:44px;padding:0 16px;border:3px solid var(--ink);border-radius:10px;background:#fff;font:italic 900 16px "Trebuchet MS",system-ui;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.tab.on{background:var(--ink);color:var(--paper)}
+.stage{position:relative;width:100%;aspect-ratio:16/9;border:4px solid var(--ink);border-radius:6px;overflow:hidden;background:#fff;box-shadow:6px 6px 0 var(--ink)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ctrls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.ctrls button{min-height:40px;padding:0 12px;border:2px solid var(--ink);border-radius:8px;background:#fff;font:700 14px system-ui;cursor:pointer}
+.ctrls button.on{background:var(--red);color:#fff}
+.note{font-size:14px;background:#fff;border:2px solid var(--ink);border-radius:8px;padding:10px 12px;margin:10px 0;max-width:none}
+.q{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px}
+.q div{background:#fff;border:2px solid var(--ink);border-radius:8px;padding:10px 12px;font-size:14px}
+.q b{font-family:"Trebuchet MS",system-ui;font-style:italic}
+</style></head><body>
+<div class="wrap">
+<h1>MORTAL BILIARDO · <span>mockup manga</span></h1>
+<p>Due direzioni artistiche per il nuovo gioco, animate dal vivo. Guardale, prova i pulsanti sotto ogni demo e poi rispondi alle domande in chat.</p>
+<div class="tabs"><button class="tab on" data-t="A">A · Manga 3D a matita</button><button class="tab" data-t="B">B · 2D disegnato a mano</button></div>
+<div class="stage"><canvas id="gl"></canvas><canvas id="c2"></canvas><canvas id="ov"></canvas></div>
+<div class="ctrls" id="ctrlA">
+ <button id="fps" class="on">Animazione a 12 fps (stile anime)</button>
+ <button id="hatch" class="on">Tratteggio a matita</button>
+ <button id="boil" class="on">Linee che "tremano"</button>
+ <button id="hud" class="on">HUD: % danno (Smash)</button>
+ <button id="intro">Guarda l'entrata di Mario</button>
+</div>
+<div class="note" id="noteA"><b>A · Manga 3D a matita.</b> Gli stessi modelli 3D di adesso, ma resi da un filtro che disegna contorni d'inchiostro irregolari, tratteggio nelle ombre e carta. Le pose sono animazioni vere (camminata, corsa, pugni, colpi subiti) mostrate a 12 fotogrammi al secondo come negli anime. Pro: tutte le animazioni dei personaggi sono già pronte e fluide, e posso aggiungerne quante vuoi. Contro: le proporzioni restano quelle dei modelli (testone chibi), non anatomia "da Tekken".</div>
+<div class="note" id="noteB" hidden><b>B · 2D disegnato a mano.</b> Personaggi piatti costruiti con tratti di matita irregolari, deformazione (squash &amp; stretch) e pose esagerate. Pro: sembra davvero un fumetto, proporzioni anime libere. Contro: ogni posa va costruita a mano in codice, quindi i personaggi sono più semplici e servono molte più ore per ogni nuova animazione. Le figure qui sono una bozza della tecnica, non i personaggi finali.</div>
+<div class="q">
+ <div><b>Cosa guardare</b><br>Il colpo: anticipazione, hit-stop (il fermo di un attimo), fotogramma d'impatto bianco e nero, tremolio della telecamera, linee di velocità, onomatopea e l'avversario sbalzato via.</div>
+ <div><b>HUD Smash vs Tekken</b><br>Premi il pulsante HUD per passare dalla percentuale di danno con le vite (si vince buttando fuori dall'arena) alle barre di energia classiche.</div>
+ <div><b>Vertical slice</b><br>Come chiede il brief: prima un'arena, due personaggi rifiniti, attacchi base, una speciale spettacolare a testa, entrate e knockback. Poi gli altri.</div>
+</div>
+</div>
+<script type="importmap">{"imports":{"three":"../gioco3d/lib/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from '../gioco3d/lib/GLTFLoader.js';
+import { MeshoptDecoder } from '../gioco3d/lib/meshopt_decoder.module.js';
+const $=id=>document.getElementById(id);
+const gl=$('gl'),c2=$('c2'),ov=$('ov'),g2=c2.getContext('2d'),go=ov.getContext('2d');
+let tab='A',opt={fps:true,hatch:true,boil:true,hud:true},introReq=0;
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));$('noteA').hidden=tab!=='A';$('noteB').hidden=tab!=='B';gl.style.display=tab==='A'?'block':'none';c2.style.display=tab==='B'?'block':'none';T0=performance.now()});
+for(const k of['fps','hatch','boil','hud'])$(k).onclick=e=>{opt[k]=!opt[k];e.target.classList.toggle('on',opt[k]);if(k==='hud')e.target.textContent=opt.hud?'HUD: % danno (Smash)':'HUD: barre energia (Tekken)'};
+$('intro').onclick=()=>{introReq=performance.now()};
+c2.style.display='none';
+// ---------------- sizing ----------------
+let Wd=960,Ht=540;function size(){const r=gl.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);Wd=r.width;Ht=r.height;for(const c of[c2,ov]){c.width=Math.round(Wd*dpr);c.height=Math.round(Ht*dpr)}renderer.setPixelRatio(dpr);renderer.setSize(Wd,Ht,false);makeRT();camera.aspect=Wd/Ht;camera.updateProjectionMatrix()}
+// ================= A: 3D + manga post-process =================
+const renderer=new THREE.WebGLRenderer({canvas:gl,antialias:false});
+const scene=new THREE.Scene();scene.background=new THREE.Color('#ffffff');
+const camera=new THREE.PerspectiveCamera(32,16/9,0.5,60);
+scene.add(new THREE.HemisphereLight(0xffffff,0x777777,1.5));const sun=new THREE.DirectionalLight(0xffffff,2.6);sun.position.set(-4,8,6);scene.add(sun);
+let rtC,rtN;function makeRT(){const w=Math.max(2,Math.round(Wd*renderer.getPixelRatio())),h=Math.max(2,Math.round(Ht*renderer.getPixelRatio()));rtC?.dispose();rtN?.dispose();
+ rtC=new THREE.WebGLRenderTarget(w,h);rtC.texture.colorSpace=THREE.SRGBColorSpace;rtC.depthTexture=new THREE.DepthTexture(w,h);rtN=new THREE.WebGLRenderTarget(w,h);post.uniforms.res.value.set(w,h);post.uniforms.tC.value=rtC.texture;post.uniforms.tD.value=rtC.depthTexture;post.uniforms.tN.value=rtN.texture}
+const post=new THREE.ShaderMaterial({uniforms:{tC:{value:null},tN:{value:null},tD:{value:null},res:{value:new THREE.Vector2(1,1)},boil:{value:0},hatch:{value:1},impact:{value:0},cn:{value:0.5},cf:{value:60}},
+ vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+ fragmentShader:`varying vec2 vUv;uniform sampler2D tC,tN,tD;uniform vec2 res;uniform float boil,hatch,impact,cn,cf;
+ float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+ float noise(vec2 p){vec2 i=floor(p),f=fract(p);float a=hash(i),b=hash(i+vec2(1,0)),c=hash(i+vec2(0,1)),d=hash(i+vec2(1,1));vec2 u=f*f*(3.-2.*f);return mix(a,b,u.x)+(c-a)*u.y*(1.-u.x)+(d-b)*u.x*u.y;}
+ float lin(float z){return (2.*cn)/(cf+cn-(z*2.-1.)*(cf-cn));}
+ void main(){vec2 uv=vUv;float bt=boil;
+  vec2 j=(vec2(noise(uv*vec2(14.,11.)+bt*7.31),noise(uv*vec2(11.,14.)-bt*5.17))-.5)*3.2/res;   // hand-drawn wobble
+  vec2 q=uv+j;float w=2.0+noise(uv*30.+bt)*1.6;vec2 px=w/res;
+  vec3 n0=texture2D(tN,q).xyz;float d0=lin(texture2D(tD,q).x);float e=0.;
+  for(int k=0;k<8;k++){float a=float(k)*0.785;vec2 o=vec2(cos(a),sin(a))*px;e=max(e,length(texture2D(tN,q+o).xyz-n0)*1.1+abs(lin(texture2D(tD,q+o).x)-d0)*45.);}
+  float ink=smoothstep(0.32,0.62,e);
+  vec3 col=texture2D(tC,uv).rgb;float bg=step(0.9999,texture2D(tD,uv).x);
+  float lum=dot(col,vec3(.299,.587,.114));
+  vec3 paper=vec3(.953,.918,.847)*(0.94+0.06*noise(gl_FragCoord.xy*0.35));
+  vec3 fl=floor(col*3.5+0.5)/3.5;fl=mix(vec3(dot(fl,vec3(.33))),fl,0.85);
+  vec3 c=mix(paper,fl*1.08,0.72);
+  vec2 s=gl_FragCoord.xy+(noise(gl_FragCoord.xy*0.03+bt*3.)-.5)*5.;float dark=1.-lum;
+  float h1=step(fract((s.x+s.y)/6.5),smoothstep(0.35,0.85,dark)*0.55);float h2=step(fract((s.x-s.y)/6.5),smoothstep(0.62,0.95,dark)*0.5);
+  c=mix(c,c*0.28,(h1+h2*0.9)*hatch*0.85*(1.-bg));
+  // background: paper with faint screentone
+  vec2 sd=fract(gl_FragCoord.xy/9.)-.5;float dot_=step(length(sd),0.18+0.12*vUv.y);vec3 bgc=mix(paper,paper*0.86,dot_*0.6);
+  c=mix(c,bgc,bg);
+  c=mix(c,vec3(.09,.07,.055),ink*(1.-bg*0.6));
+  if(impact>0.5){float l=dot(c,vec3(.33));c=vec3(step(0.55,l));c=1.-c;}
+  gl_FragColor=vec4(c,1.);}`});
+const pq=new THREE.Mesh(new THREE.PlaneGeometry(2,2),post),pScene=new THREE.Scene();pScene.add(pq);const pCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+const nMat=new THREE.MeshNormalMaterial();
+// stage: floating billiard table + platforms (manga props)
+const toonMat=c=>new THREE.MeshStandardMaterial({color:c,roughness:0.8});
+const top=new THREE.Mesh(new THREE.BoxGeometry(16,0.5,4),toonMat('#3c8f5a'));top.position.y=-0.25;scene.add(top);
+const body=new THREE.Mesh(new THREE.BoxGeometry(16.6,1,4.6),toonMat('#6b3a1e'));body.position.y=-1;scene.add(body);
+const rock=new THREE.Mesh(new THREE.ConeGeometry(6.5,5,7),toonMat('#8a8070'));rock.rotation.x=Math.PI;rock.position.y=-4;rock.scale.z=0.5;scene.add(rock);
+for(const x of[-4,4]){const p=new THREE.Mesh(new THREE.BoxGeometry(3,0.25,2),toonMat('#c8a070'));p.position.set(x,2.6,-1.2);scene.add(p)}
+for(const [x,y,z,r] of[[-9,4,-8,1.3],[10,5.5,-10,1.1],[-14,0,-12,1.5]]){const b=new THREE.Mesh(new THREE.SphereGeometry(r,20,14),toonMat('#e8e0d0'));b.position.set(x,y,z);scene.add(b)}
+const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
+let Y=null,M=null;
+function prep(gl,scale,x,face){const m=gl.scene;m.scale.setScalar(scale);const root=new THREE.Group();root.add(m);root.position.x=x;root.rotation.y=face*(Math.PI/2-0.4);scene.add(root);m.traverse(o=>{if(o.isMesh)o.frustumCulled=false});
+ const mix=new THREE.AnimationMixer(m),a={};for(const c of gl.animations)a[c.name]=mix.clipAction(c);return{root,m,mix,a,cur:null,play(n,once,sp=1){const x=a[n];if(!x||this.cur===x&&!once)return;x.reset();x.setLoop(once?THREE.LoopOnce:THREE.LoopRepeat,Infinity);x.clampWhenFinished=!!once;x.timeScale=sp;x.play();if(this.cur&&this.cur!==x)this.cur.crossFadeTo(x,0.06,false);this.cur=x}}}
+Promise.all(['youssef','mario'].map(n=>new Promise((r,j)=>loader.load(`../picchiaduro/models/${n}.glb`,r,undefined,j)))).then(([y,m])=>{Y=prep(y,1,-3,1);M=prep(m,1.2,3,-1);
+ for(const n of['2H_Axe','1H_Axe']){}const cue=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.055,2.6,8),toonMat('#e4c08a'));cue.position.y=0.95;let hs=null;M.m.traverse(o=>{if(o.name.replace(/[.]/g,'')==='handslotr')hs=o});hs&&hs.add(cue);
+ const hat=new THREE.Mesh(new THREE.SphereGeometry(0.5,16,10,0,Math.PI*2,0,Math.PI/2),toonMat('#222'));let hd=null;M.m.traverse(o=>{if(o.name==='head')hd=o});if(hd){hat.position.y=0.9;hd.add(hat)}});
+// ---- choreography (5.2 s loop): idle → dash → anticipation → punch → hit-stop + impact frame → knockback flight → recover
+const st={dmg:37,dmgShow:37,impact:0,shake:0,ono:null,speed:0,trail:[]};let T0=performance.now(),stepAcc=0,lastNow=performance.now(),hitDone=false;
+function choreo(t,dt){if(!Y||!M)return;const L=5.2,k=t%L;if(k<dt*1.5){hitDone=false;Y.root.position.x=-3;M.root.position.x=3;M.root.position.y=0;M.root.rotation.z=0;st.dmg=37;st.dmgShow=37}
+ if(k<0.9){Y.play('Unarmed_Idle');M.play('2H_Melee_Idle')}
+ else if(k<1.5){Y.play('Running_A',false,1.4);Y.root.position.x=-3+(k-0.9)/0.6*3.6;st.speed=1}
+ else if(k<1.62){Y.play('Unarmed_Melee_Attack_Punch_B',true,0.6);st.speed=0}            // anticipation (wind-up slowed)
+ else if(k<2.4){if(!hitDone&&k>1.72){hitDone=true;st.impact=0.1;st.shake=0.35;st.ono={txt:'SBAM!!',t:0.9,x:1.8,y:1.6};st.dmg+=14}
+  if(k<1.72)Y.play('Unarmed_Melee_Attack_Kick',true,1.9);
+  if(hitDone){M.play('Hit_B',true,1);const f=Math.max(0,k-1.84);M.root.position.x=3+f*7.5;M.root.position.y=Math.max(0,f*6-f*f*9);M.root.rotation.z=-f*3}}
+ else if(k<3.6){Y.play('Cheer');const f=Math.min(1,(k-2.4)/0.4);M.root.position.x=3+0.56*7.5-f*1.2;M.root.position.y=Math.max(0,(1-f)*1.2);M.root.rotation.z=-(1-f)*2.4;M.play(f<1?'Hit_B':'2H_Melee_Idle')}
+ else{Y.play('Walking_Backwards');Y.root.position.x=Math.max(-3,Y.root.position.x-dt*2.2);M.root.position.x=Math.max(3,M.root.position.x-dt*1.2);M.root.rotation.z=0;M.play('Walking_A')}
+ st.dmgShow+=(st.dmg-st.dmgShow)*Math.min(1,dt*12)}
+function introChoreo(t){if(!M)return;M.root.position.set(0.5,0,0);M.root.rotation.set(0,-0.3,0);Y.root.position.x=-6;M.play(t<0.8?'2H_Melee_Idle':t<2.2?'2H_Melee_Attack_Spinning':'Cheer',false,1.2)}
+// ================= B: 2D hand-drawn puppet (canvas) =================
+const POSES={idle:{t:[0,-2],h:[0,0],a1:[-14,22],a2:[-30,6],b1:[16,24],b2:[34,10],l1:[-12,52],l2:[-16,90],r1:[12,52],r2:[18,90],sq:1},
+ wind:{t:[-6,0],h:[-8,4],a1:[-24,16],a2:[-44,2],b1:[-2,22],b2:[-20,30],l1:[-18,50],l2:[-26,90],r1:[14,48],r2:[26,90],sq:0.92},
+ punch:{t:[10,-4],h:[14,-6],a1:[-10,24],a2:[-26,20],b1:[44,10],b2:[86,4],l1:[-22,52],l2:[-40,90],r1:[22,48],r2:[36,90],sq:1.08},
+ hit:{t:[-14,6],h:[-24,10],a1:[-30,4],a2:[-52,-14],b1:[6,0],b2:[-4,-22],l1:[-4,54],l2:[10,88],r1:[14,50],r2:[30,84],sq:0.9}};
+function lerpPose(a,b,k){const o={};for(const n in a)o[n]=Array.isArray(a[n])?[a[n][0]+(b[n][0]-a[n][0])*k,a[n][1]+(b[n][1]-a[n][1])*k]:a[n]+(b[n]-a[n])*k;return o}
+let seed=1;const rr=()=>{seed=(seed*16807)%2147483647;return seed/2147483647-0.5};
+function rough(ctx,pts,w,col,passes=2,j=2.2){ctx.strokeStyle=col;ctx.lineCap='round';ctx.lineJoin='round';for(let p=0;p<passes;p++){ctx.lineWidth=w*(p?0.55:1);ctx.beginPath();pts.forEach((q,i)=>{const x=q[0]+rr()*j,y=q[1]+rr()*j;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}}
+function hatchRect(ctx,x,y,w,h,col){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.strokeStyle=col;ctx.lineWidth=1.2;for(let i=-h;i<w;i+=6){ctx.beginPath();ctx.moveTo(x+i+rr()*2,y+h);ctx.lineTo(x+i+h+rr()*2,y);ctx.stroke()}ctx.restore()}
+function drawPuppet(ctx,P,x,y,face,col,hair,s){ctx.save();ctx.translate(x,y);ctx.scale(face*s,s*P.sq);const ink='#17120e',T=[P.t[0],P.t[1]],hip=[0,40];
+ const limb=(a,b,c,w)=>{rough(ctx,[a,b,c],w,ink,2,1.8)};
+ limb(hip,P.l1,P.l2,9);limb(hip,P.r1,P.r2,9);
+ ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(T[0]-16,T[1]);ctx.lineTo(T[0]+16,T[1]);ctx.lineTo(14,44);ctx.lineTo(-14,44);ctx.closePath();ctx.fill();hatchRect(ctx,-16,T[1]+18,32,26,'#17120e66');rough(ctx,[[T[0]-16,T[1]],[T[0]+16,T[1]],[14,44],[-14,44],[T[0]-16,T[1]]],4,ink,2,1.6);
+ limb([T[0]-12,T[1]+6],P.a1,P.a2,8);limb([T[0]+12,T[1]+6],P.b1,P.b2,8);
+ for(const hnd of[P.a2,P.b2]){ctx.fillStyle='#f3d9bf';ctx.beginPath();ctx.arc(hnd[0],hnd[1],7,0,7);ctx.fill();rough(ctx,[[hnd[0]-7,hnd[1]],[hnd[0],hnd[1]-7],[hnd[0]+7,hnd[1]],[hnd[0],hnd[1]+7],[hnd[0]-7,hnd[1]]],2.5,ink,1,1.2)}
+ const H=[T[0]+P.h[0],T[1]-34+P.h[1]];ctx.fillStyle='#f3d9bf';ctx.beginPath();ctx.ellipse(H[0],H[1],27,30,0,0,7);ctx.fill();const ring=[];for(let i=0;i<=16;i++){const a=i/16*6.283;ring.push([H[0]+Math.cos(a)*27,H[1]+Math.sin(a)*30])}rough(ctx,ring,4,ink,2,1.5);
+ ctx.fillStyle=hair;ctx.beginPath();for(let i=0;i<9;i++){const a=Math.PI+i/8*Math.PI;const rad=i%2?30:46;ctx.lineTo(H[0]+Math.cos(a)*rad-6,H[1]+Math.sin(a)*rad*0.9-6)}ctx.closePath();ctx.fill();rough(ctx,(()=>{const p=[];for(let i=0;i<9;i++){const a=Math.PI+i/8*Math.PI,rad=i%2?30:46;p.push([H[0]+Math.cos(a)*rad-6,H[1]+Math.sin(a)*rad*0.9-6])}return p})(),3.5,ink,2,1.4);
+ ctx.fillStyle=ink;ctx.beginPath();ctx.ellipse(H[0]+10,H[1]+2,4,7,0,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(H[0]+22,H[1]+2,3.5,6.5,0,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(H[0]+11,H[1]-1,1.6,0,7);ctx.fill();
+ rough(ctx,[[H[0]+5,H[1]-10],[H[0]+16,H[1]-7]],3,ink,1,1);rough(ctx,[[H[0]+12,H[1]+16],[H[0]+20,H[1]+15]],2.5,ink,1,1);ctx.restore()}
+function drawB(t){const W=c2.width,H=c2.height,s=H/540;const ctx=g2;seed=opt.boil?(Math.floor(t*12)%997)+1:7;ctx.setTransform(1,0,0,1,0,0);
+ ctx.fillStyle='#f3ead8';ctx.fillRect(0,0,W,H);ctx.save();ctx.scale(s,s);const w=W/s;
+ // paper grain + panel tone
+ ctx.fillStyle='#00000010';for(let i=0;i<120;i++)ctx.fillRect(rr()*w+w/2,rr()*540+270,2,2);
+ rough(ctx,[[40,400],[w-40,400]],5,'#17120e',2,2);ctx.fillStyle='#17120e22';for(let x=50;x<w-40;x+=14)for(let y=410;y<520;y+=14){ctx.beginPath();ctx.arc(x+(y/14%2)*7,y,2.2,0,7);ctx.fill()}
+ const L=3.6,k=t%L;let P1=POSES.idle,P2=POSES.idle,x1=w*0.34,x2=w*0.62,hit=false,fly=0;
+ if(k<0.8){P1=lerpPose(POSES.idle,POSES.wind,Math.sin(k*8)*0.1+0.1)}else if(k<1.15){P1=lerpPose(POSES.idle,POSES.wind,(k-0.8)/0.35)}else if(k<1.3){P1=lerpPose(POSES.wind,POSES.punch,(k-1.15)/0.15);x1+=(k-1.15)/0.15*40}
+ else if(k<2.3){P1=POSES.punch;x1+=40;hit=k<1.42;fly=Math.max(0,k-1.42);P2=POSES.hit}else{P1=lerpPose(POSES.punch,POSES.idle,Math.min(1,(k-2.3)/0.4));x1+=40*(1-Math.min(1,(k-2.3)/0.4));P2=lerpPose(POSES.hit,POSES.idle,Math.min(1,(k-2.3)/0.5));fly=Math.max(0,1-(k-2.3)*1.2)*0.88}
+ const sh=hit?8:0;ctx.translate(rr()*sh,rr()*sh);
+ if(k>1.15&&k<1.4){ctx.strokeStyle='#17120e';ctx.lineWidth=2;for(let i=0;i<18;i++){const y=230+rr()*160;ctx.beginPath();ctx.moveTo(x1-160-rr()*80,y);ctx.lineTo(x1-40,y);ctx.stroke()}}
+ drawPuppet(ctx,P1,x1,262,1,'#d62828','#f1c40f',1.6);
+ drawPuppet(ctx,P2,x2+fly*220,250-Math.max(0,fly*260-fly*fly*300),-1,'#3a4a7a','#222',1.75);
+ if(hit){ctx.save();ctx.translate(x1+110,250);ctx.fillStyle='#fff';ctx.beginPath();for(let i=0;i<28;i++){const a=i/28*6.283,r=i%2?40:95;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r*0.8)}ctx.closePath();ctx.fill();ctx.lineWidth=5;ctx.strokeStyle='#17120e';ctx.stroke();ctx.restore()}
+ if(k>1.3&&k<2.2){ctx.save();ctx.translate(x2+40,170);ctx.rotate(-0.15);ctx.font='italic 900 72px "Trebuchet MS",system-ui';ctx.lineWidth=10;ctx.strokeStyle='#17120e';ctx.strokeText('DOKAN!',0,0);ctx.fillStyle='#d62828';ctx.fillText('DOKAN!',0,0);ctx.restore()}
+ ctx.restore();if(hit&&k<1.36){ctx.fillStyle='#17120e';ctx.globalCompositeOperation='difference';ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over'}}
+// ================= overlay: manga FX + HUD =================
+function drawOverlay(t,dt){const W=ov.width,H=ov.height,s=H/540,w=W/s;go.setTransform(1,0,0,1,0,0);go.clearRect(0,0,W,H);go.save();go.scale(s,s);
+ if(tab==='A'){
+  if(st.speed){go.strokeStyle='#17120e';go.lineWidth=2;seed=(Math.floor(t*12)%97)+3;for(let i=0;i<26;i++){const y=270+rr()*400;go.beginPath();go.moveTo(rr()*200,y);go.lineTo(w*0.3+rr()*100,y);go.stroke()}}
+  if(st.ono){const o=st.ono;o.t-=dt;const v=new THREE.Vector3(o.x,o.y,0).project(camera),sx=(v.x+1)/2*w,sy=(1-v.y)/2*540;const k=Math.min(1,(0.9-o.t)*8);go.save();go.translate(sx,sy);go.rotate(-0.18);go.scale(0.6+k*0.5,0.6+k*0.5);
+   go.fillStyle='#fff';go.beginPath();for(let i=0;i<30;i++){const a=i/30*6.283,r=i%2?52:110;go.lineTo(Math.cos(a)*r,Math.sin(a)*r*0.7)}go.closePath();go.fill();go.lineWidth=5;go.strokeStyle='#17120e';go.stroke();
+   go.font='italic 900 56px "Trebuchet MS",system-ui';go.textAlign='center';go.textBaseline='middle';go.lineWidth=9;go.strokeText(o.txt,0,4);go.fillStyle='#d62828';go.fillText(o.txt,0,4);go.restore();if(o.t<=0)st.ono=null}
+  if(introOn(t)){const it=(performance.now()-introReq)/1000;go.fillStyle='#17120e';go.fillRect(0,0,w,46);go.fillRect(0,494,w,46);
+   go.save();go.strokeStyle='#17120e';go.lineWidth=2.4;seed=(Math.floor(it*12)%97)+5;for(let i=0;i<70;i++){const a=rr()*6.283,r0=150+rr()*60;go.beginPath();go.moveTo(w/2+Math.cos(a)*r0,270+Math.sin(a)*r0);go.lineTo(w/2+Math.cos(a)*900,270+Math.sin(a)*900);go.stroke()}go.restore();
+   const k=Math.min(1,Math.max(0,(it-1)/0.3));go.save();go.globalAlpha=k;go.translate(w*0.08,390);go.font='italic 900 78px "Trebuchet MS",system-ui';go.lineWidth=12;go.strokeStyle='#17120e';go.strokeText('MARIO',0,0);go.fillStyle='#f3ead8';go.fillText('MARIO',0,0);
+   go.font='italic 900 22px Georgia,serif';go.lineWidth=6;go.strokeText('IL SAMURAI DELLA STECCA',6,40);go.fillStyle='#d62828';go.fillText('IL SAMURAI DELLA STECCA',6,40);go.restore()}
+  else if(opt.hud)drawSmashHUD(w);else drawTekkenHUD(w)}
+ go.restore()}
+function introOn(){return introReq&&performance.now()-introReq<3600}
+function plate(x,y,name,col,pct,stocks){go.save();go.translate(x,y);go.fillStyle='#f3ead8';go.beginPath();go.moveTo(-8,-34);go.lineTo(150,-40);go.lineTo(160,34);go.lineTo(-14,40);go.closePath();go.fill();go.lineWidth=4;go.strokeStyle='#17120e';go.stroke();
+ go.fillStyle=col;go.beginPath();go.arc(24,0,26,0,7);go.fill();go.stroke();go.fillStyle='#17120e';go.font='italic 900 26px "Trebuchet MS",system-ui';go.textAlign='center';go.textBaseline='middle';go.fillText(name[0],24,2);
+ const pc=Math.round(pct);go.font='italic 900 46px "Trebuchet MS",system-ui';go.textAlign='left';go.lineWidth=7;go.strokeText(pc+'%',58,2);go.fillStyle=pc>90?'#d62828':pc>50?'#e67e22':'#f3ead8';go.fillText(pc+'%',58,2);
+ go.font='800 12px system-ui';go.fillStyle='#17120e';go.fillText(name.toUpperCase(),58,-26);for(let i=0;i<stocks;i++){go.beginPath();go.arc(66+i*16,30,5,0,7);go.fillStyle='#17120e';go.fill()}go.restore()}
+function drawSmashHUD(w){plate(w*0.3-70,492,'Youssef','#d62828',22,3);plate(w*0.6-40,492,'Mario','#e0a82e',st.dmgShow,2);
+ go.font='italic 900 26px "Trebuchet MS",system-ui';go.textAlign='center';go.lineWidth=6;go.strokeStyle='#17120e';go.strokeText('1:42',w/2,36);go.fillStyle='#f3ead8';go.fillText('1:42',w/2,36)}
+function drawTekkenHUD(w){const bw=w*0.36;for(const L of[true,false]){const x=L?30:w-30-bw;go.fillStyle='#17120e';go.fillRect(x-4,18,bw+8,28);const fr=L?0.78:Math.max(0,1-(st.dmgShow-37)/80);go.fillStyle='#f3ead8';go.fillRect(x,22,bw,20);go.fillStyle='#d62828';if(L)go.fillRect(x,22,bw*fr,20);else go.fillRect(x+bw*(1-fr),22,bw*fr,20);
+  go.font='italic 900 16px "Trebuchet MS",system-ui';go.textAlign=L?'left':'right';go.fillStyle='#17120e';go.fillText(L?'YOUSSEF':'MARIO',L?x:x+bw,66)}
+ go.fillStyle='#17120e';go.fillRect(w/2-30,12,60,40);go.fillStyle='#f3ead8';go.font='900 26px ui-monospace,monospace';go.textAlign='center';go.textBaseline='middle';go.fillText('42',w/2,33)}
+// ================= loop =================
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(0.05,(now-lastNow)/1000);lastNow=now;const t=(now-T0)/1000;
+ if(tab==='A'){let simDt=dt;if(st.impact>0){st.impact-=dt;simDt=dt*0.05}
+  if(introOn())introChoreo((now-introReq)/1000);else choreo(t,simDt);
+  // animation "on twos": advance the skeletons only 12 times per second
+  stepAcc+=simDt;const step=opt.fps?1/12:0;if(Y&&M){if(!opt.fps){Y.mix.update(simDt);M.mix.update(simDt)}else if(stepAcc>=step){Y.mix.update(stepAcc);M.mix.update(stepAcc);stepAcc=0}}
+  const ins=introOn();const sh=st.shake>0?st.shake*0.25:0;st.shake=Math.max(0,st.shake-dt);
+  if(ins){const it=(now-introReq)/1000;camera.position.set(1.4-it*0.3+(Math.random()-.5)*sh,2.1,4.6-it*0.25);camera.lookAt(0.5,1.9,0)}else{camera.position.set(0.6+(Math.random()-.5)*sh,2.6+(Math.random()-.5)*sh,9.2);camera.lookAt(0.6,1.5,0)}
+  post.uniforms.boil.value=opt.boil?Math.floor(t*(opt.fps?8:12))*0.37:0;post.uniforms.hatch.value=opt.hatch?1:0;post.uniforms.impact.value=st.impact>0.05?1:0;
+  scene.overrideMaterial=nMat;renderer.setRenderTarget(rtN);renderer.render(scene,camera);scene.overrideMaterial=null;renderer.setRenderTarget(rtC);renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.render(pScene,pCam)}
+ else drawB(t);
+ drawOverlay(t,dt)}
+addEventListener('resize',size);size();requestAnimationFrame(frame);
+</script>
+</body></html>
