@@ -9,10 +9,9 @@ function star(g, n, r1, r2, jit, seed) { g.beginPath(); for (let i = 0; i < n * 
 
 export function burst(x, y, o = {}) {
   const s = o.size || 1, c1 = o.c1 || '#ffb020', c2 = o.c2 || '#fff27a';
-  FX.items.push({ k: 'burst', x, y, t: 0, life: .32, s, c1, c2, seed: Math.random() * 6 });
-  for (let i = 0; i < 14 * s; i++) { const a = rnd(0, 6.28), v = rnd(500, 1300) * s; P.push({ k: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(.18, .38), t: 0, col: i % 2 ? c2 : '#ffffff', w: rnd(3, 6), g: 600 }); }
-  FX.items.push({ k: 'ring', x, y, t: 0, life: .28, r: 40 * s, col: '#ffffff' });
-}
+  FX.items.push({ k: 'burst', x, y, t: 0, life: .2, s, c1, c2, seed: Math.random() * 6 });
+  for (let i = 0; i < 7 * s; i++) { const a = rnd(0, 6.28), v = rnd(400, 900) * s; P.push({ k: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(.18, .38), t: 0, col: i % 2 ? c2 : '#ffffff', w: rnd(3, 6), g: 600 }); }
+  }
 export function ink(x, y, s = 1) {
   FX.items.push({ k: 'ink', x, y, t: 0, life: .42, s, seed: Math.random() * 99, blobs: Array.from({ length: 9 }, () => ({ a: rnd(-1.3, 1.3), d: rnd(30, 120) * s, r: rnd(10, 34) * s })) });
   for (let i = 0; i < 18 * s; i++) { const a = rnd(0, 6.28), v = rnd(300, 900) * s; P.push({ k: 'blob', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 200, life: rnd(.4, .8), t: 0, col: i % 4 ? INK : '#6b2fb3', r: rnd(4, 11) * s, g: 1600 }); }
@@ -73,7 +72,7 @@ export function draw(g) {
       g.font = 'italic 900 64px "Barlow Condensed",Impact,sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 16; g.strokeStyle = INK; g.strokeText(e.txt, 0, 0); g.lineWidth = 6; g.strokeStyle = '#fff'; g.strokeText(e.txt, 0, 0); g.fillStyle = e.col; g.fillText(e.txt, 0, 0); g.restore(); g.globalAlpha = 1;
     } else if (e.k === 'streak') { g.strokeStyle = `rgba(255,255,255,${k})`; g.lineWidth = 4; for (let i = 0; i < 5; i++) { const yy = e.y - 60 + i * 30; g.beginPath(); g.moveTo(e.x - e.dir * 30, yy); g.lineTo(e.x - e.dir * (30 + e.len * (1 - i % 2 * .4)), yy); g.stroke(); } }
     else if (e.k === 'slash') {
-      g.save(); g.translate(e.x, e.y); g.scale(e.dir * e.s, e.s); if (e.up) g.rotate(-1.1); g.globalAlpha = Math.min(1, k * 1.8);
+      g.save(); g.translate(e.x, e.y); g.scale(e.dir * e.s, e.s); if (e.up) g.rotate(-1.1); g.globalAlpha = Math.min(.7, k * 1.4);
       const a0 = -1.25 + u * .25, a1 = .9 + u * .3, R = 150; // crescent: outer arc minus offset inner arc
       g.beginPath(); g.arc(0, 0, R, a0, a1); g.arc(-26, 6, R - 18, a1, a0, true); g.closePath();
       const gr = g.createLinearGradient(-R, 0, R, 0); gr.addColorStop(0, e.col + '00'); gr.addColorStop(.55, e.col); gr.addColorStop(1, '#ffffff'); g.fillStyle = gr; g.fill();
