@@ -29,4 +29,4 @@ Regola: nessun file entra in `assets/` senza riga in questa tabella (fonte, auto
 5. **Integrazione:** atlas caricato in Phaser, hitbox definite per frame in JSON.
 
 ## Prova fatta
-`assets/sprites/nigo_sheet_v0.png`: Nigo cotto con la pipeline A (viste, idle, corsa, pugno, tricipite, danno, salto, speciale, vittoria). È livello 2 su 5 del brief: stile e proporzioni giusti, facce ancora da ridipingere.
+`assets/sprites/nigo_sheet_v0.png`: Nigo cotto con la pipeline A (viste, idle, corsa, pugno, tricipite, danno, salto, speciale, vittoria). Aggiornato alla direzione v1: colori Clash Royale, faccia ridipinta (decalcomania disegnata sulla testa, 5 espressioni: normale, arrabbiato, concentrato, colpito, felice), occhi originali cancellati dal modello. `assets/sprites/nigo_variants.png`: le 3 varianti di proporzioni da cui scegliere. Livello attuale: tra 2 e 3 su 5.

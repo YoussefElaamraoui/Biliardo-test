@@ -11,7 +11,7 @@ import { MeshoptDecoder } from '../../gioco3d/lib/meshopt_decoder.module.js';
 const CW=256,CH=320;
 const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('gl'),antialias:false,preserveDrawingBuffer:true,alpha:true});renderer.setPixelRatio(1);renderer.setSize(CW,CH,false);
 const scene=new THREE.Scene();const cam=new THREE.PerspectiveCamera(24,CW/CH,0.5,40);
-scene.add(new THREE.HemisphereLight(0xffffff,0xb8a8c0,2.6));const sun=new THREE.DirectionalLight(0xfff4e0,3.2);sun.position.set(-3,6,5);scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xffffff,0xd8d0e8,1.7));const sun=new THREE.DirectionalLight(0xfff4e0,2.4);sun.position.set(-3,6,5);scene.add(sun);
 const rtC=new THREE.WebGLRenderTarget(CW,CH);rtC.texture.colorSpace=THREE.SRGBColorSpace;rtC.depthTexture=new THREE.DepthTexture(CW,CH);const rtN=new THREE.WebGLRenderTarget(CW,CH);
 const post=new THREE.ShaderMaterial({transparent:true,uniforms:{tC:{value:rtC.texture},tN:{value:rtN.texture},tD:{value:rtC.depthTexture},res:{value:new THREE.Vector2(CW,CH)},seed:{value:0},cn:{value:0.5},cf:{value:40}},
  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
@@ -21,50 +21,123 @@ const post=new THREE.ShaderMaterial({transparent:true,uniforms:{tC:{value:rtC.te
  float lin(float z){return (2.*cn)/(cf+cn-(z*2.-1.)*(cf-cn));}
  float occ(vec2 q){return step(texture2D(tD,q).x,0.9999);}
  void main(){vec2 uv=vUv;
-  vec2 j=(vec2(noise(uv*vec2(14.,11.)+seed*7.31),noise(uv*vec2(11.,14.)-seed*5.17))-.5)*2.4/res;vec2 q=uv+j;
-  float w=1.2+noise(uv*30.+seed)*0.9;vec2 px=w/res;vec2 px2=(2.6+noise(uv*21.-seed)*1.4)/res;
+  vec2 j=(vec2(noise(uv*vec2(14.,11.)+seed*7.31),noise(uv*vec2(11.,14.)-seed*5.17))-.5)*1.2/res;vec2 q=uv+j;
+  float w=1.2+noise(uv*30.+seed)*0.9;vec2 px=w/res;vec2 px2=(3.2+noise(uv*21.-seed)*0.8)/res;
   vec3 n0=texture2D(tN,q).xyz;float d0=lin(texture2D(tD,q).x);float o0=occ(q);float e=0.,sil=0.;
   for(int k=0;k<8;k++){float a=float(k)*0.785;vec2 o=vec2(cos(a),sin(a))*px;float ok=occ(q+o);sil=max(sil,abs(occ(q+vec2(cos(a),sin(a))*px2)-o0));
    e=max(e,(length(texture2D(tN,q+o).xyz-n0)*1.1+abs(lin(texture2D(tD,q+o).x)-d0)*40.)*ok*o0);}
   float ink=max(smoothstep(0.32,0.62,e),sil);
   vec3 col=texture2D(tC,uv).rgb;float lum=dot(col,vec3(.299,.587,.114));
-  vec3 fl=floor(col*5.+0.5)/5.;fl=mix(vec3(dot(fl,vec3(.33))),fl,1.18);           // flat, slightly saturated cel colour
-  vec3 c=min(fl*1.12,vec3(1.));
+  vec3 fl=mix(vec3(dot(col,vec3(.33))),col,1.06);           // flat, slightly saturated cel colour
+  vec3 c=min(fl*1.04,vec3(1.));
   vec2 s=gl_FragCoord.xy+(noise(gl_FragCoord.xy*0.05+seed*3.)-.5)*4.;float dark=1.-lum;
   float h1=step(fract((s.x+s.y)/5.),smoothstep(0.62,0.92,dark)*0.42);float h2=step(fract((s.x-s.y)/5.),smoothstep(0.8,0.99,dark)*0.4);
-  c=mix(c,c*0.45,(h1+h2*0.9)*0.7);
+  c*=0.97+0.06*noise(gl_FragCoord.xy*0.6); // light illustrated grain
+  float rim=pow(1.-clamp(texture2D(tN,uv).z*2.-1.,0.,1.),3.)*o0;c+=vec3(1.,.85,.55)*rim*0.45;
   c=mix(c,vec3(.09,.07,.06),ink);
   gl_FragColor=vec4(c,max(o0,ink));}`});
 const pScene=new THREE.Scene();pScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),post));const pCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);const nMat=new THREE.MeshNormalMaterial();
 const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
 const gl=await new Promise((r,j)=>loader.load('nigo.glb',r,undefined,j));
-const m=gl.scene;scene.add(m);m.traverse(o=>{if(o.isMesh)o.frustumCulled=false});
+const m=gl.scene;scene.add(m);const gradMap=new THREE.DataTexture(new Uint8Array([175,175,175,255,228,228,228,255,255,255,255,255]),3,1);gradMap.minFilter=gradMap.magFilter=THREE.NearestFilter;gradMap.needsUpdate=true;
+const tm=new Map();
+function recolor(tex){const img=tex.image,cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;const x=cv.getContext('2d');x.drawImage(img,0,0);const d=x.getImageData(0,0,cv.width,cv.height),p=d.data;
+ for(let k=0;k<p.length;k+=4){const r=p[k],g=p[k+1],b=p[k+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+  if(g>r+18&&g>=b){const l=mx/255;const q=Math.min(1,l*1.5);p[k]=125*q+55;p[k+1]=60*q+28;p[k+2]=200*q+55}                 // green cloth -> royal purple
+  else if(r>g&&g>b&&g/r<0.62&&(r-b)>50){p[k]=r*0.85+22;p[k+1]=g*0.8+14;p[k+2]=b*0.65+6}  // leather gloves/boots -> rich brown
+  else if(r>g&&g>b&&mx>=165&&(r-b)>40){p[k]=Math.min(255,r*1.0+6);p[k+1]=Math.min(255,g*1.06+14);p[k+2]=Math.min(255,b*1.12+22)}
+  else if(r>g+25&&g>b&&mx<165&&(r-b)>70){p[k]=Math.min(255,r*1.25+25);p[k+1]=Math.min(255,g*1.15+15);p[k+2]=b*0.9+5} // leather warmer
+  else if(Math.abs(r-g)<14&&Math.abs(g-b)<14&&mx>110&&mx<245){p[k]=Math.min(255,mx*1.05+20);p[k+1]=mx*0.85+10;p[k+2]=mx*0.3}} // grey metal -> gold trim
+ x.putImageData(d,0,0);const t=new THREE.CanvasTexture(cv);t.flipY=tex.flipY;t.colorSpace=THREE.SRGBColorSpace;return t}m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;if(!tm.has(o.material))tm.set(o.material,new THREE.MeshToonMaterial({map:recolor(o.material.map),gradientMap:gradMap}));o.material=tm.get(o.material)}});
 const bones={};m.traverse(o=>{bones[o.name.replace(/[.\s]/g,'')]=bones[o.name.replace(/[.\s]/g,'')]||o});
+
+// ---------- anime face: erase the model's dot eyes and add a drawn face decal on the head bone ----------
+const SKIN='#f6c19c',INK='#17120e',IRIS='#6b3fc4';
+function faceTex(ex){ // Clash-Royale-like face: simple eyes, very thick brows, big toothy mouth
+ const c=document.createElement('canvas');c.width=512;c.height=384;const x=c.getContext('2d');x.translate(256,180);x.scale(1.3,1.3);x.translate(-256,-150);x.lineCap='round';x.lineJoin='round';x.strokeStyle=INK;x.fillStyle=INK;
+ const eye=(cx,s)=>{x.save();x.translate(cx,150);x.scale(s,1);
+  if(ex==='happy'){x.lineWidth=15;x.beginPath();x.arc(0,16,34,Math.PI*1.15,Math.PI*1.85);x.stroke();x.restore();return}
+  if(ex==='hurt'){x.lineWidth=14;x.beginPath();x.moveTo(-30,-22);x.lineTo(22,0);x.lineTo(-30,22);x.stroke();x.restore();return}
+  const lid=ex==='angry'?-6:ex==='focus'?-26:-22;
+  x.fillStyle='#fff';x.beginPath();x.ellipse(0,6,30,36,0,0,7);x.fill();
+  x.save();x.beginPath();x.ellipse(0,6,30,36,0,0,7);x.clip();x.fillStyle=INK;const pr=ex==='focus'?12:19;x.beginPath();x.arc(8,10,pr,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(3,4,pr*0.35,0,7);x.fill();
+  x.fillStyle=SKIN;x.beginPath();x.moveTo(-40,lid);x.lineTo(40,lid+(ex==='angry'?14:0));x.lineTo(40,-60);x.lineTo(-40,-60);x.fill();x.restore();
+  x.lineWidth=9;x.beginPath();x.moveTo(-32,lid+2);x.lineTo(32,lid+(ex==='angry'?16:2));x.stroke();
+  x.restore()};
+ eye(176,-1);eye(336,1);
+ const brow=(cx,s)=>{x.save();x.translate(cx,104);x.scale(s,1);const a=ex==='angry'||ex==='focus'?0.5:ex==='hurt'?-0.45:ex==='happy'?-0.2:0.18;x.rotate(a);
+  x.fillStyle='#2a1a12';x.beginPath();x.moveTo(-58,8);x.quadraticCurveTo(-6,-26,58,-4);x.lineTo(54,14);x.quadraticCurveTo(-6,0,-56,24);x.closePath();x.fill();x.lineWidth=5;x.stroke();x.restore()};
+ brow(176,-1);brow(336,1);
+ x.save();x.translate(256,262);x.lineWidth=8;
+ const mouth=(w,h,teethTop,teethBot)=>{x.fillStyle='#6a1828';x.beginPath();x.moveTo(-w,-h*0.3);x.quadraticCurveTo(0,-h*0.55,w,-h*0.3);x.quadraticCurveTo(w*0.8,h,0,h);x.quadraticCurveTo(-w*0.8,h,-w,-h*0.3);x.fill();
+  x.save();x.clip();x.fillStyle='#fff';if(teethTop)x.fillRect(-w,-h*0.6,w*2,h*0.45);if(teethBot)x.fillRect(-w,h*0.55,w*2,h*0.5);x.strokeStyle='#0004';x.lineWidth=3;for(let i=-2;i<=2;i++){x.beginPath();x.moveTo(i*w/3,-h);x.lineTo(i*w/3,-h*0.1);x.stroke()}
+  x.fillStyle='#ff7a8a';if(!teethBot){x.beginPath();x.ellipse(0,h*0.7,w*0.4,h*0.3,0,0,7);x.fill()}x.restore();x.lineWidth=8;x.strokeStyle=INK;x.stroke()};
+ if(ex==='angry'||ex==='focus')mouth(58,40,true,true);
+ else if(ex==='happy')mouth(64,50,true,false);
+ else if(ex==='hurt'){mouth(40,34,false,false)}
+ else{x.lineWidth=9;x.beginPath();x.moveTo(-44,-10);x.quadraticCurveTo(4,16,48,-16);x.stroke();x.fillStyle='#fff';x.beginPath();x.moveTo(-30,-2);x.quadraticCurveTo(4,14,34,-8);x.lineTo(30,-14);x.quadraticCurveTo(2,0,-28,-8);x.fill()}
+ x.restore();
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+const FACES={};for(const e of['normal','angry','hurt','happy','focus'])FACES[e]=faceTex(e);
+let head=null;m.traverse(o=>{if(o.isMesh&&/Head/i.test(o.name))head=o});m.updateMatrixWorld(true);head.skeleton.update();
+{const img=head.material.map.image,cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;const cx=cv.getContext('2d');cx.drawImage(img,0,0);const px=cx.getImageData(0,0,cv.width,cv.height).data;
+ const uv=head.geometry.attributes.uv,pos=head.geometry.attributes.position,dark=[],v=new THREE.Vector3(),cen=new THREE.Vector3();let mn=new THREE.Vector3(1e9,1e9,1e9),mx=new THREE.Vector3(-1e9,-1e9,-1e9);
+ const lumAt=i=>{const X=Math.min(cv.width-1,Math.floor(uv.getX(i)*cv.width)),Y=Math.min(cv.height-1,Math.floor(uv.getY(i)*cv.height)),k=(Y*cv.width+X)*4;return(px[k]*0.3+px[k+1]*0.59+px[k+2]*0.11)/255};
+ for(let i=0;i<uv.count;i++){head.getVertexPosition(i,v).applyMatrix4(head.matrixWorld);if(lumAt(i)<0.22&&v.z>0){dark.push(i);cen.add(v);mn.min(v);mx.max(v)}}
+ cen.divideScalar(dark.length);let best=-1,bd=1e9;for(let i=0;i<uv.count;i++){if(lumAt(i)<0.5)continue;head.getVertexPosition(i,v).applyMatrix4(head.matrixWorld);const d=v.distanceTo(cen);if(d<bd){bd=d;best=i}}
+ for(let i=0;i<uv.count;i++){if(lumAt(i)>0.42)continue;head.getVertexPosition(i,v).applyMatrix4(head.matrixWorld);if(v.z>cen.z-0.12&&Math.abs(v.x-cen.x)<0.42&&v.y>cen.y-0.4&&v.y<cen.y+0.3)dark.push(i)}
+ for(let i=0;i<uv.count;i++){head.getVertexPosition(i,v).applyMatrix4(head.matrixWorld);if(v.y<cen.y||v.y>cen.y+0.32||v.z<cen.z-0.15||Math.abs(v.x-cen.x)>0.45)continue;const X=Math.floor(uv.getX(i)*cv.width),Y=Math.floor(uv.getY(i)*cv.height),kk=(Y*cv.width+X)*4;if(px[kk]>px[kk+1]&&px[kk+1]>px[kk+2]&&px[kk+1]/px[kk]<0.72)dark.push(i)}
+ for(const i of dark)uv.setXY(i,uv.getX(best),uv.getY(best));uv.needsUpdate=true;
+ const w=Math.max(0.2,(mx.x-mn.x))*1.7,h=w*0.75;const geo=new THREE.PlaneGeometry(w,h,12,6);const gp=geo.attributes.position;for(let i=0;i<gp.count;i++){const X=gp.getX(i);const Y=gp.getY(i);gp.setZ(i,-X*X*1.5-Math.max(0,Y)*Math.max(0,Y)*0.5)}
+ const dm=new THREE.MeshBasicMaterial({map:FACES.normal,transparent:true,alphaTest:0.45,polygonOffset:true,polygonOffsetFactor:-4});const decal=new THREE.Mesh(geo,dm);decal.layers.set(1);
+ const hb=bones['head'];const c2=new THREE.Vector3(cen.x,cen.y-h*0.03,mx.z+0.045);hb.worldToLocal(c2);decal.position.copy(c2);const q=new THREE.Quaternion();hb.getWorldQuaternion(q);decal.quaternion.copy(q.invert());hb.add(decal);window.DECAL=decal;window.FACEINFO={n:dark.length,w,cen:cen.toArray()}}
+function setFace(e){window.DECAL.material.map=FACES[e]}
+
 const mixer=new THREE.AnimationMixer(m),A={};for(const c of gl.animations)A[c.name]=c;
-function pose(name,t,arms){mixer.stopAllAction();const a=mixer.clipAction(A[name]);a.reset().play();mixer.setTime(t);
- for(const n of['upperarml','upperarmr','lowerarml','lowerarmr'])bones[n]?.scale.set(arms,1+(arms-1)*0.2,arms)}
+const VARIANTS=[
+ {name:'A · COMPATTO',sub:'testa enorme, gambe corte (stile Goblin)',head:1.32,chest:[1.06,0.95,1.06],arm:1.35,hand:1.5,leg:[1.12,0.76,1.12]},
+ {name:'B · ROBUSTO',sub:'busto largo, tricipiti esagerati (stile Barbaro)',head:1.14,chest:[1.24,1.04,1.2],arm:1.75,hand:1.55,leg:[1.16,0.88,1.16]},
+ {name:'C · EROE',sub:'più slanciato, braccia potenti (stile Principe)',head:1.0,chest:[1.08,1.06,1.05],arm:1.38,hand:1.28,leg:[1.0,1.06,1.0]}];
+let CURV=VARIANTS[1];
+const box=new THREE.Box3();
+function pose(name,t,arms){mixer.stopAllAction();const a=mixer.clipAction(A[name]);a.reset().play();mixer.setTime(t);const V=CURV,k=arms/1.35,ak=V.arm*k;
+ bones.chest.scale.set(...V.chest);bones.head.scale.set(V.head/V.chest[0],V.head/V.chest[1],V.head/V.chest[2]);
+ for(const n of['upperarml','upperarmr','lowerarml','lowerarmr'])bones[n]?.scale.set(ak,1+(ak-1)*0.15,ak);for(const n of['handl','handr'])bones[n]?.scale.setScalar(V.hand/ak*1.0);
+ for(const n of['upperlegl','upperlegr'])bones[n]?.scale.set(...V.leg);
+ m.position.y=0;m.updateMatrixWorld(true);box.setFromObject(m,true);m.position.y=-box.min.y}
 function shot(yaw,camY=1.05,dist=6.2,look=0.95,seed=0){m.rotation.y=yaw;cam.position.set(0,camY,dist);cam.lookAt(0,look,0);post.uniforms.seed.value=seed;
- scene.overrideMaterial=nMat;renderer.setRenderTarget(rtN);renderer.setClearColor(0x000000,0);renderer.clear();renderer.render(scene,cam);scene.overrideMaterial=null;
+ cam.layers.set(0);scene.overrideMaterial=nMat;renderer.setRenderTarget(rtN);renderer.setClearColor(0x000000,0);renderer.clear();renderer.render(scene,cam);scene.overrideMaterial=null;cam.layers.enable(1);
  renderer.setRenderTarget(rtC);renderer.clear();renderer.render(scene,cam);renderer.setRenderTarget(null);renderer.setClearColor(0x000000,0);renderer.clear();renderer.render(pScene,pCam);
  const c=document.createElement('canvas');c.width=CW;c.height=CH;c.getContext('2d').drawImage(renderer.domElement,0,0);return c}
-// sheet definition: rows of [label, anim, times(s), yaw]
 const SIDE=Math.PI/2-0.3;
+if(location.search.includes('variants')){
+ const VW=300,cols=VARIANTS.length,rows=[['Fronte','Unarmed_Idle',0.2,0.55,'normal',1.35],['Colpo pesante','Unarmed_Melee_Attack_Punch_B',0.72,SIDE,'angry',1.75],['Lato','Unarmed_Idle',0.5,SIDE,'focus',1.35],['Vittoria','Cheer',0.6,0.3,'happy',1.6]];
+ const sh=document.createElement('canvas');sh.width=cols*VW;sh.height=90+rows.length*CH+170;const x=sh.getContext('2d');
+ VARIANTS.forEach((V,ci)=>{CURV=V;const ox=ci*VW;x.fillStyle='#17120e';x.font='italic 900 30px Trebuchet MS';x.textAlign='center';x.fillText(V.name,ox+VW/2,38);x.font='italic 16px Georgia';x.fillText(V.sub,ox+VW/2,64);
+  rows.forEach((r,ri)=>{setFace(r[4]);pose(r[1],r[2],r[5]);x.drawImage(shot(r[3],1.2,7.6,1.15,ri),ox+(VW-CW)/2,90+ri*CH)});
+  // gameplay readability: black silhouette at 64 px and a 110 px sprite
+  setFace('normal');pose('Unarmed_Idle',0.2,1.35);const c=shot(SIDE,1.2,7.6,1.15,0);const y0=90+rows.length*CH+20;
+  const sil=document.createElement('canvas');sil.width=CW;sil.height=CH;const sx2=sil.getContext('2d');sx2.drawImage(c,0,0);sx2.globalCompositeOperation='source-in';sx2.fillStyle='#17120e';sx2.fillRect(0,0,CW,CH);
+  x.drawImage(sil,ox+40,y0+40,64*CW/CH,64);x.drawImage(c,ox+130,y0,110*CW/CH,110);x.font='13px Georgia';x.fillText('silhouette 64 px · sprite in gioco',ox+VW/2,y0+140)});
+ window.SHEET=sh.toDataURL('image/png');throw 'done'}
+// sheet definition: rows of [label, anim, times(s), yaw]
+
 const frames=(name,n,len,sp=1)=>Array.from({length:n},(_,i)=>i*len/n);
 const ROWS=[
  ['Vista: fronte · 3/4 · lato · retro',null],
  ['Idle (respiro, 12 fps)','Unarmed_Idle',frames(0,6,1.07),SIDE],
  ['Corsa','Running_A',frames(0,6,0.8),SIDE],
- ['Pugno leggero','Unarmed_Melee_Attack_Punch_A',[0.15,0.3,0.42,0.52,0.62,0.85],SIDE],
- ['Colpo pesante: Tricipite','Unarmed_Melee_Attack_Punch_B',[0.1,0.35,0.6,0.72,0.82,1.1],SIDE,1.75],
- ['Danno + knockback','Hit_B',[0.05,0.15,0.25,0.4,0.55,0.75],SIDE],
+ ['Pugno leggero','Unarmed_Melee_Attack_Punch_A',[0.15,0.3,0.42,0.52,0.62,0.85],SIDE,1.35,'angry'],
+ ['Colpo pesante: Tricipite','Unarmed_Melee_Attack_Punch_B',[0.1,0.35,0.6,0.72,0.82,1.1],SIDE,1.75,'angry'],
+ ['Danno + knockback','Hit_B',[0.05,0.15,0.25,0.4,0.55,0.75],SIDE,1.35,'hurt'],
  ['Salto · caduta · atterraggio','Jump_Full_Short',[0.05,0.25,0.45,0.65,0.85,1.1],SIDE],
- ['Speciale: Psico-onda','Spellcast_Shoot',[0.05,0.2,0.35,0.5,0.65,0.85],SIDE],
- ['Vittoria','Cheer',[0.1,0.35,0.6,0.85,1.1,1.4],SIDE,1.6]];
+ ['Speciale: Psico-onda','Spellcast_Shoot',[0.05,0.2,0.35,0.5,0.65,0.85],SIDE,1.35,'focus'],
+ ['Vittoria','Cheer',[0.1,0.35,0.6,0.85,1.1,1.4],SIDE,1.6,'happy']];
 const COLS=6,LW=150,sheet=document.createElement('canvas');sheet.width=LW+COLS*CW;sheet.height=ROWS.length*CH;const sx=sheet.getContext('2d');
 ROWS.forEach((r,ri)=>{const y=ri*CH;sx.fillStyle='#17120e';sx.font='italic 900 20px Georgia';const words=r[0].split(' ');let line='',ly=y+40;for(const w of words){if(sx.measureText(line+w).width>LW-12){sx.fillText(line,8,ly);ly+=26;line=''}line+=w+' '}sx.fillText(line,8,ly);
- if(!r[1]){pose('Unarmed_Idle',0.2,1.35);[0,0.75,SIDE,Math.PI].forEach((yaw,ci)=>sx.drawImage(shot(yaw,1.05,6.2,0.95,ci),LW+ci*CW,y));
+ if(!r[1]){setFace('normal');pose('Unarmed_Idle',0.2,1.35);[0,0.75,SIDE,Math.PI].forEach((yaw,ci)=>sx.drawImage(shot(yaw,1.05,6.2,0.95,ci),LW+ci*CW,y));
   // portrait (close-up)
-  pose('Cheer',0.7,1.6);sx.drawImage(shot(0.45,1.55,3.6,1.25,9),LW+4*CW,y);pose('Unarmed_Idle',0.2,1.35);sx.drawImage(shot(0.2,1.5,3.6,1.25,10),LW+5*CW,y);return}
- r[2].forEach((t,ci)=>{pose(r[1],t,r[4]||1.35);sx.drawImage(shot(r[3],1.05,6.2,0.95,Math.floor(ci/2)),LW+ci*CW,y)})});
+  setFace('angry');pose('Unarmed_Idle',0.2,1.6);sx.drawImage(shot(0.35,1.55,3.4,1.3,9),LW+4*CW,y);setFace('happy');pose('Cheer',0.7,1.6);sx.drawImage(shot(0.2,1.5,3.6,1.25,10),LW+5*CW,y);return}
+ setFace(r[5]||'normal');r[2].forEach((t,ci)=>{pose(r[1],t,r[4]||1.35);sx.drawImage(shot(r[3],1.05,6.2,0.95,Math.floor(ci/2)),LW+ci*CW,y)})});
 window.SHEET=sheet.toDataURL('image/png');
 </script></body></html>
