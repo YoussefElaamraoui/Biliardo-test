@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><title>Sprite baker</title>
+<style>body{margin:0;background:#888}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"../../gioco3d/lib/three.module.js"}}</script></head><body>
+<canvas id="gl" width="256" height="320"></canvas>
+<script type="module">
+// Bakes one character into manga-inked sprite frames with a transparent background.
+import * as THREE from 'three';
+import { GLTFLoader } from '../../gioco3d/lib/GLTFLoader.js';
+import { MeshoptDecoder } from '../../gioco3d/lib/meshopt_decoder.module.js';
+const CW=256,CH=320;
+const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('gl'),antialias:false,preserveDrawingBuffer:true,alpha:true});renderer.setPixelRatio(1);renderer.setSize(CW,CH,false);
+const scene=new THREE.Scene();const cam=new THREE.PerspectiveCamera(24,CW/CH,0.5,40);
+scene.add(new THREE.HemisphereLight(0xffffff,0xb8a8c0,2.6));const sun=new THREE.DirectionalLight(0xfff4e0,3.2);sun.position.set(-3,6,5);scene.add(sun);
+const rtC=new THREE.WebGLRenderTarget(CW,CH);rtC.texture.colorSpace=THREE.SRGBColorSpace;rtC.depthTexture=new THREE.DepthTexture(CW,CH);const rtN=new THREE.WebGLRenderTarget(CW,CH);
+const post=new THREE.ShaderMaterial({transparent:true,uniforms:{tC:{value:rtC.texture},tN:{value:rtN.texture},tD:{value:rtC.depthTexture},res:{value:new THREE.Vector2(CW,CH)},seed:{value:0},cn:{value:0.5},cf:{value:40}},
+ vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+ fragmentShader:`varying vec2 vUv;uniform sampler2D tC,tN,tD;uniform vec2 res;uniform float seed,cn,cf;
+ float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+ float noise(vec2 p){vec2 i=floor(p),f=fract(p);float a=hash(i),b=hash(i+vec2(1,0)),c=hash(i+vec2(0,1)),d=hash(i+vec2(1,1));vec2 u=f*f*(3.-2.*f);return mix(a,b,u.x)+(c-a)*u.y*(1.-u.x)+(d-b)*u.x*u.y;}
+ float lin(float z){return (2.*cn)/(cf+cn-(z*2.-1.)*(cf-cn));}
+ float occ(vec2 q){return step(texture2D(tD,q).x,0.9999);}
+ void main(){vec2 uv=vUv;
+  vec2 j=(vec2(noise(uv*vec2(14.,11.)+seed*7.31),noise(uv*vec2(11.,14.)-seed*5.17))-.5)*2.4/res;vec2 q=uv+j;
+  float w=1.2+noise(uv*30.+seed)*0.9;vec2 px=w/res;vec2 px2=(2.6+noise(uv*21.-seed)*1.4)/res;
+  vec3 n0=texture2D(tN,q).xyz;float d0=lin(texture2D(tD,q).x);float o0=occ(q);float e=0.,sil=0.;
+  for(int k=0;k<8;k++){float a=float(k)*0.785;vec2 o=vec2(cos(a),sin(a))*px;float ok=occ(q+o);sil=max(sil,abs(occ(q+vec2(cos(a),sin(a))*px2)-o0));
+   e=max(e,(length(texture2D(tN,q+o).xyz-n0)*1.1+abs(lin(texture2D(tD,q+o).x)-d0)*40.)*ok*o0);}
+  float ink=max(smoothstep(0.32,0.62,e),sil);
+  vec3 col=texture2D(tC,uv).rgb;float lum=dot(col,vec3(.299,.587,.114));
+  vec3 fl=floor(col*5.+0.5)/5.;fl=mix(vec3(dot(fl,vec3(.33))),fl,1.18);           // flat, slightly saturated cel colour
+  vec3 c=min(fl*1.12,vec3(1.));
+  vec2 s=gl_FragCoord.xy+(noise(gl_FragCoord.xy*0.05+seed*3.)-.5)*4.;float dark=1.-lum;
+  float h1=step(fract((s.x+s.y)/5.),smoothstep(0.62,0.92,dark)*0.42);float h2=step(fract((s.x-s.y)/5.),smoothstep(0.8,0.99,dark)*0.4);
+  c=mix(c,c*0.45,(h1+h2*0.9)*0.7);
+  c=mix(c,vec3(.09,.07,.06),ink);
+  gl_FragColor=vec4(c,max(o0,ink));}`});
+const pScene=new THREE.Scene();pScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),post));const pCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);const nMat=new THREE.MeshNormalMaterial();
+const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
+const gl=await new Promise((r,j)=>loader.load('nigo.glb',r,undefined,j));
+const m=gl.scene;scene.add(m);m.traverse(o=>{if(o.isMesh)o.frustumCulled=false});
+const bones={};m.traverse(o=>{bones[o.name.replace(/[.\s]/g,'')]=bones[o.name.replace(/[.\s]/g,'')]||o});
+const mixer=new THREE.AnimationMixer(m),A={};for(const c of gl.animations)A[c.name]=c;
+function pose(name,t,arms){mixer.stopAllAction();const a=mixer.clipAction(A[name]);a.reset().play();mixer.setTime(t);
+ for(const n of['upperarml','upperarmr','lowerarml','lowerarmr'])bones[n]?.scale.set(arms,1+(arms-1)*0.2,arms)}
+function shot(yaw,camY=1.05,dist=6.2,look=0.95,seed=0){m.rotation.y=yaw;cam.position.set(0,camY,dist);cam.lookAt(0,look,0);post.uniforms.seed.value=seed;
+ scene.overrideMaterial=nMat;renderer.setRenderTarget(rtN);renderer.setClearColor(0x000000,0);renderer.clear();renderer.render(scene,cam);scene.overrideMaterial=null;
+ renderer.setRenderTarget(rtC);renderer.clear();renderer.render(scene,cam);renderer.setRenderTarget(null);renderer.setClearColor(0x000000,0);renderer.clear();renderer.render(pScene,pCam);
+ const c=document.createElement('canvas');c.width=CW;c.height=CH;c.getContext('2d').drawImage(renderer.domElement,0,0);return c}
+// sheet definition: rows of [label, anim, times(s), yaw]
+const SIDE=Math.PI/2-0.3;
+const frames=(name,n,len,sp=1)=>Array.from({length:n},(_,i)=>i*len/n);
+const ROWS=[
+ ['Vista: fronte · 3/4 · lato · retro',null],
+ ['Idle (respiro, 12 fps)','Unarmed_Idle',frames(0,6,1.07),SIDE],
+ ['Corsa','Running_A',frames(0,6,0.8),SIDE],
+ ['Pugno leggero','Unarmed_Melee_Attack_Punch_A',[0.15,0.3,0.42,0.52,0.62,0.85],SIDE],
+ ['Colpo pesante: Tricipite','Unarmed_Melee_Attack_Punch_B',[0.1,0.35,0.6,0.72,0.82,1.1],SIDE,1.75],
+ ['Danno + knockback','Hit_B',[0.05,0.15,0.25,0.4,0.55,0.75],SIDE],
+ ['Salto · caduta · atterraggio','Jump_Full_Short',[0.05,0.25,0.45,0.65,0.85,1.1],SIDE],
+ ['Speciale: Psico-onda','Spellcast_Shoot',[0.05,0.2,0.35,0.5,0.65,0.85],SIDE],
+ ['Vittoria','Cheer',[0.1,0.35,0.6,0.85,1.1,1.4],SIDE,1.6]];
+const COLS=6,LW=150,sheet=document.createElement('canvas');sheet.width=LW+COLS*CW;sheet.height=ROWS.length*CH;const sx=sheet.getContext('2d');
+ROWS.forEach((r,ri)=>{const y=ri*CH;sx.fillStyle='#17120e';sx.font='italic 900 20px Georgia';const words=r[0].split(' ');let line='',ly=y+40;for(const w of words){if(sx.measureText(line+w).width>LW-12){sx.fillText(line,8,ly);ly+=26;line=''}line+=w+' '}sx.fillText(line,8,ly);
+ if(!r[1]){pose('Unarmed_Idle',0.2,1.35);[0,0.75,SIDE,Math.PI].forEach((yaw,ci)=>sx.drawImage(shot(yaw,1.05,6.2,0.95,ci),LW+ci*CW,y));
+  // portrait (close-up)
+  pose('Cheer',0.7,1.6);sx.drawImage(shot(0.45,1.55,3.6,1.25,9),LW+4*CW,y);pose('Unarmed_Idle',0.2,1.35);sx.drawImage(shot(0.2,1.5,3.6,1.25,10),LW+5*CW,y);return}
+ r[2].forEach((t,ci)=>{pose(r[1],t,r[4]||1.35);sx.drawImage(shot(r[3],1.05,6.2,0.95,Math.floor(ci/2)),LW+ci*CW,y)})});
+window.SHEET=sheet.toDataURL('image/png');
+</script></body></html>
