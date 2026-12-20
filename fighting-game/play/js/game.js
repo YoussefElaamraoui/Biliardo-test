@@ -28,7 +28,6 @@ export const CH = [
   { k: 'meccanico', name: 'MARIO', title: 'Il Re dell’Officina', col: '#ff5a1a', ono: 'KRA-KOOM!', sfx: 'boom', elem: 'spark', h: 255, w: 1.15, run: 480, air: 390, jump: 1080,
     story: ['L’officina è il suo castello, la chiave dinamometrica la sua corona.', 'Aggiusta tutto. A partire dalla tua faccia.'], quote: 'Coppia di serraggio: massima.',
     stats: { Potenza: 5, Velocità: 2, Portata: 3, Peso: 4 }, special: 'Schianto a Coppia', super: 'COPPIA MASSIMA' }];
-CH.push({ ...CH[4], k: 'mario3d', name: 'MARIO 3D', title: 'Il Re dell’Officina · versione 3D' }); // test: Mario rendered from the Tripo 3D model
 const BY = Object.fromEntries(CH.map(c => [c.k, c]));
 const TEAM = ['#ff3b4e', '#2f8bff'];
 
@@ -46,8 +45,11 @@ const PER = { // per-character tuning of heavy hits
   riccio: { heavy: { d: 12, g: 10 }, light: { d: 5 } },
   analista: { heavy: { x: 150, r: 100 } },
   emmanuel: { heavy: { x: 160, r: 90, d: 12 } }};
-PER.mario3d = PER.meccanico;
-function move(c, name) { const m = MV[name], o = (PER[c.k] || {})[name]; return o ? { ...m, hit: { ...m.hit, ...o } } : m; }
+function seq(c, name, m) { const k = c.k;
+  if (name === 'light' && has(k + '_L0')) return { ...m, frames: [['L0', .03], ['L1', .07], ['L2', .15], ['L3', m.dur]] };
+  if (name === 'heavy' && has(k + '_H0')) return { ...m, frames: [['H0', .04], ['H1', .08], ['H2', .12], ['H3', .17], ['H4', .3], ['H5', m.dur]] };
+  return m; }
+function move(c, name) { const m = seq(c, name, MV[name]), o = (PER[c.k] || {})[name]; return o ? { ...m, hit: { ...m.hit, ...o } } : m; }
 const ELEM_FX = { ink: 'fx_dark_ink', nano: 'fx_energy_cyan', bolt: 'fx_energy_violet', shard: 'fx_spiral_cyan', spark: 'fx_fire' };
 const SPECIAL = {
   ink: { dur: .44, frames: [['h2', .1], ['h3', .34], ['h4', .44]], at: .1 },
@@ -63,7 +65,9 @@ async function loadAssets(onProgress) {
   const meta = await (await fetch('sprites/meta.json')).json();
   const jobs = []; let n = 0; const total = Object.keys(meta).length + CH.length + 10;
   const img = src => new Promise(r => { const i = new Image(); i.onload = () => { onProgress(++n / total); r(i); }; i.onerror = () => r(null); i.src = src; });
-  for (const [k, m] of Object.entries(meta)) jobs.push(img(`sprites/${k}.webp`).then(i => A.spr[k] = { img: i, ...m }));
+  A.meta = meta; A.loading = {};
+  const boot = /_(idle|idle0|intro|win0|win1|sup0|sup2|h1|h3)$|_2d_/;
+  for (const [k, m] of Object.entries(meta)) if (boot.test(k)) jobs.push(img(`sprites/${k}.webp`).then(i => A.spr[k] = { img: i, ...m }));
   for (const c of CH) jobs.push(img(`sprites/${c.k}_face.jpg`).then(i => A.face[c.k] = i));
   jobs.push(img('sprites/sesia.webp').then(i => A.sesia = i));
   for (const n of ['key_azione', 'key_tavolo', 'vs_bg', 'cutin_bg']) jobs.push(img(`art/${n}.jpg`).then(i => A.art[n] = i));
@@ -73,6 +77,10 @@ async function loadAssets(onProgress) {
   for (const c of CH) c.scale = c.h / A.spr[c.k + '_idle'].bh;
   await document.fonts.load('italic 900 40px "Barlow Condensed"').catch(() => {});
 }
+// load every sprite of one fighter (once); resolves when ready
+function ensureChar(k) { if (A.loading[k]) return A.loading[k]; const keys = Object.keys(A.meta).filter(n => n.startsWith(k + '_') && !A.spr[n]);
+  return A.loading[k] = Promise.all(keys.map(n => new Promise(r => { const i = new Image(); i.onload = () => { A.spr[n] = { img: i, ...A.meta[n] }; r(); }; i.onerror = r; i.src = `sprites/${n}.webp`; }))); }
+function art(k, pose) { return A.spr[`${k}_2d_${pose}`] ? `${k}_2d_${pose}` : `${k}_${pose}`; }   // drawn 2D art for menus, VS and results
 function tinted(key, col) { const id = key + '#t' + col; if (A.white[id]) return A.white[id]; const s = A.spr[key].img; const c = document.createElement('canvas'); c.width = s.width; c.height = s.height; const x = c.getContext('2d'); x.drawImage(s, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); return A.white[id] = c; }
 
 // ---------------------------------------------------------------- audio (procedural)
@@ -258,7 +266,8 @@ function koFighter(f) {
   if (f.stocks <= 0) { G.slow = .25; G.slowT = 1.4; G.ending = { winner: other(f), t: 0 }; }
 }
 function startSpecial(f, inp) {
-  const sp = SPECIAL[f.c.elem]; if (inp.dx) f.face = Math.sign(inp.dx);
+  let sp = SPECIAL[f.c.elem]; if (inp.dx) f.face = Math.sign(inp.dx);
+  if (has(f.c.k + '_S0')) sp = { ...sp, frames: [['S0', sp.at * .6], ['S1', sp.at + .04], ['S2', sp.dur * .75], ['S3', sp.dur]] };
   startMove(f, { ...sp, air: 0, upd: (f, dt) => { if (!f.fired && f.at >= sp.at) { f.fired = true; fireSpecial(f); } if (f.ground == null) { f.vy = Math.min(f.vy, 200); } } }, 'special');
 }
 function fireSpecial(f) {
@@ -362,7 +371,7 @@ function pickPose(f) {
   if (G.state === 'super' && G.sup && G.sup.f === f) return P(f, 'sup0', 'h1');
   if (G.ending && G.ending.winner === f && f.ground) return P(f, Math.floor(G.t * 3) % 2 ? 'win1' : 'win0', 'idle');
   if (f.act === 'atk' && f.mv) { for (const [p, until] of f.mv.frames) if (f.at < until) return p; return f.mv.frames[f.mv.frames.length - 1][0]; }
-  if (f.act === 'run') return cyc(f, 'run', 4, clamp(Math.abs(f.vx) / 46, 7, 13)) || 'run';
+  if (f.act === 'run') { const n = has(f.c.k + '_run5') ? 6 : 4; return cyc(f, 'run', n, clamp(Math.abs(f.vx) / 46, 7, 13) * n / 4) || 'run'; }
   if (f.act === 'roll') return P(f, f.at < .18 ? 'roll0' : 'roll1', 'run');
   if (f.act === 'hold') return P(f, 'h2');
   if (f.act === 'grabbed') return P(f, 'hurt0', 'h4');
@@ -486,7 +495,7 @@ function startVS() { G.state = 'vs'; G.vsT = 0; showOnly('skipBtn'); sfx('super'
 function drawVS(dt) {
   const t = G.vsT, [a, b] = G.F; const bg = A.art.vs_bg; if (bg) { const s = Math.max((W + 2 * G.ox) / bg.width, (H + 2 * G.oy) / bg.height) * (1.05 + t * .02); g.drawImage(bg, W / 2 - bg.width * s / 2, H / 2 - bg.height * s / 2, bg.width * s, bg.height * s); }
   const slide = k => 1 - Math.pow(1 - Math.min(1, Math.max(0, k)), 3);
-  for (const [f, side] of [[a, 0], [b, 1]]) { const k = f.c.k + '_' + (has(f.c.k + '_intro') ? 'intro' : 'idle'), s = A.spr[k], sc = 600 / A.spr[f.c.k + '_idle'].bh, p = slide(t / .4); g.save(); g.translate(side ? W - 330 + (1 - p) * 600 : 330 - (1 - p) * 600, H + 10); g.scale((side ? -1 : 1) * sc, sc); g.drawImage(A.spr[k].img, -s.ax, -s.ay); g.restore();
+  for (const [f, side] of [[a, 0], [b, 1]]) { const k = has(f.c.k + '_2d_intro') ? f.c.k + '_2d_intro' : f.c.k + '_' + (has(f.c.k + '_intro') ? 'intro' : 'idle'), s = A.spr[k], sc = 600 / (k.includes('_2d_') ? A.spr[k].bh : A.spr[f.c.k + '_idle'].bh), p = slide(t / .4); g.save(); g.translate(side ? W - 330 + (1 - p) * 600 : 330 - (1 - p) * 600, H + 10); g.scale((side ? -1 : 1) * sc, sc); g.drawImage(A.spr[k].img, -s.ax, -s.ay); g.restore();
     const px = side ? W - 40 - 520 : 40; g.save(); g.translate(px + (side ? 1 : -1) * (1 - p) * 700, H - 150); g.transform(1, 0, -.14, 1, 0, 0); g.fillStyle = INK; g.fillRect(10, 10, 520, 120); g.fillStyle = '#211a2d'; g.fillRect(0, 0, 520, 120); g.lineWidth = 5; g.strokeStyle = f.team; g.strokeRect(0, 0, 520, 120); g.font = 'italic 900 18px "Barlow Condensed"'; g.fillStyle = f.team; g.fillRect(16, 12, 110, 26); g.fillStyle = '#fff'; g.fillText(f.ai ? 'CPU' : 'GIOCATORE 1', 24, 32); g.font = 'italic 900 70px "Barlow Condensed"'; g.lineWidth = 10; g.strokeStyle = INK; g.strokeText(f.c.name, 16, 104); g.fillStyle = f.c.col; g.fillText(f.c.name, 16, 104); g.restore(); }
   const r = slide((t - .3) / .25); if (r > 0) { g.save(); g.translate(W / 2, H * .44); g.scale(r, r); g.rotate(-.08); g.fillStyle = INK; g.beginPath(); g.arc(10, 10, 110, 0, 7); g.fill(); g.fillStyle = '#ffe14a'; g.beginPath(); g.arc(0, 0, 110, 0, 7); g.fill(); g.lineWidth = 10; g.strokeStyle = INK; g.stroke(); g.font = 'italic 900 130px "Barlow Condensed"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = INK; g.fillText('VS', 0, 8); g.restore(); }
   if (t > .7) stampText('PREPARATI!', '#ffe14a', .42, H * .7, -.05);
@@ -567,15 +576,15 @@ function fillResults() {
 function drawResults() {
   const w = G.ending.winner, c = w.c, t = G.resT; full('#0b0814cc');
   g.fillStyle = c.col; g.fillRect(-G.ox, -G.oy, W * .5 + G.ox, H + 2 * G.oy); g.save(); g.translate(W * .27, H * .55); g.rotate(t * .3); for (let i = 0; i < 16; i++) { g.rotate(Math.PI / 8); g.fillStyle = i % 2 ? c.col + '55' : '#ffffff18'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-90, -1100); g.lineTo(90, -1100); g.fill(); } g.restore();
-  const wk = c.k + '_' + (has(c.k + '_win1') ? (t % 1.6 < .8 ? 'win1' : 'win0') : (t % 2.4 < .5 ? 'h3' : 'idle')); const s = A.spr[wk], sc = 560 / A.spr[c.k + '_idle'].bh, bob = Math.sin(t * 3) * 6; g.save(); g.translate(W * .27, H * .95 + bob); g.scale(sc, sc); g.drawImage(A.spr[wk].img, -s.ax, -s.ay); g.restore();
+  const wk = has(c.k + '_2d_win1') ? art(c.k, t % 1.6 < .8 ? 'win1' : 'win0') : c.k + '_' + (has(c.k + '_win1') ? (t % 1.6 < .8 ? 'win1' : 'win0') : (t % 2.4 < .5 ? 'h3' : 'idle')); const s = A.spr[wk], sc = 560 / A.spr[c.k + '_idle'].bh, bob = Math.sin(t * 3) * 6; g.save(); g.translate(W * .27, H * .95 + bob); g.scale(sc, sc); g.drawImage(A.spr[wk].img, -s.ax, -s.ay); g.restore();
   stampText('VITTORIA!', c.col, Math.min(1, t * 3) * .6, 110, -.08);
 }
 
 // ---------------------------------------------------------------- menus
 let sel = { p1: 'nigo', p2: 'meccanico', arena: 0, diff: 1, stage: 'p1' };
-const ROLE = { nigo: 'Picchiatore', emmanuel: 'Evocatore', riccio: 'Velocista', analista: 'Tattico', meccanico: 'Colosso', mario3d: 'Colosso · 3D' };
+const ROLE = { nigo: 'Picchiatore', emmanuel: 'Evocatore', riccio: 'Velocista', analista: 'Tattico', meccanico: 'Colosso' };
 function toTitle() { G.state = 'title'; G.F = []; G.ending = null; showOnly('title', 'soundBtn', 'fsBtn'); }
-function idleImg(k) { return `sprites/${k}_${has(k + '_idle0') ? 'idle0' : 'idle'}.webp`; }
+function idleImg(k) { return `sprites/${has(k + '_2d_idle0') ? k + '_2d_idle0' : has(k + '_idle0') ? k + '_idle0' : k + '_idle'}.webp`; }
 function buildSelect() {
   $('cards').innerHTML = CH.map(c => `<button class="fcard" data-k="${c.k}" style="--c:${c.col}"><div class="burst"></div><img src="${idleImg(c.k)}" alt=""><span class="tg">${ROLE[c.k]}</span><div class="nm">${c.name}</div></button>`).join('');
   document.querySelectorAll('.fcard').forEach(b => b.onclick = () => { sfx('click'); sel[sel.stage] = b.dataset.k; renderSel(); });
@@ -607,7 +616,7 @@ $('selBack').onclick = () => { sfx('click'); if (sel.stage === 'p2') { sel.stage
 $('nextBtn').onclick = () => { sfx('click'); if (sel.stage === 'p1') { sel.stage = 'p2'; if (sel.p2 === sel.p1) sel.p2 = CH[(CH.findIndex(c => c.k === sel.p1) + 4) % 5].k; renderSel(); } else { showOnly('arenaScr'); buildArenas(); } };
 $('arBack').onclick = () => { sfx('click'); sel.stage = 'p2'; showOnly('select'); buildSelect(); };
 $('fightBtn').onclick = () => { sfx('click'); go(); };
-function go() { G.diff = sel.diff; setupMatch(sel.p1, sel.p2, ALL[sel.arena]); startVS(); }
+async function go() { G.diff = sel.diff; const L = $('loading'), need = !(A.loading[sel.p1] && A.loading[sel.p2]); if (need) { L.hidden = false; $('loadBar').style.width = '60%'; $('tip').textContent = 'Carico i lottatori…'; } await Promise.all([ensureChar(sel.p1), ensureChar(sel.p2)]); L.hidden = true; setupMatch(sel.p1, sel.p2, ALL[sel.arena]); startVS(); }
 $('skipBtn').onclick = () => { if (G.state === 'vs') { startEntrances(); return; } if (G.state === 'intro') { intro.skip(); } else if (G.state === 'entrance') { G.focus = null; G.state = 'count'; G.count = 0; showOnly('pauseBtn', 'touch'); } };
 document.addEventListener('visibilitychange', () => { if (document.hidden && G.state === 'fight' && !G.demo) $('pauseBtn').onclick(); });
 $('pauseBtn').onclick = () => { if (G.state === 'fight') { G.state = 'paused'; showOnly('pause', 'soundBtn', 'fsBtn'); } };

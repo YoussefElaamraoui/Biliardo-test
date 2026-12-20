@@ -21,7 +21,7 @@ export function makeIntro(g, A, CH, sfx) {
   const dark = halftone('#241a3a', '#ffffff10', 10);
   let pi = 0, t = 0, done = false, shake = 0, stamped = false;
   const S = (k, s = 1) => A.spr[k];
-  function drawSprite(k, x, y, h, flip = 1) { const s = A.spr[k]; if (!s) return; const sc = h / s.bh; g.save(); g.translate(x, y); g.scale(sc * flip, sc); g.drawImage(s.img, -s.ax, -s.ay); g.restore(); }
+  function drawSprite(k, x, y, h, flip = 1) { const s = A.spr[k.replace(/^([a-z]+)_/, '$1_2d_')] || A.spr[k]; if (!s) return; const sc = h / s.bh; g.save(); g.translate(x, y); g.scale(sc * flip, sc); g.drawImage(s.img, -s.ax, -s.ay); g.restore(); }
   function openPage(u) {
     g.fillStyle = INK; g.fillRect(0, 0, W, H); g.fillStyle = '#ffffff10'; for (let x = 0; x < W; x += 16) for (let y = 0; y < H; y += 16) g.fillRect(x, y, 3, 3);
     const im = A.art.key_azione, p = ease(u / .25);
