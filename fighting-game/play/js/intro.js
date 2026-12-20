@@ -31,8 +31,8 @@ export function makeIntro(g, A, CH, sfx) {
       const z = 1 + u * .25; g.save(); g.translate(1260, 300); g.scale(z, z); g.fillStyle = '#111'; g.beginPath(); g.arc(0, 0, 110, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(-10, -10, 46, 0, 7); g.fill(); g.fillStyle = '#111'; g.font = '900 64px system-ui'; g.textAlign = 'center'; g.fillText('8', -10, 12); g.fillStyle = '#fff6'; g.beginPath(); g.ellipse(-50, -60, 26, 14, -.6, 0, 7); g.fill(); g.restore(); });
     panel(g, [[30, 550], [1570, 550], [1570, 870], [30, 870]], () => { g.fillStyle = g.createPattern(dark, 'repeat'); g.fillRect(0, 0, W, H); radial(g, 800, 710, '#ffffff10', 40, t * 20);
       const sc = u > .55 ? back((u - .55) / .2) : 0; if (sc > 0) { g.save(); g.translate(800, 760); g.scale(sc, sc); g.font = 'italic 900 150px Impact,"Trebuchet MS",system-ui'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 30; g.strokeStyle = INK; g.strokeText('LA CUMPA', 0, 0); g.lineWidth = 12; g.strokeStyle = '#fff'; g.strokeText('LA CUMPA', 0, 0); const gr = g.createLinearGradient(0, -120, 0, 10); gr.addColorStop(0, '#ffe14a'); gr.addColorStop(1, '#ff6a1a'); g.fillStyle = gr; g.fillText('LA CUMPA', 0, 0); g.restore(); } });
-    caption(g, 60, 60, 520, ['In this city, every rivalry ends the same way...'], '#ffe14a', 34, (u * 2.2) * 60);
-    if (u > .35) caption(g, 1090, 400, 450, ['...on the billiard table.'], '#ffffff', 34, (u - .35) * 2.5 * 40);
+    caption(g, 60, 60, 520, ['In questa città ogni rivalità finisce allo stesso modo...'], '#ffe14a', 34, (u * 2.2) * 60);
+    if (u > .35) caption(g, 1090, 400, 450, ['...sul tavolo da biliardo.'], '#ffffff', 34, (u - .35) * 2.5 * 40);
     if (u > .55 && !stamped) { stamped = true; shake = 18; sfx('boom'); }
   }
   function charPage(c, u) {
@@ -67,7 +67,7 @@ export function makeIntro(g, A, CH, sfx) {
     const s = A.sesia; if (s) { const p = ease(u * 3 - .7); g.drawImage(s, 760 - s.width * .3, 900 - s.height * .6 * p, s.width * .6, s.height * .6); }
     const sc = u > .25 ? back((u - .25) * 4) : 0; if (sc > 0) { g.save(); g.translate(800, 200); g.rotate(-.04); g.scale(sc, sc); g.font = 'italic 900 170px Impact,"Trebuchet MS",system-ui'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 34; g.strokeStyle = INK; g.strokeText('LA CUMPA', 0, 0); g.lineWidth = 12; g.strokeStyle = '#fff'; g.strokeText('LA CUMPA', 0, 0); const gr = g.createLinearGradient(0, -140, 0, 10); gr.addColorStop(0, '#fff27a'); gr.addColorStop(1, '#ff3a5a'); g.fillStyle = gr; g.fillText('LA CUMPA', 0, 0); g.restore(); }
     if (u > .3 && !stamped) { stamped = true; shake = 26; sfx('boom'); }
-    if (u > .5 && Math.sin(t * 5) > -.3) { g.font = 'italic 900 46px "Trebuchet MS",system-ui'; g.textAlign = 'center'; g.lineWidth = 10; g.strokeStyle = INK; g.strokeText('TAP TO START', 800, 330); g.fillStyle = '#fff'; g.fillText('TAP TO START', 800, 330); g.textAlign = 'left'; }
+    if (u > .5 && Math.sin(t * 5) > -.3) { g.font = 'italic 900 46px "Trebuchet MS",system-ui'; g.textAlign = 'center'; g.lineWidth = 10; g.strokeStyle = INK; g.strokeText('TOCCA PER INIZIARE', 800, 330); g.fillStyle = '#fff'; g.fillText('TOCCA PER INIZIARE', 800, 330); g.textAlign = 'left'; }
   }
   return {
     get done() { return done; },

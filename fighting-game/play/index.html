@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#17121f">
 <title>La Cumpa</title>
@@ -61,12 +61,12 @@ html,body{margin:0;height:100%;background:#0b0814;overflow:hidden;color:#fff;fon
 #knob{position:fixed;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;border:4px solid #ffffffaa;background:#0005;pointer-events:none}#knob>div{position:absolute;left:35px;top:35px;width:60px;height:60px;border-radius:50%;background:#fff;border:4px solid var(--ink)}
 .tb{position:absolute;pointer-events:auto;border-radius:50%;border:4px solid var(--ink);font:italic 900 15px "Trebuchet MS";color:var(--ink);box-shadow:3px 3px 0 var(--ink);display:flex;align-items:center;justify-content:center;opacity:.9}
 .tb.dn{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink);filter:brightness(1.2)}
-.tb[data-b=light]{width:82px;height:82px;right:calc(28px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));background:var(--sun)}
-.tb[data-b=heavy]{width:70px;height:70px;right:calc(120px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));background:#ff9a2a}
-.tb[data-b=special]{width:70px;height:70px;right:calc(40px + env(safe-area-inset-right));bottom:calc(122px + env(safe-area-inset-bottom));background:#4ff6ff}
-.tb[data-b=jump]{width:70px;height:70px;right:calc(128px + env(safe-area-inset-right));bottom:calc(104px + env(safe-area-inset-bottom));background:#fff}
-.tb[data-b=shield]{width:56px;height:56px;right:calc(206px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom));background:#b9a8ff;font-size:12px}
-.tb[data-b=super]{width:64px;height:64px;right:calc(210px + env(safe-area-inset-right));bottom:calc(112px + env(safe-area-inset-bottom));background:#555;color:#999;font-size:22px}
+.tb[data-b=light]{width:96px;height:96px;right:calc(28px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));background:var(--sun)}
+.tb[data-b=heavy]{width:80px;height:80px;right:calc(134px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));background:#ff9a2a}
+.tb[data-b=special]{width:80px;height:80px;right:calc(36px + env(safe-area-inset-right));bottom:calc(138px + env(safe-area-inset-bottom));background:#4ff6ff}
+.tb[data-b=jump]{width:80px;height:80px;right:calc(136px + env(safe-area-inset-right));bottom:calc(118px + env(safe-area-inset-bottom));background:#fff}
+.tb[data-b=shield]{width:66px;height:66px;right:calc(228px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom));background:#b9a8ff;font-size:12px}
+.tb[data-b=super]{width:70px;height:70px;right:calc(230px + env(safe-area-inset-right));bottom:calc(118px + env(safe-area-inset-bottom));background:#555;color:#999;font-size:22px}
 .tb[data-b=super].ready{background:linear-gradient(#fff27a,#ff3b4e);color:#fff;animation:pulse .5s infinite alternate}@keyframes pulse{to{transform:scale(1.12)}}
 #loading{flex-direction:column;gap:14px;background:#0b0814}#loading .bar{width:min(60vw,420px);height:16px;border:3px solid #fff;border-radius:9px;overflow:hidden}#loadBar{height:100%;width:0;background:linear-gradient(90deg,#ff3b4e,#ffe14a)}
 #startOverlay{flex-direction:column;gap:18px;background:radial-gradient(circle,#ff7a1a33,#0b0814 70%);cursor:pointer}
@@ -77,49 +77,49 @@ html,body{margin:0;height:100%;background:#0b0814;overflow:hidden;color:#fff;fon
 <canvas id="cv" width="1600" height="900"></canvas>
 
 <div class="screen" id="loading"><p class="logo" style="font-size:54px">LA CUMPA</p><div class="bar"><div id="loadBar"></div></div></div>
-<div class="screen" id="startOverlay" hidden><p class="logo">LA<br>CUMPA</p><button class="btn">▶ TAP TO START</button><small style="opacity:.7">Sound on · landscape · fullscreen recommended</small></div>
+<div class="screen" id="startOverlay" hidden><p class="logo">LA<br>CUMPA</p><button class="btn">▶ TOCCA PER INIZIARE</button><small style="opacity:.7">Audio attivo · telefono in orizzontale · consigliato lo schermo intero</small></div>
 
 <div class="screen" id="title" hidden>
  <p class="logo">LA<br>CUMPA</p>
- <div class="row"><button class="btn" id="playBtn">▶ FIGHT vs CPU</button></div>
- <div class="row"><button class="btn alt" id="storyBtn">📖 STORY</button><button class="btn alt" id="howBtn">🎮 HOW TO PLAY</button></div>
- <small>Smash-style rules: build damage %, launch your rival out of the arena · 3 stocks</small>
+ <div class="row"><button class="btn" id="playBtn">▶ SFIDA LA CPU</button></div>
+ <div class="row"><button class="btn alt" id="storyBtn">📖 STORIA</button><button class="btn alt" id="howBtn">🎮 COME SI GIOCA</button></div>
+ <small>Regole alla Smash: accumula danno %, lancia il rivale fuori dall'arena · 3 vite</small>
 </div>
 
-<div class="screen" id="how" hidden><div class="panel"><h2>HOW TO PLAY</h2>
+<div class="screen" id="how" hidden><div class="panel"><h2>COME SI GIOCA</h2>
  <table>
- <tr><td>Goal</td><td>Every hit raises the rival's damage %. The higher it is, the farther they fly. Knock them off screen to take a stock. Last one standing wins.</td></tr>
- <tr><td>Move · Jump</td><td>A / D or ← → · W, ↑ or Space (double jump in the air) · S / ↓ drops through platforms and fast-falls</td></tr>
- <tr><td>Light attack</td><td>J — fast. In the air: aerial attack. With ↑: rising strike</td></tr>
- <tr><td>Heavy attack</td><td>K — slow wind-up, big knockback</td></tr>
- <tr><td>Special</td><td>L — each fighter's power. In the air with ↑: recovery leap</td></tr>
- <tr><td>Shield · Dodge</td><td>Shift or U — hold to shield, with a direction to roll, in the air to dodge</td></tr>
- <tr><td>SUPER</td><td>I or ★ when the meter is full: cinematic super move</td></tr>
- <tr><td>Phone</td><td>Left side: drag to move. Right: buttons. Grab the ledge by falling next to it, then press up to climb.</td></tr>
- </table><p style="margin:14px 0 0"><button class="btn" id="howBack">◂ BACK</button></p></div></div>
+ <tr><td>Obiettivo</td><td>Ogni colpo alza il danno % del rivale: più è alto, più vola lontano. Buttalo fuori dallo schermo per togliergli una vita. Vince chi resta in piedi.</td></tr>
+ <tr><td>Muoversi · Saltare</td><td>A / D o ← → · W, ↑ o Spazio (doppio salto in aria; tieni premuto per saltare più in alto) · S / ↓ scende dalle piattaforme e accelera la caduta</td></tr>
+ <tr><td>Attacco</td><td>J — veloce. In aria: attacco aereo. Con ↑: colpo verso l'alto (anche da terra)</td></tr>
+ <tr><td>Attacco pesante</td><td>K — carica lenta, lancio enorme</td></tr>
+ <tr><td>Speciale</td><td>L — il potere di ogni personaggio. In aria con ↑: balzo di recupero</td></tr>
+ <tr><td>Scudo · Schivata</td><td>Shift o U — tieni premuto per lo scudo, con una direzione per rotolare, in aria per schivare</td></tr>
+ <tr><td>SUPER</td><td>I o ★ quando la barra è piena: mossa super cinematografica</td></tr>
+ <tr><td>Telefono</td><td>Lato sinistro: trascina per muoverti, uno scatto verso l'alto fa saltare. Destra: pulsanti. Cadendo vicino al bordo ti aggrappi, poi su per risalire.</td></tr>
+ </table><p style="margin:14px 0 0"><button class="btn" id="howBack">◂ INDIETRO</button></p></div></div>
 
 <div class="screen" id="select" hidden>
  <div class="selL">
-  <h3 id="selStage">CHOOSE YOUR FIGHTER</h3>
+  <h3 id="selStage">SCEGLI IL TUO LOTTATORE</h3>
   <div id="grid"></div>
   <div id="arenaRow"><div class="chips">ARENA</div><div id="arenaPick"></div>
-   <div class="chips">CPU <button data-diff="0">EASY</button><button data-diff="1">NORMAL</button><button data-diff="2">HARD</button></div></div>
-  <div class="selBtns"><button class="btn alt" id="selBack">◂</button><button class="btn red" id="nextBtn">NEXT ▸</button></div>
+   <div class="chips">CPU <button data-diff="0">FACILE</button><button data-diff="1">NORMALE</button><button data-diff="2">DIFFICILE</button></div></div>
+  <div class="selBtns"><button class="btn alt" id="selBack">◂</button><button class="btn red" id="nextBtn">AVANTI ▸</button></div>
  </div>
  <div id="selPanel"><img id="bigImg" alt=""><h2 id="selName"></h2><div id="selTitle"></div><p id="selStory"></p><div id="selStats"></div><div id="selMoves"></div></div>
 </div>
 
-<div class="screen" id="pause" hidden><div class="panel" style="text-align:center"><h2>PAUSE</h2><p style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn" id="resume">▶ RESUME</button><button class="btn alt" id="quit">MENU</button></p></div></div>
+<div class="screen" id="pause" hidden><div class="panel" style="text-align:center"><h2>PAUSA</h2><p style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn" id="resume">▶ RIPRENDI</button><button class="btn alt" id="quit">MENU</button></p></div></div>
 
 <div class="screen" id="results" hidden><div class="panel"><h2 id="resWho"></h2><p id="resQuote"></p><div id="resStats"></div>
- <p style="display:flex;gap:10px;flex-wrap:wrap;margin:0"><button class="btn red" id="rematch">REMATCH</button><button class="btn alt" id="reselect">FIGHTERS</button><button class="btn alt" id="toMenu">MENU</button></p></div></div>
+ <p style="display:flex;gap:10px;flex-wrap:wrap;margin:0"><button class="btn red" id="rematch">RIVINCITA</button><button class="btn alt" id="reselect">LOTTATORI</button><button class="btn alt" id="toMenu">MENU</button></p></div></div>
 
 <div id="touch" hidden><div id="pad"></div><div id="knob" hidden><div></div></div>
- <button class="tb" data-b="light">ATK</button><button class="tb" data-b="heavy">HEAVY</button><button class="tb" data-b="special">SPEC</button><button class="tb" data-b="jump">JUMP</button><button class="tb" data-b="shield">SHIELD</button><button class="tb" data-b="super">★</button></div>
+ <button class="tb" data-b="light">ATT</button><button class="tb" data-b="heavy">PESANTE</button><button class="tb" data-b="special">SPEC</button><button class="tb" data-b="jump">SALTO</button><button class="tb" data-b="shield">SCUDO</button><button class="tb" data-b="super">★</button></div>
 
 <button class="hudbtn" id="pauseBtn" hidden>II</button>
 <button class="hudbtn" id="soundBtn" hidden>♪</button><button class="hudbtn" id="fsBtn" hidden>⛶</button>
-<button id="skipBtn" hidden>SKIP ▸▸</button>
-<div id="rot"><div>📱</div>Turn your phone sideways to play</div>
+<button id="skipBtn" hidden>SALTA ▸▸</button>
+<div id="rot"><div>📱</div>Gira il telefono in orizzontale per giocare</div>
 <script type="module" src="js/game.js"></script>
 </body></html>

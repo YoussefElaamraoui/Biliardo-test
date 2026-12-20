@@ -11,21 +11,21 @@ const INK = '#17121f';
 
 // ---------------------------------------------------------------- characters
 export const CH = [
-  { k: 'nigo', name: 'NIGO', title: 'The Triceps Shrink', col: '#ff9a2a', ono: 'WHAM!', sfx: 'ink', elem: 'ink', h: 262, w: 1.22, run: 470, air: 380, jump: 1080,
-    story: ['Psychologist by day. A pendulum in one hand, legendary triceps in the other.', 'Every punch comes with a free diagnosis.'], quote: 'Tell me about your mother... after this.',
-    stats: { Power: 5, Speed: 2, Range: 2, Weight: 5 }, special: 'Rorschach Shock', super: 'INKBLOT BREAKDOWN' },
-  { k: 'emmanuel', name: 'EMMANUEL', title: 'The Nano Doctor', col: '#22e6d4', ono: 'ZZRAK!', sfx: 'zap', elem: 'nano', h: 245, w: 1.0, run: 520, air: 420, jump: 1150,
-    story: ['Materials scientist. He rebuilt his own arm out of nanotech.', 'Sesia, his loyal pit bull, bites first and never asks questions.'], quote: 'Sesia. Fetch.',
-    stats: { Power: 3, Speed: 3, Range: 5, Weight: 3 }, special: 'Nano Beam', super: 'SESIA UNLEASHED' },
-  { k: 'riccio', name: 'YOUSSEF', title: 'The Overclocker', col: '#b44dff', ono: 'KZZZT!', sfx: 'zap', elem: 'bolt', h: 238, w: .9, run: 600, air: 470, jump: 1200,
-    story: ['His glasses run on ten thousand cores.', 'When the chip overclocks, the lightning does the talking.'], quote: 'Running at 110%. You are running out.',
-    stats: { Power: 4, Speed: 5, Range: 3, Weight: 2 }, special: 'Overclock Arc', super: '10,000 CORES' },
-  { k: 'analista', name: 'MATTY', title: 'The Data Breaker', col: '#3ab8ff', ono: 'KRSSSH!', sfx: 'glass', elem: 'shard', h: 252, w: 1.0, run: 540, air: 440, jump: 1150,
-    story: ['He has already calculated how you lose.', 'Charts, holograms and a 100% hit-rate projection.'], quote: 'Statistically, you never had a chance.',
-    stats: { Power: 3, Speed: 4, Range: 4, Weight: 3 }, special: 'Data Shatter', super: 'TOTAL PROJECTION' },
-  { k: 'meccanico', name: 'MARIO', title: 'The Workshop King', col: '#ff5a1a', ono: 'KRA-KOOM!', sfx: 'boom', elem: 'spark', h: 255, w: 1.15, run: 480, air: 390, jump: 1080,
-    story: ['The workshop is his castle, the torque wrench his crown.', 'He can fix anything. Starting with your face.'], quote: 'Torque setting: maximum.',
-    stats: { Power: 5, Speed: 2, Range: 3, Weight: 4 }, special: 'Torque Slam', super: 'FULL TORQUE ERUPTION' }];
+  { k: 'nigo', name: 'NIGO', title: 'Lo Strizzacervelli dai Tricipiti', col: '#ff9a2a', ono: 'WHAM!', sfx: 'ink', elem: 'ink', h: 262, w: 1.22, run: 470, air: 380, jump: 1080,
+    story: ['Psicologo di giorno. Un pendolo in una mano, tricipiti leggendari nell’altra.', 'Ogni pugno arriva con una diagnosi gratuita.'], quote: 'Parlami di tua madre... dopo questo.',
+    stats: { Potenza: 5, Velocità: 2, Portata: 2, Peso: 5 }, special: 'Shock di Rorschach', super: 'SEDUTA DI TRICIPITI' },
+  { k: 'emmanuel', name: 'EMMANUEL', title: 'Il Dottore Nano', col: '#22e6d4', ono: 'ZZRAK!', sfx: 'zap', elem: 'nano', h: 245, w: 1.0, run: 520, air: 420, jump: 1150,
+    story: ['Scienziato dei materiali. Si è ricostruito il braccio con la nanotecnologia.', 'Sesia, il suo pit bull, morde prima e non fa mai domande.'], quote: 'Sesia. Riporta.',
+    stats: { Potenza: 3, Velocità: 3, Portata: 5, Peso: 3 }, special: 'Raggio Nano', super: 'SESIA SCATENATA' },
+  { k: 'riccio', name: 'YOUSSEF', title: 'L’Overclocker', col: '#b44dff', ono: 'KZZZT!', sfx: 'zap', elem: 'bolt', h: 238, w: .9, run: 600, air: 470, jump: 1200,
+    story: ['I suoi occhiali girano su diecimila core.', 'Quando il chip va in overclock, parlano i fulmini.'], quote: 'Sto girando al 110%. Tu sei già in crash.',
+    stats: { Potenza: 4, Velocità: 5, Portata: 3, Peso: 2 }, special: 'Arco Overclock', super: '10.000 CORE' },
+  { k: 'analista', name: 'MATTY', title: 'Il Rompidati', col: '#3ab8ff', ono: 'KRSSSH!', sfx: 'glass', elem: 'shard', h: 252, w: 1.0, run: 540, air: 440, jump: 1150,
+    story: ['Ha già calcolato come perderai.', 'Grafici, ologrammi e una proiezione di colpi a segno del 100%.'], quote: 'Statisticamente, non avevi chance.',
+    stats: { Potenza: 3, Velocità: 4, Portata: 4, Peso: 3 }, special: 'Frantuma Dati', super: 'PROIEZIONE TOTALE' },
+  { k: 'meccanico', name: 'MARIO', title: 'Il Re dell’Officina', col: '#ff5a1a', ono: 'KRA-KOOM!', sfx: 'boom', elem: 'spark', h: 255, w: 1.15, run: 480, air: 390, jump: 1080,
+    story: ['L’officina è il suo castello, la chiave dinamometrica la sua corona.', 'Aggiusta tutto. A partire dalla tua faccia.'], quote: 'Coppia di serraggio: massima.',
+    stats: { Potenza: 5, Velocità: 2, Portata: 3, Peso: 4 }, special: 'Schianto a Coppia', super: 'COPPIA MASSIMA' }];
 const BY = Object.fromEntries(CH.map(c => [c.k, c]));
 const TEAM = ['#ff3b4e', '#2f8bff'];
 
@@ -116,7 +116,9 @@ function readPlayer() {
   const inp = { dx: kx || (Math.abs(T.dx) > .25 ? Math.sign(T.dx) * Math.min(1, Math.abs(T.dx) * 1.3) : 0), up, down,
     downP: pressed('KeyS') || pressed('ArrowDown') || (T.dy > .6 && !T.wasDown),
     jumpP: pressed('Space') || pressed('KeyW') || pressed('ArrowUp') || tp('jump'), lightP: pressed('KeyJ') || tp('light'), heavyP: pressed('KeyK') || tp('heavy'),
-    specP: pressed('KeyL') || tp('special'), superP: pressed('KeyI') || tp('super'), shield: K.ShiftLeft || K.ShiftRight || K.KeyU || T.btn.shield };
+    specP: pressed('KeyL') || tp('special'), superP: pressed('KeyI') || tp('super'), shield: K.ShiftLeft || K.ShiftRight || K.KeyU || T.btn.shield,
+    jumpHeld: K.Space || K.KeyW || K.ArrowUp || T.btn.jump || T.dy < -.5 };
+  if (T.dy < -.62 && !T.wasUp) inp.jumpP = true; T.wasUp = T.dy < -.62;
   T.wasDown = T.dy > .6; Object.assign(T.prev, T.btn); Object.assign(prevK, K); return inp;
 }
 // buffered presses survive a few frames so quick taps are never lost during hitstop or busy states
@@ -133,14 +135,15 @@ function newFighter(ck, side, ai) {
 }
 const other = f => G.F[1 - G.F.indexOf(f)];
 function setAct(f, a) { f.act = a; f.at = 0; }
-function startMove(f, m, name) { setAct(f, 'atk'); f.mv = m; f.mvName = name; f.hitList = new Set(); f.fired = false; if (name === 'heavy' || name === 'special') sfx('whoosh'); }
+function startMove(f, m, name) { f.slashed = false; setAct(f, 'atk'); f.mv = m; f.mvName = name; f.hitList = new Set(); f.fired = false; if (name === 'heavy' || name === 'special') sfx('whoosh'); }
 
 // ---------------------------------------------------------------- physics + state machine
 const GRAV = 2900;
 function surfaces() { const a = G.arena; return [{ ...a.main, solid: 1 }, ...a.plats]; }
 function update(f, dt, inp) {
   const o = other(f), a = G.arena, c = f.c;
-  f.at += dt; f.inv = Math.max(0, f.inv - dt); f.flash = Math.max(0, f.flash - dt); f.dropT -= dt; f.ledgeCD -= dt; f.pctShake = Math.max(0, f.pctShake - dt);
+  f.at += dt; f.coyote = (f.coyote || 0) - dt; f.inv = Math.max(0, f.inv - dt);
+  if (f.jumpT > 0) { f.jumpT -= dt; if (!inp.jumpHeld && f.vy < -300 && !f.ai) { f.vy *= .5; f.jumpT = 0; } } f.flash = Math.max(0, f.flash - dt); f.dropT -= dt; f.ledgeCD -= dt; f.pctShake = Math.max(0, f.pctShake - dt);
   f.sx = lerp(f.sx, 1, 1 - Math.exp(-14 * dt)); f.sy = lerp(f.sy, 1, 1 - Math.exp(-14 * dt));
   if (f.act !== 'shield') f.shield = Math.min(1, f.shield + dt * .15);
   for (const gh of f.ghosts) gh.t += dt; f.ghosts = f.ghosts.filter(gh => gh.t < .22);
@@ -150,21 +153,21 @@ function update(f, dt, inp) {
   const actionable = f.act === 'idle' || f.act === 'run' || f.act === 'air' || (f.act === 'land' && f.at > .06);
   const grounded = f.ground != null;
   if (f.act === 'stun') { f.stun -= dt; if (f.stun <= 0) setAct(f, grounded ? 'idle' : 'air'); }
-  if (f.act === 'shield') { f.shield -= dt * .18; if (!inp.shield) setAct(f, 'idle'); else if (inp.dx && Math.abs(inp.dx) > .6) roll(f, Math.sign(inp.dx)); else if (inp.jumpP) { consume(f, 'jumpP'); jump(f); } if (f.shield <= 0) { setAct(f, 'stun'); f.stun = 1.6; f.shield = .4; text(f.x, f.y - 280, 'BREAK!', '#ff4a4a'); sfx('big'); } }
+  if (f.act === 'shield') { f.shield -= dt * .18; if (!inp.shield) setAct(f, 'idle'); else if (inp.dx && Math.abs(inp.dx) > .6) roll(f, Math.sign(inp.dx)); else if (inp.jumpP) { consume(f, 'jumpP'); jump(f); } if (f.shield <= 0) { setAct(f, 'stun'); f.stun = 1.6; f.shield = .4; text(f.x, f.y - 280, 'SCUDO ROTTO!', '#ff4a4a'); sfx('big'); } }
   if (f.act === 'roll' && f.at > .36) setAct(f, grounded ? 'idle' : 'air');
   if (f.act === 'land' && f.at > .08) setAct(f, 'idle');
   if (f.act === 'atk') {
     const m = f.mv; if (m.upd) m.upd(f, dt, inp);
-    if (m.hit && f.at >= m.hit.t[0] && f.at <= m.hit.t[1]) tryHit(f, o, m.hit);
+    if (m.hit && f.at >= m.hit.t[0] && f.at <= m.hit.t[1]) { if (!f.slashed) { f.slashed = true; const hv = f.mvName === 'heavy'; FX.slash(f.x + f.face * (m.hit.x * .55), f.y + m.hit.y, f.face, c.col, hv ? 1.25 : .8, f.mvName === 'rise'); if (hv) f.ghosts.push(ghost(f)); } tryHit(f, o, m.hit); }
     if (f.at >= m.dur) { f.mv = null; setAct(f, grounded ? 'idle' : 'air'); if (grounded) f.lag = 0; }
   }
   if (actionable) {
     if (inp.superP && f.meter >= 100 && o.act !== 'dead') { consume(f, 'superP'); startSuper(f); return; }
     if (inp.specP) { consume(f, 'specP'); if (!grounded && inp.up && !f.upUsed) { f.upUsed = true; startMove(f, move(c, 'rise'), 'rise'); f.vy = -1350; f.vx = inp.dx * 300; f.sy = 1.3; f.sx = .8; elemTrail(f); sfx('jump'); } else startSpecial(f, inp); }
     else if (inp.heavyP) { consume(f, 'heavyP'); if (inp.dx) f.face = Math.sign(inp.dx); startMove(f, move(c, grounded ? 'heavy' : 'air'), grounded ? 'heavy' : 'air'); }
-    else if (inp.lightP) { consume(f, 'lightP'); if (inp.dx) f.face = Math.sign(inp.dx); if (grounded) startMove(f, move(c, 'light'), 'light'); else startMove(f, move(c, inp.up ? 'rise' : 'air'), 'air'); }
+    else if (inp.lightP) { consume(f, 'lightP'); if (inp.dx) f.face = Math.sign(inp.dx); if (grounded && inp.up) { startMove(f, move(c, 'rise'), 'rise'); f.vy = -620; f.ground = null; f.sy = 1.2; f.sx = .85; } else if (grounded) startMove(f, move(c, 'light'), 'light'); else startMove(f, move(c, inp.up ? 'rise' : 'air'), 'air'); }
     else if (inp.shield) { if (grounded) { if (inp.dx && Math.abs(inp.dx) > .6) roll(f, Math.sign(inp.dx)); else { setAct(f, 'shield'); sfx('shield'); } } else if (!f.airDodged) { f.airDodged = true; roll(f, Math.sign(inp.dx) || 0); } }
-    else if (inp.jumpP && (grounded || f.jumps > 0)) { consume(f, 'jumpP'); jump(f); }
+    else if (inp.jumpP && (grounded || f.coyote > 0 || f.jumps > 0)) { consume(f, 'jumpP'); jump(f); }
     else if (grounded && inp.downP && f.ground !== 'main') { f.dropT = .3; f.ground = null; f.y += 4; setAct(f, 'air'); }
   }
   // movement
@@ -185,14 +188,14 @@ function update(f, dt, inp) {
   const was = f.ground; f.ground = null;
   if (f.vy >= 0) for (const s of surfaces()) { if (!s.solid && f.dropT > 0) continue; if (py <= s.y + 1 && f.y >= s.y && f.x > s.x0 - 8 && f.x < s.x1 + 8) { f.y = s.y; f.ground = s.solid ? 'main' : s; break; } }
   const m = a.main; if (f.y > m.y + 4 && f.x > m.x0 - 30 && f.x < m.x1 + 30) { const left = f.x - m.x0 < m.x1 - f.x; f.x = left ? m.x0 - 30 : m.x1 + 30; f.vx = f.act === 'stun' ? -f.vx * .5 : 0; }
-  if (f.ground) { if (!was) land(f); f.vy = 0; } else if (was && f.act !== 'stun') { if (f.act === 'idle' || f.act === 'run') setAct(f, 'air'); f.jumps = Math.max(f.jumps, 1); }
+  if (f.ground) { if (!was) land(f); f.vy = 0; } else if (was && f.act !== 'stun') { if (f.act === 'idle' || f.act === 'run') { setAct(f, 'air'); f.coyote = .09; } f.jumps = Math.max(f.jumps, 1); }
   // ledge grab
   if (!f.ground && f.vy > 0 && f.ledgeCD <= 0 && (f.act === 'air' || (f.act === 'atk' && f.mvName === 'rise'))) for (const s of [-1, 1]) { const ex = s < 0 ? m.x0 : m.x1; if (Math.abs(f.x - (ex + s * 30)) < 55 && f.y > m.y + 10 && f.y < m.y + 150 && o.act !== 'ledge') { setAct(f, 'ledge'); f.ledge = s; f.x = ex + s * 28; f.y = m.y + 120; f.face = -s; f.inv = .4; f.mv = null; } }
   // blast zones
   const b = a.blast; if (f.x < b.l || f.x > b.r || f.y > b.b || f.y < b.t) koFighter(f);
 }
 function setAct2(f, a) { if (f.act !== a) setAct(f, a); }
-function jump(f) { const gnd = f.ground != null; f.vy = -(gnd ? f.c.jump : f.c.jump * .92); if (!gnd) { f.jumps--; FX.dust(f.x, f.y + 10, 0, .7); FX.shock(f.x, f.y, '#ffffffaa', 60); } else { f.jumps = 1; FX.dust(f.x, f.y); } f.ground = null; setAct(f, 'air'); f.sy = 1.25; f.sx = .8; sfx('jump'); }
+function jump(f) { const gnd = f.ground != null || f.coyote > 0; f.coyote = 0; f.jumpT = .16; f.vy = -(gnd ? f.c.jump : f.c.jump * .92); if (!gnd) { f.jumps--; FX.dust(f.x, f.y + 10, 0, .7); FX.shock(f.x, f.y, '#ffffffaa', 60); } else { f.jumps = 1; FX.dust(f.x, f.y); } f.ground = null; setAct(f, 'air'); f.sy = 1.25; f.sx = .8; sfx('jump'); }
 function land(f) { f.jumps = 1; f.upUsed = false; f.airDodged = false; f.sy = .78; f.sx = 1.2; FX.dust(f.x, f.y, 0, .8); sfx('land'); if (f.act === 'atk' && f.mv.air) { f.mv = null; setAct(f, 'land'); } else if (f.act === 'air') setAct(f, 'land'); else if (f.act === 'stun' && f.tumble) { f.rot = 0; f.tumble = false; } }
 function roll(f, dir) { setAct(f, 'roll'); f.rollDir = dir; f.inv = .3; if (dir) f.face = dir; sfx('whoosh'); FX.dust(f.x, f.y, dir); }
 function ghost(f) { return { k: f.c.k + '_' + f.pose, x: f.x, y: f.y, face: f.face, rot: f.rot, t: 0 }; }
@@ -217,7 +220,7 @@ function applyHit(f, o, h, hx, hy, opts = {}) {
   if (opts.fx !== false) {
     if (e === 'ink' && h.d > 9) FX.ink(hx, hy, .55); else if (e === 'spark' && h.d > 9) FX.sparks(hx, hy, 34); else if ((e === 'nano' || e === 'shard') && h.d > 8) { FX.pixels(hx, hy, f.c.col, 18, 1.2); if (e === 'shard') FX.shards(hx, hy, 8); }
     else if (e === 'bolt' && h.d > 8) { FX.bolt(hx - dir * 120, hy - 40, hx + dir * 80, hy + 20); FX.pixels(hx, hy, '#b44dff', 12); }
-    FX.burst(hx, hy, { size: .55 + h.d * .045, c1: big ? f.c.col : '#ffb020', c2: '#fff27a' });
+    FX.burst(hx, hy, { size: .55 + h.d * .045, c1: f.c.col, c2: '#fff27a' }); FX.flare(hx, hy, f.c.col, .6 + h.d * .05); if (big) { G.lines = { t: .35, col: f.c.col, x: hx, y: hy }; }
     if (h.d >= 9 || big) FX.text(hx, hy - 110, big ? f.c.ono : ['POW!', 'BAM!', 'WHACK!', 'SMACK!'][(Math.random() * 4) | 0], big ? f.c.col : '#ffd23f', big ? 1.15 : .85);
   }
   sfx(big ? 'big' : 'hit'); if (big) { G.hype = 1; sfx('cheer'); }
@@ -272,7 +275,7 @@ function updateSuper(dt) {
   if (t >= END && !S.done) {
     S.done = true; f.ghosts = [];
     if (S.hit) { o.act = 'idle'; applyHit(f, o, { d: 28, b: 950, g: 12.5, a: e === 'spark' ? 80 : 40 }, o.x, o.y - 140, { force: true, dir: side }); G.impact = .14; G.hitstop = .25; G.cam.shake = 50; FX.text(o.x, o.y - 330, 'SUPER!', f.c.col, 1.6); FX.burst(o.x, o.y - 140, { size: 2.2, c1: f.c.col }); }
-    else FX.text(f.x, f.y - 300, 'MISSED!', '#ffffff', 1);
+    else FX.text(f.x, f.y - 300, 'MANCATO!', '#ffffff', 1);
     f.mv = null; setAct(f, f.ground ? 'idle' : 'air'); if (e === 'spark') { f.ground = null; } G.sup = null; G.state = 'fight';
   }
 }
@@ -360,7 +363,7 @@ function drawHUD() {
     const sh = f.pctShake > 0 ? rnd(-5, 5) : 0; g.save(); g.translate(120 + sh, 86 + sh); const sc = 1 + f.pctShake * .8; g.scale(sc, sc); g.font = 'italic 900 56px Impact,"Trebuchet MS"'; g.lineJoin = 'round'; g.lineWidth = 10; g.strokeStyle = INK; g.strokeText(p + '%', 0, 0); g.fillStyle = col; g.fillText(p + '%', 0, 0); g.restore();
     for (let i = 0; i < G.stocks; i++) { const sx = 340 - i * 30, sy = 32; g.globalAlpha = i < f.stocks ? 1 : .25; face(sx, sy, 11, c.k, f.team); g.globalAlpha = 1; }
     const mw = 220, full = f.meter >= 100; g.fillStyle = '#000'; g.fillRect(118, 98, mw + 4, 14); const gr = g.createLinearGradient(120, 0, 120 + mw, 0); gr.addColorStop(0, c.col); gr.addColorStop(1, '#fff27a'); g.fillStyle = full && Math.sin(G.t * 12) > 0 ? '#ffffff' : gr; g.fillRect(120, 100, mw * f.meter / 100, 10);
-    if (full) { g.font = 'italic 900 18px "Trebuchet MS"'; g.lineWidth = 5; g.strokeStyle = INK; const tx = 'SUPER READY!' + (f.ai ? '' : '  (I / ★)'); g.strokeText(tx, 120, 140); g.fillStyle = '#fff27a'; g.fillText(tx, 120, 140); }
+    if (full) { g.font = 'italic 900 18px "Trebuchet MS"'; g.lineWidth = 5; g.strokeStyle = INK; const tx = 'SUPER PRONTA!' + (f.ai ? '' : '  (I / ★)'); g.strokeText(tx, 120, 140); g.fillStyle = '#fff27a'; g.fillText(tx, 120, 140); }
     g.restore();
   };
   plate(G.F[0], 20, false); plate(G.F[1], W - 400, true);
@@ -397,6 +400,7 @@ function render(dt) {
   g.restore();
   a.over(g, G.t, dt);
   if (G.sup && G.sup.glitch) { for (let i = 0; i < 6; i++) { const y = rnd(0, H), h = rnd(10, 40); g.drawImage(cv, 0, y, W, h, rnd(-40, 40), y, W, h); } g.fillStyle = '#b44dff22'; g.fillRect(0, 0, W, H); }
+  if (G.lines && G.lines.t > 0) { const L = G.lines, p = toScreen(L.x, L.y), k = L.t / .35; g.save(); g.translate(p.x, p.y); for (let i = 0; i < 46; i++) { const a = i / 46 * 6.283 + Math.sin(i * 3.7) * .06, r0 = 260 + (i % 5) * 40; g.fillStyle = i % 3 ? `rgba(255,255,255,${.5 * k})` : L.col; g.globalAlpha = i % 3 ? 1 : .55 * k; g.beginPath(); g.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); g.lineTo(Math.cos(a - .012) * 1800, Math.sin(a - .012) * 1800); g.lineTo(Math.cos(a + .012) * 1800, Math.sin(a + .012) * 1800); g.fill(); } g.restore(); g.globalAlpha = 1; }
   if (G.impact > 0) { g.globalCompositeOperation = 'difference'; g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
 }
 
@@ -421,7 +425,7 @@ function drawEntranceCard() {
   g.font = 'italic 800 30px "Trebuchet MS"'; g.fillStyle = c.col; g.fillText(c.title.toUpperCase(), 44, 142); g.font = 'italic 600 26px Georgia'; g.fillStyle = '#e8e0f4'; g.fillText('“' + c.quote + '”', 44, 182); g.restore();
 }
 function updateCount(dt) { const prev = G.count; G.count += dt; for (const [s, k] of [[0, 'count'], [.6, 'count'], [1.2, 'count'], [1.8, 'go']]) if (prev < s && G.count >= s) sfx(k); if (G.count > 2.4) G.state = 'fight'; }
-function drawCount() { const t = G.count; const lbl = t < .6 ? '3' : t < 1.2 ? '2' : t < 1.8 ? '1' : 'FIGHT!'; const u = (t % .6) / .6; stampText(lbl, lbl === 'FIGHT!' ? '#ff3b4e' : '#ffe14a', lbl === 'FIGHT!' ? 1 + (1 - Math.min(1, u * 3)) * .6 : 1.4 - u * .4); }
+function drawCount() { const t = G.count; const lbl = t < .6 ? '3' : t < 1.2 ? '2' : t < 1.8 ? '1' : 'VIA!'; const u = (t % .6) / .6; stampText(lbl, lbl === 'VIA!' ? '#ff3b4e' : '#ffe14a', lbl === 'VIA!' ? 1 + (1 - Math.min(1, u * 3)) * .6 : 1.4 - u * .4); }
 
 let intro = null;
 function showOnly(...ids) { for (const el of document.querySelectorAll('.screen,.hudbtn,#touch,#skipBtn')) el.hidden = !ids.includes(el.id); if (ids.includes('touch') && !matchMedia('(pointer:coarse)').matches) $('touch').hidden = true; }
@@ -436,13 +440,13 @@ function frame(now) {
     if (G.state === 'super' && G.sup && G.sup.t < 1) drawCutIn(G.sup.t);
     if (['fight', 'super', 'count', 'paused'].includes(G.state) && !G.demo) drawHUD();
     if (G.state === 'count') drawCount(); drawEntranceCard();
-    if (G.ending && G.ending.t > .3 && G.state !== 'results') stampText('GAME!', '#ffe14a', Math.min(1.3, .6 + G.ending.t * 1.5));
+    if (G.ending && G.ending.t > .3 && G.state !== 'results') stampText('FINE!', '#ffe14a', Math.min(1.3, .6 + G.ending.t * 1.5));
     if (G.state === 'results') drawResults();
   }
   acc = Math.min(acc, .1); requestAnimationFrame(frame);
 }
 function step(dt) {
-  G.t += dt; G.hype = Math.max(0, G.hype - dt * .4); G.impact = Math.max(0, G.impact - dt);
+  G.t += dt; if (G.lines) G.lines.t -= dt; G.hype = Math.max(0, G.hype - dt * .4); G.impact = Math.max(0, G.impact - dt);
   if (G.state === 'paused') return;
   let sdt = dt * G.slow; if (G.slowT > 0) { G.slowT -= dt; if (G.slowT <= 0) G.slow = 1; }
   if (G.state === 'entrance') { updateEntrance(dt); for (const f of G.F) { f.sx = lerp(f.sx, 1, .2); f.sy = lerp(f.sy, 1, .2); } FX.update(dt); updateCam(dt); return; }
@@ -459,13 +463,13 @@ function step(dt) {
 }
 
 // ---------------------------------------------------------------- results
-function fillResults() { const w = G.ending.winner, l = other(w); $('resWho').textContent = w.c.name + (w.ai ? ' (CPU)' : ' (P1)') + ' WINS!'; $('resQuote').textContent = '“' + w.c.quote + '”';
-  $('resStats').innerHTML = G.F.map(f => `<div class="rs" style="--c:${f.team}"><b>${f.c.name}</b><span>KOs ${f.kos}</span><span>Damage dealt ${Math.round(f.dealt)}%</span><span>Stocks left ${Math.max(0, f.stocks)}</span></div>`).join(''); }
+function fillResults() { const w = G.ending.winner, l = other(w); $('resWho').textContent = w.c.name + (w.ai ? ' (CPU)' : ' (P1)') + ' VINCE!'; $('resQuote').textContent = '“' + w.c.quote + '”';
+  $('resStats').innerHTML = G.F.map(f => `<div class="rs" style="--c:${f.team}"><b>${f.c.name}</b><span>K.O. inflitti ${f.kos}</span><span>Danno inflitto ${Math.round(f.dealt)}%</span><span>Vite rimaste ${Math.max(0, f.stocks)}</span></div>`).join(''); }
 function drawResults() {
   const w = G.ending.winner, c = w.c, t = G.resT; g.fillStyle = '#0b0814cc'; g.fillRect(0, 0, W, H);
   g.save(); g.translate(W * .3, H * .55); g.rotate(t * .3); for (let i = 0; i < 16; i++) { g.rotate(Math.PI / 8); g.fillStyle = i % 2 ? c.col + '55' : '#ffffff18'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-90, -1100); g.lineTo(90, -1100); g.fill(); } g.restore();
   const s = A.spr[c.k + (t % 2.4 < .5 ? '_h3' : '_idle')], sc = 540 / A.spr[c.k + '_idle'].bh, bob = Math.sin(t * 3) * 6; g.save(); g.translate(W * .3, H * .93 + bob); g.scale(sc, sc); g.drawImage(outlined(c.k + (t % 2.4 < .5 ? '_h3' : '_idle'), w.team), -s.ax - OUTW, -s.ay - OUTW); g.restore();
-  stampText('WINNER!', c.col, Math.min(1, t * 3) * .8, 120, -.08);
+  stampText('VITTORIA!', c.col, Math.min(1, t * 3) * .8, 120, -.08);
 }
 
 // ---------------------------------------------------------------- menus
@@ -481,13 +485,13 @@ function buildSelect() {
 }
 function renderSel() {
   const k = sel.stage === 'p1' ? sel.p1 : sel.p2, c = BY[k];
-  $('selStage').textContent = sel.stage === 'p1' ? 'CHOOSE YOUR FIGHTER' : 'CHOOSE YOUR OPPONENT (CPU)'; $('selStage').style.color = sel.stage === 'p1' ? TEAM[0] : TEAM[1];
+  $('selStage').textContent = sel.stage === 'p1' ? 'SCEGLI IL TUO LOTTATORE' : 'SCEGLI L’AVVERSARIO (CPU)'; $('selStage').style.color = sel.stage === 'p1' ? TEAM[0] : TEAM[1];
   document.querySelectorAll('.pick').forEach(b => { b.classList.toggle('on', b.dataset.k === k); b.classList.toggle('p1', b.dataset.k === sel.p1); b.classList.toggle('p2', sel.stage === 'p2' && b.dataset.k === sel.p2); });
   $('bigImg').src = `sprites/${k}_idle.png`; $('bigImg').style.filter = `drop-shadow(0 0 0 ${c.col})`; $('selName').textContent = c.name; $('selName').style.color = c.col; $('selTitle').textContent = c.title; $('selStory').textContent = c.story.join(' ');
   $('selStats').innerHTML = Object.entries(c.stats).map(([n, v]) => `<div><span>${n}</span><i>${'<b></b>'.repeat(v)}${'<em></em>'.repeat(5 - v)}</i></div>`).join('');
-  $('selMoves').innerHTML = `<div><b>Special</b> ${c.special}</div><div><b>Super</b> ${c.super}</div>`;
+  $('selMoves').innerHTML = `<div><b>Speciale</b> ${c.special}</div><div><b>Super</b> ${c.super}</div>`;
   $('selPanel').style.setProperty('--c', c.col);
-  $('nextBtn').textContent = sel.stage === 'p1' ? 'NEXT ▸' : 'FIGHT! ▸';
+  $('nextBtn').textContent = sel.stage === 'p1' ? 'AVANTI ▸' : 'COMBATTI! ▸';
   document.querySelectorAll('.apick').forEach((b, i) => b.classList.toggle('on', i === sel.arena));
   document.querySelectorAll('[data-diff]').forEach(b => b.classList.toggle('on', +b.dataset.diff === sel.diff));
   $('arenaRow').hidden = sel.stage === 'p1';

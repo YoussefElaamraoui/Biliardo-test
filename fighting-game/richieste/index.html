@@ -60,12 +60,13 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid 
 <ol><li><b>Cielo</b> 1920×1080, solo cielo e nuvole lontane</li><li><b>Sfondo lontano</b> 1920×1080 su sfondo bianco: edifici e paesaggio senza cielo</li><li><b>Sfondo vicino</b> 1920×1080 su sfondo bianco: pubblico, architettura, oggetti</li><li><b>Piattaforma principale</b> su sfondo bianco, vista frontale piatta, molto larga (rapporto 4:1)</li><li><b>Piattaforme piccole</b> su sfondo bianco, 2 varianti</li></ol>
 Più una <b>illustrazione completa</b> della scena, che uso come riferimento per comporre i livelli.
 <pre id="pArena"></pre><button data-copy="pArena">Copia prompt</button></div>
+<h3>Le tue 7 arene (prompt pronti)</h3><div id="arenas"></div>
 
 <h2>4 · Interfaccia e logo <span class="prio c">media</span></h2>
 <div class="box"><ul><li><b>Logo “LA CUMPA”</b> su sfondo bianco, lettering da fumetto, colori vivaci, contorno spesso</li><li><b>Sfondo del menu</b> 1920×1080: tutti i personaggi insieme in posa (come l'illustrazione di gruppo che mi hai mandato, ma con spazio vuoto a sinistra per i pulsanti)</li><li><b>Vignette per la storia iniziale</b>: 1 illustrazione 16:9 per personaggio che racconta chi è (es. Nigo nel suo studio di psicologo, Emmanuel in laboratorio con Sesia, il meccanico nella sua officina)</li></ul>
 <pre id="pUI"></pre><button data-copy="pUI">Copia prompt</button></div>
 
-<h2>Domande</h2>
+<h2>Domande</h2><div class="box">✓ Risposte ricevute il 20/12: Youssef (riccio), Matty (analista), Mario (meccanico), italiano, 7 arene, poi 2 giocatori online, Sesia con Emmanuel, riferimento Marvel Tōkon. Puoi usare di nuovo il modulo se cambi idea.</div>
 <div class="box" id="form">
 <h3>Chi è chi?</h3>
 <div class="chars">
@@ -106,6 +107,15 @@ document.getElementById('prompts').innerHTML=h;
 document.getElementById('pFace').textContent='Close-up portrait set of the same character as the attached reference, bold comic/anime illustration style, thick black outlines, vivid colors, cel shading, white background. 2x2 grid: 1 neutral confident face, 2 shouting angry face, 3 face getting hit, 4 extreme close-up of the eyes and face in a wide 16:9 crop with an intense stare (fighting game super move cut-in).';
 document.getElementById('pArena').textContent='2D fighting game stage, side view, bold comic/anime illustration style, vivid saturated colors, clean outlines, painterly background like a platform fighter (Brawlhalla / Smash style). Theme: [ARENA THEME, e.g. a giant billiard colosseum at sunset with a cheering crowd]. Deliver as separate layers: (1) sky only, 1920x1080; (2) far background buildings/landscape on pure white, 1920x1080; (3) near background with crowd and props on pure white, 1920x1080; (4) the main fighting platform alone, flat front view, very wide 4:1, on pure white; (5) two small floating platforms on pure white. Also one full composed scene 1920x1080 for reference.';
 document.getElementById('pUI').textContent='Logo: the title "LA CUMPA" in bold comic-book lettering, vivid orange-to-red gradient, thick black outline, white inner stroke, dynamic tilt, on pure white background.\nMenu art: all the characters from the references together in dynamic fighting poses, bold comic/anime style, vivid colors, 1920x1080, empty space on the left third for menu buttons.\nStory panels: one 16:9 comic panel per character showing who they are in their own place (e.g. the psychologist in his office, the scientist in his lab with his pit bull, the mechanic in his workshop), same style.';
+const AR={'Colosseo del biliardo':'a giant colosseum built around a huge billiard table at sunset, pink and orange sky, cheering crowd in the stands, banners with billiard balls, a giant winged stone guardian statue holding a cue in the background',
+'Officina del meccanico':'a huge mechanic workshop at night, hydraulic lifts, hanging chains, sparks from welding, warm orange lights, tool walls, blueprints pinned up, a half-built motorbike, steam vents',
+'Laboratorio di Emmanuel':'a high-tech nanotechnology laboratory, glowing cyan containment tubes, microscopes, holographic molecule displays, clean white and teal surfaces, a dog bed and bowl for a pit bull in a corner',
+'Sala server HPC':'a gigantic supercomputer server hall, endless racks with blinking purple and cyan lights, cable bundles, cooling fog, electric arcs, glowing floor grid',
+'Studio dello psicologo':'a cozy but surreal psychologist office, leather couch, bookshelves, a giant Rorschach inkblot painting on the wall that seems alive, floating pendulum, warm lamp light with dramatic shadows',
+'Sala da biliardo al neon':'a retro billiard hall at night, neon signs in pink and blue, green felt tables, smoke, jukebox, arcade cabinets, rain on the windows',
+'Torri nel cielo':'a floating fantasy castle above the clouds, tall towers with colored flags, waterfalls falling off floating islands, bright blue sky'};
+let ah='';Object.entries(AR).forEach(([n,d],i)=>{const id='pa'+i;ah+=`<details><summary style="cursor:pointer;margin:4px 0"><b>${n}</b></summary><pre id="${id}">`+document.getElementById('pArena').textContent.replace('[ARENA THEME, e.g. a giant billiard colosseum at sunset with a cheering crowd]',d)+`</pre><button data-copy="${id}">Copia</button></details>`});
+document.getElementById('arenas').innerHTML=ah;
 document.addEventListener('click',e=>{const id=e.target.dataset.copy;if(id){navigator.clipboard.writeText(document.getElementById(id).textContent).then(()=>{e.target.textContent='Copiato ✓';e.target.classList.add('ok')})}});
 document.getElementById('copyAns').onclick=e=>{const R={};for(const el of document.querySelectorAll('[data-q]')){const q=el.dataset.q;if((el.type==='radio'||el.type==='checkbox')&&!el.checked)continue;const v=el.value.trim();if(!v)continue;(R[q]=R[q]||[]).push(v)}
  const txt='RISPOSTE LA CUMPA\n'+Object.entries(R).map(([q,v])=>`- ${q}: ${v.join(', ')}`).join('\n');const o=document.getElementById('out');o.hidden=false;o.textContent=txt;navigator.clipboard.writeText(txt).then(()=>{e.target.textContent='Copiato ✓ incollalo in chat';e.target.classList.add('ok')}).catch(()=>{})};

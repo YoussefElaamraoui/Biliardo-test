@@ -23,7 +23,7 @@ export function drawPlat(g, a, b, y, th, top, topSh, band, pillar, pillarCol = '
 }
 
 // ======== Colosseo della Stecca: sunset coliseum with a winged guardian ========
-const A1 = { key: 'colosseo', name: 'Billiard Colosseum', sub: 'Sunset arena · crowd, banners, guardian statue',
+const A1 = { key: 'colosseo', name: 'Colosseo del Biliardo', sub: 'Tramonto · pubblico, stendardi, statua guardiana',
   main: { x0: 380, x1: 1220, y: 640 }, plats: [{ x0: 330, x1: 610, y: 470 }, { x0: 990, x1: 1270, y: 470 }],
   blast: { l: -420, r: 2020, t: -760, b: 1320 }, spawn: [560, 1040], respawnY: 220 };
 A1.build = () => {
@@ -80,7 +80,7 @@ A1.over = (g, t, dt) => {
 };
 
 // ======== Torri nel Cielo: blue sky castle, waterfalls, floating islands ========
-const A2 = { key: 'torri', name: 'Sky Towers', sub: 'Floating castle · waterfalls, islands, flags',
+const A2 = { key: 'torri', name: 'Torri nel Cielo', sub: 'Castello sospeso · cascate, isole, bandiere',
   main: { x0: 360, x1: 1240, y: 640 }, plats: [{ x0: 300, x1: 600, y: 460 }, { x0: 1000, x1: 1300, y: 460 }],
   blast: { l: -420, r: 2020, t: -760, b: 1320 }, spawn: [560, 1040], respawnY: 220 };
 A2.build = () => {

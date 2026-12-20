@@ -33,6 +33,8 @@ export function bolt(x1, y1, x2, y2, life = .18) { FX.items.push({ k: 'bolt', x1
 export function text(x, y, txt, col = '#ffd23f', s = 1) { FX.items.push({ k: 'text', x, y, txt, col, t: 0, life: .75, s, rot: rnd(-.25, .25) }); }
 export function streak(x, y, dir, len = 160) { FX.items.push({ k: 'streak', x, y, dir, t: 0, life: .22, len }); }
 export function ko(x, y, ang, col) { FX.items.push({ k: 'ko', x, y, ang, col, t: 0, life: 1.1 }); for (let i = 0; i < 40; i++) { const a = ang + rnd(-.5, .5), v = rnd(600, 2200); P.push({ k: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(.3, .8), t: 0, col: i % 2 ? col : '#fff', w: rnd(5, 10), g: 0 }); } }
+export function slash(x, y, dir, col, s = 1, up = 0) { FX.items.push({ k: 'slash', x, y, dir, col, s, up, t: 0, life: .16 }); }
+export function flare(x, y, col = '#ffffff', s = 1) { FX.items.push({ k: 'flare', x, y, col, s, t: 0, life: .16 }); }
 export function shock(x, y, col = '#ffffff', r = 120) { FX.items.push({ k: 'ring', x, y, t: 0, life: .35, r, col }); }
 
 export function update(dt) {
@@ -70,7 +72,17 @@ export function draw(g) {
       const sc = e.s * (u < .15 ? .4 + u / .15 * .9 : 1.3 - (u - .15) * .3); g.save(); g.translate(e.x, e.y - u * 50); g.rotate(e.rot); g.scale(sc, sc); g.globalAlpha = Math.min(1, k * 3);
       g.font = 'italic 900 64px "Trebuchet MS",Impact,system-ui'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 16; g.strokeStyle = INK; g.strokeText(e.txt, 0, 0); g.lineWidth = 6; g.strokeStyle = '#fff'; g.strokeText(e.txt, 0, 0); g.fillStyle = e.col; g.fillText(e.txt, 0, 0); g.restore(); g.globalAlpha = 1;
     } else if (e.k === 'streak') { g.strokeStyle = `rgba(255,255,255,${k})`; g.lineWidth = 4; for (let i = 0; i < 5; i++) { const yy = e.y - 60 + i * 30; g.beginPath(); g.moveTo(e.x - e.dir * 30, yy); g.lineTo(e.x - e.dir * (30 + e.len * (1 - i % 2 * .4)), yy); g.stroke(); } }
-    else if (e.k === 'ko') {
+    else if (e.k === 'slash') {
+      g.save(); g.translate(e.x, e.y); g.scale(e.dir * e.s, e.s); if (e.up) g.rotate(-1.1); g.globalAlpha = Math.min(1, k * 1.8);
+      const a0 = -1.25 + u * .25, a1 = .9 + u * .3, R = 150; // crescent: outer arc minus offset inner arc
+      g.beginPath(); g.arc(0, 0, R, a0, a1); g.arc(-26, 6, R - 18, a1, a0, true); g.closePath();
+      const gr = g.createLinearGradient(-R, 0, R, 0); gr.addColorStop(0, e.col + '00'); gr.addColorStop(.55, e.col); gr.addColorStop(1, '#ffffff'); g.fillStyle = gr; g.fill();
+      g.lineWidth = 3; g.strokeStyle = '#ffffffcc'; g.beginPath(); g.arc(0, 0, R, a0 + .3, a1); g.stroke(); g.restore(); g.globalAlpha = 1;
+    } else if (e.k === 'flare') {
+      g.save(); g.translate(e.x, e.y); g.globalAlpha = k; const L = 260 * e.s * (0.6 + u), w = 14 * e.s * k + 2;
+      for (const [c, m] of [[e.col, 1.6], ['#ffffff', 1]]) { g.fillStyle = c; g.beginPath(); g.moveTo(-L, 0); g.lineTo(0, -w * m); g.lineTo(L, 0); g.lineTo(0, w * m); g.fill(); g.beginPath(); g.moveTo(0, -L * .55); g.lineTo(w * m * .7, 0); g.lineTo(0, L * .55); g.lineTo(-w * m * .7, 0); g.fill(); }
+      g.restore(); g.globalAlpha = 1;
+    } else if (e.k === 'ko') {
       g.save(); g.translate(e.x, e.y); g.rotate(e.ang); g.globalAlpha = Math.min(1, k * 2);
       const L = 1400, wdt = 260 * (1 - u * .6); const gr = g.createLinearGradient(0, 0, -L, 0); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.25, e.col); gr.addColorStop(1, e.col + '00');
       g.fillStyle = gr; g.beginPath(); g.moveTo(40, 0); g.lineTo(-L, -wdt); g.lineTo(-L, wdt); g.closePath(); g.fill();
