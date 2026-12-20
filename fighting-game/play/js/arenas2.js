@@ -2,8 +2,8 @@
 import { drawPlat, W, H } from './arenas.js';
 const INK = '#17121f', rnd = (a, b) => a + Math.random() * (b - a);
 const line = (g, w, c) => { g.lineWidth = w; g.strokeStyle = c; g.lineJoin = 'round'; g.lineCap = 'round'; };
-const LAYOUT = { main: { x0: 390, x1: 1210, y: 640 }, plats: [{ x0: 300, x1: 600, y: 468 }, { x0: 1000, x1: 1300, y: 468 }, { x0: 660, x1: 940, y: 310 }],
-  blast: { l: -420, r: 2020, t: -760, b: 1320 }, spawn: [560, 1040], respawnY: 200 };
+const LAYOUT = { main: { x0: 230, x1: 1370, y: 660 }, plats: [{ x0: 230, x1: 560, y: 470 }, { x0: 1040, x1: 1370, y: 470 }, { x0: 640, x1: 960, y: 300 }],
+  blast: { l: -700, r: 2300, t: -820, b: 1360 }, spawn: [500, 1100], respawnY: 180 };
 
 function img(src) { const i = new Image(); i.src = src; return i; }
 function cover(g, im) { if (!im.complete || !im.naturalWidth) { g.fillStyle = '#211a2d'; g.fillRect(0, 0, W, H); return; } const s = Math.max(W / im.naturalWidth, H / im.naturalHeight); const w = im.naturalWidth * s, h = im.naturalHeight * s; g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); }
