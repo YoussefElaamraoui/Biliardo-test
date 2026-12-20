@@ -70,7 +70,7 @@ export function draw(g) {
       for (const [w, c] of [[22, '#7a3cff66'], [12, '#b06bff'], [6, '#7ff6ff'], [2.5, '#ffffff']]) { g.strokeStyle = c; g.lineWidth = w * (k * .6 + .4); g.lineJoin = 'round'; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
     } else if (e.k === 'text') {
       const sc = e.s * (u < .15 ? .4 + u / .15 * .9 : 1.3 - (u - .15) * .3); g.save(); g.translate(e.x, e.y - u * 50); g.rotate(e.rot); g.scale(sc, sc); g.globalAlpha = Math.min(1, k * 3);
-      g.font = 'italic 900 64px "Trebuchet MS",Impact,system-ui'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 16; g.strokeStyle = INK; g.strokeText(e.txt, 0, 0); g.lineWidth = 6; g.strokeStyle = '#fff'; g.strokeText(e.txt, 0, 0); g.fillStyle = e.col; g.fillText(e.txt, 0, 0); g.restore(); g.globalAlpha = 1;
+      g.font = 'italic 900 64px "Barlow Condensed",Impact,sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 16; g.strokeStyle = INK; g.strokeText(e.txt, 0, 0); g.lineWidth = 6; g.strokeStyle = '#fff'; g.strokeText(e.txt, 0, 0); g.fillStyle = e.col; g.fillText(e.txt, 0, 0); g.restore(); g.globalAlpha = 1;
     } else if (e.k === 'streak') { g.strokeStyle = `rgba(255,255,255,${k})`; g.lineWidth = 4; for (let i = 0; i < 5; i++) { const yy = e.y - 60 + i * 30; g.beginPath(); g.moveTo(e.x - e.dir * 30, yy); g.lineTo(e.x - e.dir * (30 + e.len * (1 - i % 2 * .4)), yy); g.stroke(); } }
     else if (e.k === 'slash') {
       g.save(); g.translate(e.x, e.y); g.scale(e.dir * e.s, e.s); if (e.up) g.rotate(-1.1); g.globalAlpha = Math.min(1, k * 1.8);
