@@ -62,22 +62,26 @@ function motes(g, M, t, dt, col, up = -12) { g.save(); g.globalCompositeOperatio
 function glow(g, x, y, r, col, a) { g.save(); g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, '#00000000'); g.globalAlpha = a; g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.restore(); g.globalAlpha = 1; }
 function speedVignette(g) { const gr = g.createRadialGradient(W / 2, H / 2, H * .45, W / 2, H / 2, H * .95); gr.addColorStop(0, '#00000000'); gr.addColorStop(1, '#0b081499'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
 
-function make(key, name, sub, owner, file, style, overlay) {
-  const A = { key, name, sub, owner, thumb: `art/th_${key}.jpg`, ...structuredClone(LAYOUT) };
+function make(key, name, sub, owner, file, style, overlay, opt = {}) {
+  const A = { key, name, sub, owner, thumb: `art/th_${key}.jpg`, ...structuredClone(opt.layout || LAYOUT) };
   // static layers are painted once into offscreen canvases: the per-frame cost is two drawImage calls
-  A.build = () => { A.st = {}; A.bgc = null; A.fgc = null; A.im = img(`art/bg_${key}.jpg`); };
+  A.build = () => { A.st = {}; A.bgc = null; A.fgc = null; A.im = img(opt.bg || `art/bg_${key}.jpg`); if (opt.fg) A.fim = img(opt.fg); };
   const bake = () => { if (A.bgc || !A.im.complete || !A.im.naturalWidth) return; const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); cover(x, A.im); speedVignette(x); A.bgc = c; };
   A.bg = (g, t, dt) => { bake(); if (A.bgc) g.drawImage(A.bgc, 0, 0); else cover(g, A.im); overlay(g, t, dt, A.st); };
   const FX0 = -200, FY0 = 200, FW = 2000, FH = 900, FS = 1.25;
-  A.fg = g => { if (!A.fgc) { const c = document.createElement('canvas'); c.width = FW * FS; c.height = FH * FS; const x = c.getContext('2d'); x.scale(FS, FS); x.translate(-FX0, -FY0); const m = A.main; style.main(x, m.x0, m.x1, m.y, 0); A.plats.forEach((p, i) => style.plat(x, p.x0, p.x1, p.y, 0, i)); A.fgc = c; } g.drawImage(A.fgc, FX0, FY0, FW, FH); };
+  if (opt.fg) A.fg = (g, t) => { if (A.fim && A.fim.complete && A.fim.naturalWidth) g.drawImage(A.fim, FX0, FY0, FW, FH); if (opt.fgfx) opt.fgfx(g, t); };   // stage rendered in 3D (Blender), aligned to the collision layout
+  else A.fg = g => { if (!A.fgc) { const c = document.createElement('canvas'); c.width = FW * FS; c.height = FH * FS; const x = c.getContext('2d'); x.scale(FS, FS); x.translate(-FX0, -FY0); const m = A.main; style.main(x, m.x0, m.x1, m.y, 0); A.plats.forEach((p, i) => style.plat(x, p.x0, p.x1, p.y, 0, i)); A.fgc = c; } g.drawImage(A.fgc, FX0, FY0, FW, FH); };
   A.over = () => {};
   return A;
 }
 export const ARENAS2 = [
-  make('garage', 'Officina di Mario', 'Ingranaggi, scintille di saldatura, ponte idraulico', 'meccanico', 'bg_garage', { main: steelLift, plat: (g, a, b, y) => bench(g, a, b, y) },
-    (g, t, dt, S) => { S.p1 = S.p1 || []; S.p2 = S.p2 || []; S.m = S.m || parts(20, () => ({ x: rnd(0, W), y: rnd(0, H), r: rnd(1, 3), s: rnd(.5, 1.5), p: rnd(0, 6) }));
-      const fl = .55 + .45 * Math.abs(Math.sin(t * 17) * Math.sin(t * 3)); glow(g, 560, 290, 160, '#ffb04a', .35 * fl); glow(g, 1060, 290, 160, '#ffb04a', .35 * fl);
-      sparkFountain(g, S.p1, 560, 290, t, dt); sparkFountain(g, S.p2, 1060, 290, t, dt); motes(g, S.m, t, dt, '#ffcf8a', 10); }),
+  make('garage', 'Officina di Mario', 'Palco sospeso, reattore, ingranaggi giganti', 'meccanico', 'bg_garage', { main: steelLift, plat: (g, a, b, y) => bench(g, a, b, y) },
+    (g, t, dt, S) => { S.m = S.m || parts(24, () => ({ x: rnd(0, W), y: rnd(0, H), r: rnd(1, 2.6), s: rnd(.5, 1.5), p: rnd(0, 6) }));
+      const fl = .8 + .2 * Math.sin(t * 23) * Math.sin(t * 2.1); glow(g, 800, 40, 380, '#ff7a2a', .18 * fl); motes(g, S.m, t, dt, '#ffcf8a', 10); },
+    { bg: 'art/st_garage_bg.webp', fg: 'art/st_garage_fg.webp',
+      layout: { main: { x0: 140, x1: 1460, y: 650 }, plats: [{ x0: 230, x1: 610, y: 455 }, { x0: 990, x1: 1370, y: 455 }, { x0: 610, x1: 990, y: 272 }],
+        blast: { l: -760, r: 2360, t: -840, b: 1380 }, spawn: [480, 1120], respawnY: 170 },
+      fgfx: (g, t) => { const p = .6 + .4 * Math.sin(t * 2.6); glow(g, 800, 898, 150, '#ff8a2a', .55 * p); } }),
   make('mente', 'Studio dello Psicologo', 'Biblioteca, macchie di Rorschach, pendolo', 'nigo', 'bg_mente', { main: lectern, plat: (g, a, b, y) => books(g, a, b, y) },
     (g, t, dt, S) => { S.m = S.m || parts(26, () => ({ x: rnd(0, W), y: rnd(0, H), r: rnd(1, 3.5), s: rnd(.3, 1.2), p: rnd(0, 6) }));
       const f = .8 + .2 * Math.sin(t * 9) * Math.sin(t * 2.3); glow(g, 800, 230, 300, '#ffd27a', .25 * f); glow(g, 190, 470, 120, '#ffb04a', .4 * f); glow(g, 1400, 450, 120, '#ffb04a', .4 * f); motes(g, S.m, t, dt, '#ffe3a8', -8);
