@@ -1,0 +1,10 @@
+{
+  "name": "Mortal Biliardo",
+  "short_name": "Mortal Biliardo",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#080404",
+  "theme_color": "#080404"
+}
