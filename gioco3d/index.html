@@ -509,7 +509,7 @@ function introSync(dt){const t=G.t,ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
  let cp,cl;
  if(t<2.6){const k=ease(t/2.6);cp=new THREE.Vector3(0,20-12*k,22-14*k);cl=new THREE.Vector3(0,1.2,-1.6)}
  else if(t<SPOT0){const k=ease((t-2.6)/0.6);cp=new THREE.Vector3(1.6*k,5.5-1.6*k,6-1.6*k);cl=new THREE.Vector3(0,2.4,-1.6)}
- else if(spot>=0){const k=ease(st/0.35),sx=spot%2?-0.9:0.9;cp=new THREE.Vector3(sx*(1-k)+[1.6,-1.4,1.8,-1.5][spot]*k,2.5+0.6*(1-k),9.6-1.1*k);cl=new THREE.Vector3(0.6,1.25,2.6)}
+ else if(spot>=0){const k=ease(st/0.35),sx=spot%2?-0.9:0.9;cp=new THREE.Vector3(sx*(1-k)+[1.6,-1.4,1.8,-1.5][spot]*k,3.5+0.4*(1-k),9.2-0.7*k);cl=new THREE.Vector3(0.6,1.05,2.6)}
  else{const k=ease((t-LINE0)/0.7);cp=new THREE.Vector3(0,3.6+2.6*k,7.2+3.8*k);cl=new THREE.Vector3(0,1.3,0.6)}
  camera.position.copy(cp);camera.lookAt(cl);
  if(t>2.6&&!G.flashDone){G.flashDone=1;G.introFlash=0.5;BC.anim.play('Cheer',true,1);AC&&taiko(AC.currentTime,0.9,55)}
