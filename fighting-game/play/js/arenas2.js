@@ -2,8 +2,9 @@
 import { drawPlat, W, H } from './arenas.js';
 const INK = '#17121f', rnd = (a, b) => a + Math.random() * (b - a);
 const line = (g, w, c) => { g.lineWidth = w; g.strokeStyle = c; g.lineJoin = 'round'; g.lineCap = 'round'; };
-const LAYOUT = { main: { x0: 230, x1: 1370, y: 660 }, plats: [{ x0: 230, x1: 560, y: 470 }, { x0: 1040, x1: 1370, y: 470 }, { x0: 640, x1: 960, y: 300 }],
-  blast: { l: -700, r: 2300, t: -820, b: 1360 }, spawn: [500, 1100], respawnY: 180 };
+const LAYOUT = { main: { x0: 140, x1: 1460, y: 650 }, plats: [], blast: { l: -760, r: 2360, t: -840, b: 1380 }, spawn: [480, 1120], respawnY: 170 };
+const pl = (x0, x1, y) => ({ x0, x1, y });
+const PLATS = { garage: [pl(210, 610, 395), pl(990, 1390, 395), pl(610, 990, 170)], mente: [pl(230, 650, 392), pl(950, 1370, 392)], lab: [pl(520, 1080, 392)], server: [pl(600, 1000, 395), pl(230, 540, 190), pl(1060, 1370, 190)], strategia: [] }; // each arena plays differently; the last one is flat
 
 function img(src) { const i = new Image(); i.src = src; return i; }
 function cover(g, im) { if (!im.complete || !im.naturalWidth) { g.fillStyle = '#211a2d'; g.fillRect(0, 0, W, H); return; } const s = Math.max(W / im.naturalWidth, H / im.naturalHeight); const w = im.naturalWidth * s, h = im.naturalHeight * s; g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); }
@@ -63,9 +64,9 @@ function glow(g, x, y, r, col, a) { g.save(); g.globalCompositeOperation = 'ligh
 function speedVignette(g) { const gr = g.createRadialGradient(W / 2, H / 2, H * .45, W / 2, H / 2, H * .95); gr.addColorStop(0, '#00000000'); gr.addColorStop(1, '#0b081499'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
 
 function make(key, name, sub, owner, file, style, overlay, opt = {}) {
-  const A = { key, name, sub, owner, thumb: `art/th_${key}.jpg`, ...structuredClone(opt.layout || LAYOUT) };
+  const A = { key, name, sub, owner, thumb: `art/th_${key}.jpg`, ...structuredClone(LAYOUT), plats: PLATS[key] };
   // static layers are painted once into offscreen canvases: the per-frame cost is two drawImage calls
-  A.build = () => { A.st = {}; A.bgc = null; A.fgc = null; A.im = img(opt.bg || `art/bg_${key}.jpg`); if (opt.fg) A.fim = img(opt.fg); };
+  A.build = () => { A.st = {}; A.bgc = null; A.fgc = null; A.im = img(`art/bd_${key}.webp`); };
   const bake = () => { if (A.bgc || !A.im.complete || !A.im.naturalWidth) return; const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); cover(x, A.im); speedVignette(x); A.bgc = c; };
   A.bg = (g, t, dt) => { bake(); if (A.bgc) g.drawImage(A.bgc, 0, 0); else cover(g, A.im); overlay(g, t, dt, A.st); };
   const FX0 = -200, FY0 = 200, FW = 2000, FH = 900, FS = 1.25;
@@ -78,9 +79,7 @@ export const ARENAS2 = [
   make('garage', 'Officina di Mario', 'Palco sospeso, reattore, ingranaggi giganti', 'meccanico', 'bg_garage', { main: steelLift, plat: (g, a, b, y) => bench(g, a, b, y) },
     (g, t, dt, S) => { S.m = S.m || parts(24, () => ({ x: rnd(0, W), y: rnd(0, H), r: rnd(1, 2.6), s: rnd(.5, 1.5), p: rnd(0, 6) }));
       const fl = .8 + .2 * Math.sin(t * 23) * Math.sin(t * 2.1); glow(g, 800, 40, 380, '#ff7a2a', .18 * fl); motes(g, S.m, t, dt, '#ffcf8a', 10); },
-    { bg: 'art/st_garage_bg.webp', fg: 'art/st_garage_fg.webp',
-      layout: { main: { x0: 140, x1: 1460, y: 650 }, plats: [{ x0: 230, x1: 610, y: 455 }, { x0: 990, x1: 1370, y: 455 }, { x0: 610, x1: 990, y: 272 }],
-        blast: { l: -760, r: 2360, t: -840, b: 1380 }, spawn: [480, 1120], respawnY: 170 },
+    {
       fgfx: (g, t) => { const p = .6 + .4 * Math.sin(t * 2.6); glow(g, 800, 898, 150, '#ff8a2a', .55 * p); } }),
   make('mente', 'Studio dello Psicologo', 'Biblioteca, macchie di Rorschach, pendolo', 'nigo', 'bg_mente', { main: lectern, plat: (g, a, b, y) => books(g, a, b, y) },
     (g, t, dt, S) => { S.m = S.m || parts(26, () => ({ x: rnd(0, W), y: rnd(0, H), r: rnd(1, 3.5), s: rnd(.3, 1.2), p: rnd(0, 6) }));

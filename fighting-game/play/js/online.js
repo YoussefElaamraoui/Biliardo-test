@@ -3,9 +3,9 @@
 //  - Match packets travel phone to phone over WebRTC; if the network blocks that, they go through Firebase.
 //  - Both phones run the whole simulation and exchange only inputs. The rival's next inputs are predicted;
 //    when the real ones differ, the match rewinds to that frame and replays silently (rollback).
-const VERSION = 1; // bump whenever gameplay numbers change: both players need the same rules
+const VERSION = 3; // bump whenever gameplay numbers change: both players need the same rules
 const FIREBASE = { apiKey: 'AIzaSyDXQc202pBgrRTwVzPp9og7tHkS9mUzlYQ', authDomain: 'biliardo-7ec2c.firebaseapp.com', databaseURL: 'https://biliardo-7ec2c-default-rtdb.europe-west1.firebasedatabase.app', projectId: 'biliardo-7ec2c' };
-const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
+const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478', 'stun:stun1.l.google.com:3478', 'stun:global.stun.twilio.com:3478'] }];
 const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', LIFE = 3 * 3600e3;
 const DT = 1 / 60, WINDOW = 9, CHECK = 60;
 const params = new URLSearchParams(location.search);
@@ -47,14 +47,14 @@ export function initOnline(api) {
     enter(code, 1);
   }
   function enter(code, side) {
-    const prev = room.base; room = { base: prev, code, off: [], foe: null, here: false, rtt: null, rx: 0, rxDirect: 0, relayAt: {}, last: 0, mine: { id: me, k: side ? 'riccio' : 'meccanico', ar: 0, rdy: 0, ld: 0, m: null } };
+    const prev = room.base; room = { base: prev, code, off: [], foe: null, here: false, rtt: null, lat: { d: [], r: [] }, rx: 0, rxDirect: 0, relayAt: {}, last: 0, mine: { id: me, k: side ? 'riccio' : 'meccanico', ar: 0, rdy: 0, ld: 0, m: null } };
     NET.side = side; NET.active = true; const on = (p, f) => room.off.push(fb.onValue(at(p), s => f(s.val()))), foe = 1 - side;
     room.off.push(fb.onValue(fb.ref(db, '.info/connected'), s => { if (s.val() === true && room) { fb.onDisconnect(at('p' + side)).remove(); fb.set(at('p' + side), me); publish(); } }));
     on('p' + foe, v => { room.here = !!v; refresh(); });
     on('s' + foe, v => { if (v) foeState(JSON.parse(v)); });
     for (const t of ['i', 'p', 'q']) on('r' + foe + '/' + t, v => { if (v) receive(v, false); });
     if (side) on('rs', v => { if (v) resync(JSON.parse(v)); });
-    room.ping = setInterval(() => { if (room.foe) send('p', [me, Math.round(performance.now())]); netChip(); }, 700);
+    room.ping = setInterval(() => { if (room.foe) send('p', [me, Math.round(performance.now())]); netChip(); }, 200); // often enough to keep the phone's radio awake, or Wi-Fi power saving inflates the reading
     G.state = 'title'; G.F = []; NET.lobby();
   }
   function publish() { if (room) fb.set(at('s' + NET.side), JSON.stringify(room.mine)).catch(() => {}); }
@@ -68,19 +68,19 @@ export function initOnline(api) {
   function advance() {
     const a = room.mine, b = room.foe; if (!b) return; const next = room.last + 1;
     if (NET.side === 0 && a.rdy === next && b.rdy === next && a.m?.n !== next) {
-      const lag = (room.rtt ?? 120) / 2 / 16.7; a.m = { n: next, p: [a.k, b.k], ar: a.ar < 0 ? Math.random() * ALL.length | 0 : a.ar, d: Math.max(2, Math.min(5, Math.round(lag - 1))) }; publish();
+      const lag = (room.rtt ?? 120) / 2 / 16.7; a.m = { n: next, p: [a.k, b.k], ar: a.ar < 0 ? Math.random() * ALL.length | 0 : a.ar, d: delayFor(lag * 2 * 16.7) }; publish();
     }
     const m = NET.side ? b.m : a.m;
     if (m && m.n === next && a.rdy === next && room.loading !== next) {
       room.loading = next; $('loading').hidden = false; $('loadBar').style.width = '60%'; $('tip').textContent = 'Carico i lottatori…';
-      Promise.all(m.p.map(api.ensureChar)).then(() => { if (!room) return; a.ld = next; publish(); advance(); });
+      api.ensureFighters(m.p).then(() => { if (!room) return; a.ld = next; publish(); advance(); });
     }
     if (m && m.n === next && a.ld === next && b.ld >= next) { room.last = next; room.m = m; $('loading').hidden = true; api.setupMatch(m.p[0], m.p[1], ALL[m.ar], false, true); api.startVS(); }
   }
   function gone(msg = 'Il rivale è uscito dalla stanza.') {
     const guest = NET.side === 1, busy = NET.playing || G.state === 'vs'; $('loading').hidden = true;
     if (guest || busy) { NET.leave(); api.toTitle(); showOnly('online', 'soundBtn', 'fsBtn'); say(msg); return; }
-    room.foe = null; room.here = false; Object.assign(room.mine, { rdy: 0, ld: 0, m: null }); room.last = 0; room.loading = 0; room.rtt = null; hangUp(); fb.remove(at('guest')); publish(); if (G.state === 'results') api.toTitle(); NET.lobby(); $('lbFoe').dataset.note = msg; refresh();
+    room.foe = null; room.here = false; Object.assign(room.mine, { rdy: 0, ld: 0, m: null }); room.last = 0; room.loading = 0; room.rtt = null; room.lat = { d: [], r: [] }; hangUp(); fb.remove(at('guest')); publish(); if (G.state === 'results') api.toTitle(); NET.lobby(); $('lbFoe').dataset.note = msg; refresh();
   }
   NET.leave = () => {
     if (!room) return; const r = room, side = NET.side; clearInterval(r.ping); clearInterval(r.flush); r.off.forEach(f => f()); hangUp(); NET.active = NET.playing = false; ses = null;
@@ -92,11 +92,11 @@ export function initOnline(api) {
   function hangUp() { sigOff.forEach(f => f()); sigOff = []; if (pc) { pc.onicecandidate = pc.onconnectionstatechange = null; pc.close(); } pc = dc = null; }
   function direct() { // WebRTC, signalled through the room
     hangUp(); if (!window.RTCPeerConnection || params.has('relay')) return;
-    const host = NET.side === 0, gid = host ? room.foe.id : me, path = 'sig/' + gid + '/', say = o => fb.push(at(path + NET.side), JSON.stringify(o)), wait = []; let tries = 0; const p = pc = new RTCPeerConnection({ iceServers: ICE });
+    const host = NET.side === 0, gid = host ? room.foe.id : me, path = 'sig/' + gid + '/', say = o => fb.push(at(path + NET.side), JSON.stringify(o)), wait = []; let tries = 0; const p = pc = new RTCPeerConnection({ iceServers: ICE, iceCandidatePoolSize: 2 });
     const wire = c => { dc = c; c.onmessage = e => receive(e.data, true); };
     const offer = async restart => { await p.setLocalDescription(await p.createOffer({ iceRestart: restart })); say({ d: p.localDescription }); };
     p.onicecandidate = e => { if (e.candidate) say({ c: e.candidate }); };
-    p.onconnectionstatechange = () => { if (host && p.connectionState === 'failed' && tries++ < 3) offer(true).catch(() => {}); netChip(); };
+    p.onconnectionstatechange = () => { if (host && p.connectionState === 'failed' && tries++ < 8) offer(true).catch(() => {}); netChip(); };
     if (host) { wire(p.createDataChannel('g', { ordered: false, maxRetransmits: 0 })); offer(false).catch(() => {}); } else p.ondatachannel = e => wire(e.channel);
     let q = Promise.resolve(); // signals are handled strictly in order
     sigOff.push(fb.onChildAdded(at(path + (1 - NET.side)), s => { const o = JSON.parse(s.val()); q = q.then(async () => { if (p !== pc) return;
@@ -106,12 +106,12 @@ export function initOnline(api) {
   const isDirect = () => dc && dc.readyState === 'open' && performance.now() - room.rxDirect < 2000;
   function send(type, data) {
     const s = JSON.stringify([type, ...data]), now = performance.now(); if (dc && dc.readyState === 'open') try { dc.send(s); } catch (e) {}
-    if (!isDirect() && now - (room.relayAt[type] || 0) > 30) { room.relayAt[type] = now; fb.set(at('r' + NET.side + '/' + type), s).catch(() => {}); }
+    if (!isDirect() && now - (room.relayAt[type] || 0) > (type === 'i' ? 15 : 90)) { room.relayAt[type] = now; fb.set(at('r' + NET.side + '/' + type), s).catch(() => {}); }
   }
   function receive(raw, direct) {
     if (!room) return; const now = performance.now(), [t, ...d] = JSON.parse(raw); if (direct) room.rxDirect = now;
-    if (t === 'p') { if (room.foe && d[0] === room.foe.id) { room.rx = now; send('q', d); } }
-    else if (t === 'q') { if (d[0] === me) { const v = now - d[1]; if (v < 5000) room.rtt = room.rtt == null ? v : room.rtt + (v - room.rtt) * .3; } }
+    if (t === 'p') { if (room.foe && d[0] === room.foe.id) { room.rx = now; if (direct && dc?.readyState === 'open') try { dc.send(JSON.stringify(['q', ...d])); } catch (e) {} else send('q', d); } }
+    else if (t === 'q') { if (d[0] === me) { const v = now - d[1], a = room.lat[direct ? 'd' : 'r']; if (v < 5000) { a.push(v); if (a.length > 15) a.shift(); } if (!direct && isDirect()) return; const u = [...a].sort((x, y) => x - y); if (u.length) room.rtt = u[Math.floor(u.length * .4)]; } } // each route keeps its own readings; the middle one, not the worst, is the ping
     else if (t === 'i' && ses && d[0] === room.m.n) { room.rx = now; ses.receive(d, now); }
   }
 
@@ -128,8 +128,9 @@ export function initOnline(api) {
 
   // -------------------------------------------------------------- rollback session
   let ses = null;
+  const delayFor = rtt => Math.max(1, Math.min(5, Math.round(rtt / 2 / 16.7 - 1)));
   function session(delay) {
-    const L = {}, R = {}, used = {}, S = {}, sums = {}, packs = {}; let F = 0, lastR = delay - 1, acked = -1, wrong = Infinity, over = -1, rf = 0, rfAt = 0, rest = 0, nextCheck = CHECK, lastSum = [-1, 0], fixedAt = 0;
+    const L = {}, R = {}, used = {}, S = {}, sums = {}, packs = {}; let F = 0, lastR = delay - 1, acked = -1, wrong = Infinity, over = -1, rf = 0, rfAt = 0, rest = 0, nextCheck = CHECK, lastSum = [-1, 0], fixedAt = 0, turn = 0;
     for (let i = 0; i < delay; i++) L[i] = R[i] = IDLE;
     const X = { stalled: 0 };
     const run = (f, quiet) => {
@@ -141,13 +142,16 @@ export function initOnline(api) {
       load(S[from]); if (over >= from) over = -1; for (let f = from; f < F; f++) run(f, true);
       if (!Q.fresh) [c.shake, c.punch, G.lines, G.hype] = keep; NET.stats.rollbacks++; NET.stats.deepest = Math.max(NET.stats.deepest, F - from);
     };
+    // the line got better or worse: change our own input delay by one frame at a time (the rival does not need to know)
+    const tune = now => { if (now - turn < 1500 || room.rtt == null) return; const want = delayFor(room.rtt), exact = room.rtt / 2 / 16.7 - 1; if (want === delay || Math.abs(exact - delay) < .75) return; turn = now;
+      if (want > delay) { if (!(F + delay in L)) L[F + delay] = enc(api.readPlayer()); delay++; L[F + delay] = L[F + delay - 1] & HELD; } else delay--; };
     X.tick = () => {
       const now = performance.now(); rewind();
       while (nextCheck < F && lastR >= nextCheck - 1 && S[nextCheck]) { const s = S[nextCheck]; lastSum = [nextCheck, sums[nextCheck] = hash(s)]; if (!NET.side) { packs[nextCheck] = JSON.stringify(s); delete packs[nextCheck - 4 * CHECK]; } nextCheck += CHECK; }
       for (const k in S) if (k < F - 30) delete S[k]; else break; delete L[F - 500]; delete R[F - 500]; delete used[F - 500];
       if (over >= 0 && lastR >= over) { X.send(); finish(); return; }
       const ahead = F - (rf + (now - rfAt + (room.rtt ?? 60) / 2) * .06); // frames in front of the rival's clock: the one ahead waits
-      if (F - lastR > WINDOW) X.stalled ||= now; else { X.stalled = 0; if (rfAt && ahead > 1.5 && rest <= 0) rest = 6; else { rest--; L[F + delay] = enc(api.readPlayer()); run(F, false); F++; } }
+      if (F - lastR > WINDOW) X.stalled ||= now; else { X.stalled = 0; if (rfAt && ahead > 1.5 && rest <= 0) rest = 6; else { rest--; tune(now); if (!(F + delay in L)) L[F + delay] = enc(api.readPlayer()); run(F, false); F++; } }
       X.send();
     };
     X.send = () => { const a = Math.max(acked + 1, F + delay - 60), list = []; for (let f = a; f < F + delay; f++) list.push(L[f].toString(36)); send('i', [room.m.n, F, a, lastR, ...lastSum, list.join()]); };
@@ -168,8 +172,8 @@ export function initOnline(api) {
   }
   NET.info = () => ({ ...NET.stats, ...(ses ? ses.info() : {}), direct: !!isDirect(), rtt: room && room.rtt });
   NET.hud = g => {
-    if (!NET.playing) return; const { W, H, INK } = api, ms = Math.round(room.rtt ?? 0), col = ms < 90 ? '#22e6d4' : ms < 180 ? '#ffe14a' : '#ff7a1a';
-    g.save(); g.textAlign = 'center'; g.font = 'italic 900 20px "Barlow Condensed"'; g.lineWidth = 5; g.strokeStyle = INK; g.strokeText(ms + ' ms', W / 2, 200 - G.oy); g.fillStyle = col; g.fillText(ms + ' ms', W / 2, 200 - G.oy); g.restore();
+    if (!NET.playing) return; const { W, H, INK } = api, ms = Math.round(room.rtt ?? 0), col = ms < 90 ? '#22e6d4' : ms < 180 ? '#ffe14a' : '#ff7a1a', label = ms + ' ms' + (isDirect() ? '' : ' · via server');
+    g.save(); g.textAlign = 'center'; g.font = 'italic 900 20px "Barlow Condensed"'; g.lineWidth = 5; g.strokeStyle = INK; g.strokeText(label, W / 2, 200 - G.oy); g.fillStyle = col; g.fillText(label, W / 2, 200 - G.oy); g.restore();
     if (ses.stalled && performance.now() - ses.stalled > 600) api.stampText('ASPETTO IL RIVALE…', '#ffe14a', .5);
   };
 
