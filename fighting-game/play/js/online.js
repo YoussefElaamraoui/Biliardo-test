@@ -26,7 +26,7 @@ export function initOnline(api) {
   const at = p => fb.ref(db, room.base + '/' + p);
   const within = (p, ms = 12000) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('Il server non risponde. Controlla la connessione e riprova.')), ms))]);
   async function connect() {
-    if (db) return; fb = await within(import('../lib/firebase.js?v=6'));
+    if (db) return; fb = await within(import('../lib/firebase.js?v=7'));
     const test = params.has('test') && params.get('db'); db = fb.getDatabase(fb.initializeApp(FIREBASE), test || undefined);
   }
   async function create() {

@@ -1,5 +1,5 @@
 // Comic-book opening: one page per fighter with panels, captions, stamps and a final lineup splash.
-import * as FX from './fx.js?v=6';
+import * as FX from './fx.js?v=7';
 const W = 1600, H = 900, INK = '#17121f';
 const ease = u => 1 - Math.pow(1 - Math.min(1, Math.max(0, u)), 3);
 const back = u => { u = Math.min(1, Math.max(0, u)); const c = 1.7; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); };
