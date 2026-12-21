@@ -106,10 +106,10 @@ function art(k, pose) { return A.spr[`${k}_2d_${pose}`] ? `${k}_2d_${pose}` : `$
 function tinted(key, col) { const id = key + '#t' + col; if (A.white[id]) return A.white[id]; const s = A.spr[key].img; const c = document.createElement('canvas'); c.width = s.width; c.height = s.height; const x = c.getContext('2d'); x.drawImage(s, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); return A.white[id] = c; }
 
 // ---------------------------------------------------------------- audio (procedural)
-let AC = null, master = null, sfxOn = true, musicOn = false, musicT = 0, musicStep = 0;
+let AC = null, master = null, sfxOn = store('lc-snd') !== '2', musicOn = !store('lc-snd') || store('lc-snd') === '0';
 const SND = {}, SND_LIST = ['hit', 'big', 'ko', 'whoosh', 'swing', 'jump', 'land', 'shield', 'spark', 'glass', 'zap', 'ink', 'super', 'click', 'count', 'go'];
 function audio() { if (AC) { if (AC.state === 'suspended') AC.resume(); return; } try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .8; master.connect(AC.destination);
-  for (const n of SND_LIST) fetch(`sfx/${n}.wav`).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => AC.decodeAudioData(b, ok, no))).then(buf => SND[n] = buf).catch(() => {}); } catch (e) {} }
+  for (const n of [...SND_LIST, 'theme']) fetch(`sfx/${n}.${n === 'theme' ? 'mp3' : 'wav'}`).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => AC.decodeAudioData(b, ok, no))).then(buf => SND[n] = buf).catch(() => {}); } catch (e) {} }
 function play(n, vol = 1, rate = 1) { const b = SND[n]; if (!b) return false; const s = AC.createBufferSource(), gg = AC.createGain(); s.buffer = b; s.playbackRate.value = rate * (0.94 + Math.random() * .12); gg.gain.value = vol; s.connect(gg); gg.connect(master); s.start(); return true; }
 function noise(dur, f0, f1, vol, type = 'bandpass', q = 1) { if (!AC) return; const t = AC.currentTime, b = AC.createBuffer(1, AC.sampleRate * dur, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length); const s = AC.createBufferSource(); s.buffer = b; const f = AC.createBiquadFilter(); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur); const gg = AC.createGain(); gg.gain.value = vol; s.connect(f); f.connect(gg); gg.connect(master); s.start(t); }
 function tone(f0, f1, dur, vol, type = 'sine', delay = 0) { if (!AC) return; const t = AC.currentTime + delay, o = AC.createOscillator(), gg = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); gg.gain.setValueAtTime(vol, t); gg.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(gg); gg.connect(master); o.start(t); o.stop(t + dur + .02); }
@@ -134,12 +134,12 @@ export function sfx(k, v = 1) {
   else if (k === 'count') tone(520, 520, .14, .12, 'triangle');
   else if (k === 'go') { tone(660, 990, .3, .15, 'triangle'); }
 }
-function music(dt) { // 140 bpm drum + bass loop, scheduled in 16th steps
-  if (!AC || !musicOn || !(G.state === 'fight' || G.state === 'super')) return; musicT -= dt; if (musicT > 0) return; musicT += 60 / 140 / 4;
-  const s = musicStep++ % 32, t = AC.currentTime + .02;
-  if (s % 8 === 0 || s === 22) tone(110, 40, .18, .5, 'sine'); if (s % 8 === 4) noise(.12, 2200, 900, .25);
-  if (s % 2 === 0) noise(.03, 9000, 7000, .05, 'highpass');
-  const bass = [45, 45, 48, 43][Math.floor(s / 8)]; if (s % 4 !== 3) { const o = AC.createOscillator(), gg = AC.createGain(); o.type = 'sawtooth'; o.frequency.value = 440 * Math.pow(2, (bass - 69) / 12); gg.gain.setValueAtTime(.06, t); gg.gain.exponentialRampToValueAtTime(.001, t + .12); const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 700; o.connect(f); f.connect(gg); gg.connect(master); o.start(t); o.stop(t + .14); }
+// fight theme: one seamless loop, softer in pause, faded out when the match ends
+let MUS = null;
+function music() {
+  if (!AC || AC.state !== 'running') return; const on = musicOn && sfxOn && SND.theme && ['vs', 'entrance', 'count', 'fight', 'super', 'paused'].includes(G.state), t = AC.currentTime;
+  if (on && !MUS) { const b = AC.createBufferSource(), v = AC.createGain(); b.buffer = SND.theme; b.loop = true; b.loopStart = .2; b.loopEnd = .2 + 25.6; v.gain.value = 0; b.connect(v); v.connect(AC.destination); b.start(t, .4); MUS = { b, v, g: -1 }; }
+  if (!MUS) return; const g = !on ? 0 : G.state === 'paused' ? .06 : G.state === 'super' ? .10 : .20; if (g !== MUS.g) { MUS.g = g; MUS.v.gain.setTargetAtTime(g, t, on ? .15 : .25); if (!on) { MUS.b.stop(t + 1.2); MUS = null; } }
 }
 
 // ---------------------------------------------------------------- input
@@ -604,7 +604,7 @@ function frame(now) {
     if (G.ending && G.ending.t > .3 && G.state !== 'results') stampText('FINE!', '#ffe14a', Math.min(1.3, .6 + G.ending.t * 1.5));
     if (G.state === 'results') drawResults();
   }
-  acc = Math.min(acc, .1); requestAnimationFrame(frame);
+  music(); acc = Math.min(acc, .1); requestAnimationFrame(frame);
 }
 const seen = (dt, cam = true) => { if (Q.on) return; FX.update(dt); if (cam) updateCam(dt); }; // effects and camera advance once per displayed frame
 function step(dt, net) { // net: [input of side 0, input of side 1] in an online match
@@ -618,7 +618,7 @@ function step(dt, net) { // net: [input of side 0, input of side 1] in an online
     const inp = net ? G.F.map((f, i) => buffer(f, net[i])) : [G.demo ? null : buffer(G.F[0], readPlayer())];
     if (G.hitstop > 0) { G.hitstop -= dt; seen(sdt * .2, false); if (!Q.on) updateCam(dt); return; }
     G.F.forEach((f, i) => update(f, sdt, f.ai ? buffer(f, aiInput(f, sdt)) : inp[i]));
-    updateProj(sdt); seen(sdt, false); if (!Q.on) { updateCam(dt); music(dt); }
+    updateProj(sdt); seen(sdt, false); if (!Q.on) { updateCam(dt); }
     if (G.ending) { G.ending.t += dt; if (G.ending.t > 2.2) { if (net) G.over = true; else showResults(); } }
   }
   if (G.state === 'results') { G.resT += dt; FX.update(dt); }
@@ -683,7 +683,8 @@ $('restart').onclick = () => { sfx('click'); go(); };
 $('rematch').onclick = () => { sfx('click'); if (online()) NET.rematch(); else go(); };
 $('reselect').onclick = () => { sfx('click'); if (online()) { NET.lobby(); return; } sel.stage = 'p1'; showOnly('select'); buildSelect(); };
 $('toMenu').onclick = () => { if (online()) NET.leave(); toTitle(); };
-$('soundBtn').onclick = () => { audio(); sfxOn = !sfxOn; $('soundBtn').textContent = sfxOn ? '♪' : '✕'; };
+const sndLabel = () => { $('soundBtn').textContent = musicOn && sfxOn ? '♪' : sfxOn ? '🔊' : '✕'; $('soundBtn').setAttribute('aria-label', musicOn && sfxOn ? 'Musica ed effetti' : sfxOn ? 'Solo effetti' : 'Muto'); }; sndLabel();
+$('soundBtn').onclick = () => { audio(); if (musicOn && sfxOn) musicOn = false; else if (sfxOn) sfxOn = false; else sfxOn = musicOn = true; store('lc-snd', sfxOn ? musicOn ? '0' : '1' : '2'); sndLabel(); }; // music + effects, effects only, silence
 const IOS = /iP(hone|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 if (IOS && !navigator.standalone && !matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches) $('iosHint').hidden = false;
 $('fsBtn').onclick = () => { if (IOS && !document.documentElement.requestFullscreen) { $('iosHint').hidden = false; $('iosHint').animate([{ transform: 'scale(1.06)' }, { transform: 'scale(1)' }], 300); return; } const d = document.documentElement; if (!document.fullscreenElement) (d.requestFullscreen || d.webkitRequestFullscreen)?.call(d)?.catch?.(() => {}); else document.exitFullscreen?.(); try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} };
