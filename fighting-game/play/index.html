@@ -109,6 +109,17 @@ html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;color:#fff;
 .tb[data-b=super].ready{background:linear-gradient(var(--sun),var(--hot));color:#fff;animation:pulse .5s infinite alternate}@keyframes pulse{to{transform:scale(1.12)}}
 #rot{display:none}
 @media (orientation:portrait) and (pointer:coarse){#rot{display:flex;position:fixed;inset:0;z-index:50;background:#17121ff2;flex-direction:column;align-items:center;justify-content:center;gap:12px;font:italic 900 26px var(--D);text-align:center;padding:30px}#rot div{font-size:60px;animation:rot 1.6s infinite}@keyframes rot{50%{transform:rotate(90deg)}}}
+.onp{width:min(92vw,760px);max-width:none}.onhead{display:flex;align-items:center;gap:16px;margin-bottom:14px}.onhead h2{margin:0}
+.oncols{display:grid;grid-template-columns:1fr 1fr;gap:14px}.oncard{background:var(--s2);border:3px solid var(--ink);padding:14px;display:flex;flex-direction:column;gap:10px;margin:0}
+.oncard b{font:italic 900 24px/1 var(--D);text-transform:uppercase}.oncard p{margin:0;color:var(--muted);font-size:14px;flex:1}.oncard .btn{justify-content:center}
+#onCode{width:100%;min-width:0;height:54px;border:4px solid var(--ink);background:#fff;color:var(--ink);font:italic 900 34px/1 var(--D);letter-spacing:8px;text-align:center;text-transform:uppercase;border-radius:0;user-select:text;-webkit-user-select:text;touch-action:manipulation}#onCode:focus-visible{outline:4px solid var(--sun)}#onCode::placeholder{color:#a79db5;letter-spacing:4px}
+.onmsg{min-height:22px;margin:12px 0 0;font:700 15px var(--B);color:var(--sun)}
+#lobby{flex-direction:column;align-items:stretch;justify-content:space-between;gap:10px;background:radial-gradient(#ffffff0d 1.2px,transparent 1.4px) 0 0/12px 12px,linear-gradient(100deg,#4a1a2c 0 49.8%,#152c52 50.2%)}
+.lbcode{display:flex;align-items:center;gap:12px;background:var(--sun);color:var(--ink);border:4px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:2px 18px;transform:skewX(-8deg);margin-right:auto}.lbcode small{font:italic 900 14px var(--D);letter-spacing:1px}.lbcode b{font:italic 900 clamp(32px,7vh,54px)/1.05 var(--D);letter-spacing:6px;user-select:text;-webkit-user-select:text}
+.lbduo .pan{cursor:default;min-height:clamp(96px,22vh,180px)}.pan.rdy{box-shadow:0 0 0 4px var(--cyan),6px 6px 0 var(--ink)}.pan .stt{font:italic 900 18px var(--D);letter-spacing:.5px;margin-top:auto;text-transform:uppercase}.pan.rdy .stt{color:var(--cyan)}.pan .wait{align-self:center;font:italic 900 clamp(20px,4vh,30px)/1.1 var(--D);color:#fff}
+.lbcards{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.lbcards .fcard{aspect-ratio:auto;height:clamp(84px,24vh,230px);max-height:none}.lbcards .fcard img{height:190%;bottom:auto;top:4%}#lobby .abot{flex-wrap:nowrap}#lbReady{flex:none;min-width:190px;justify-content:center}.fcard.mine{outline:5px solid var(--sun);outline-offset:-2px;z-index:2}
+.lbar{display:flex;gap:7px;align-items:center;min-width:0}.lbar button{flex:0 1 80px;min-width:44px;height:48px;border:4px solid var(--ink);background:var(--s2) center/cover;cursor:pointer;color:var(--sun);font:italic 900 24px var(--D);padding:0}.lbar button.on{border-color:var(--sun)}.lbar button:disabled{cursor:default;opacity:.45}.lbar button.on:disabled{opacity:1}.lbar span{font:italic 900 15px/1.1 var(--D);text-transform:uppercase;max-width:130px}
+.rnet{padding:0 14px 10px;font:700 14px var(--B);color:var(--sun)}.rnet:empty{display:none}
 @media (max-height:500px){.pan .st{display:none}.panel{padding:12px 16px}.tcol{gap:9px}.btn{min-height:44px}.fcard .tg{display:none}}
 </style></head><body>
 <canvas id="cv" width="1600" height="900"></canvas>
@@ -121,7 +132,7 @@ html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;color:#fff;
  <div class="logo">LA CUMPA</div>
  <div class="sub">Picchiaduro 2D · regole alla Smash · stile fumetto</div>
  <button class="btn" id="playBtn"><span>▶ SFIDA LA CPU</span><small>1 GIOCATORE</small></button>
- <button class="btn red" id="onlineBtn"><span>ONLINE</span><small>IN ARRIVO</small></button>
+ <button class="btn red" id="onlineBtn"><span>⚔ GIOCA ONLINE</span><small>CON CODICE</small></button>
  <div class="row"><button class="btn dark" id="storyBtn"><span>📖 STORIA</span></button><button class="btn dark" id="howBtn"><span>🎮 COMANDI</span></button></div>
  <div id="iosHint" hidden>📲 <b>Schermo intero su iPhone:</b> tocca Condividi ⬆ → “Aggiungi alla schermata Home”, poi apri La Cumpa dall’icona.</div>
 </div></div>
@@ -152,9 +163,22 @@ html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;color:#fff;
  <div class="abot"><div class="diff">CPU <button class="chip" data-diff="0">Facile</button><button class="chip" data-diff="1">Normale</button><button class="chip" data-diff="2">Difficile</button></div><button class="btn red" id="fightBtn"><span>COMBATTI! ▸</span></button></div>
 </div>
 
-<div class="screen" id="pause" hidden><div class="panel" style="border-color:var(--sun)"><span class="chip r">Tempo fermo</span><h2 style="margin-top:8px">Partita in pausa</h2><div class="pmenu"><button class="btn" id="resume"><span>▶ RIPRENDI</span><small>ESC</small></button><button class="btn dark" id="restart"><span>RICOMINCIA</span></button><button class="btn red" id="quit"><span>ESCI AL MENU</span></button></div></div></div>
+<div class="screen" id="online" hidden><div class="panel onp"><div class="onhead"><button class="btn dark" id="onBack"><span>◂</span></button><h2>Gioca online</h2></div>
+ <div class="oncols">
+  <div class="oncard"><b>Crea una stanza</b><p>Ricevi un codice da mandare a un amico.</p><button class="btn" id="onCreate"><span>CREA STANZA</span></button></div>
+  <form class="oncard" id="onForm"><b>Ho un codice</b><input id="onCode" aria-label="Codice della stanza" placeholder="CODICE" maxlength="5" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"><button class="btn red" id="onJoin" type="submit"><span>ENTRA</span></button></form>
+ </div><p class="onmsg" id="onMsg" role="status"></p></div></div>
 
-<div class="screen" id="results" hidden><div class="panel"><div class="rhead"><span>Riepilogo partita</span><span class="chip y" id="resRank">RANK S</span></div><h2 id="resWho"></h2><p id="resQuote"></p><div class="rgrid" id="resStats"></div>
+<div class="screen" id="lobby" hidden>
+ <div class="topbar"><button class="btn dark" id="lbBack"><span>◂ ESCI</span></button><div class="lbcode"><small>CODICE</small><b id="lbCode"></b></div><button class="btn" id="lbShare"><span>INVITA</span></button><span class="chip" id="lbNet"></span></div>
+ <div class="duo lbduo"><div class="pan" id="lbMe"></div><div class="vs"><div class="ring">VS</div></div><div class="pan" id="lbFoe"></div></div>
+ <div id="lbCards" class="lbcards"></div>
+ <div class="abot"><div id="lbArenas" class="lbar"></div><button class="btn red" id="lbReady"><span>PRONTO</span></button></div>
+</div>
+
+<div class="screen" id="pause" hidden><div class="panel" style="border-color:var(--sun)"><span class="chip r" id="pauseTag">Tempo fermo</span><h2 style="margin-top:8px" id="pauseTit">Partita in pausa</h2><div class="pmenu"><button class="btn" id="resume"><span>▶ RIPRENDI</span><small>ESC</small></button><button class="btn dark" id="restart"><span>RICOMINCIA</span></button><button class="btn red" id="quit"><span>ESCI AL MENU</span></button></div></div></div>
+
+<div class="screen" id="results" hidden><div class="panel"><div class="rhead"><span>Riepilogo partita</span><span class="chip y" id="resRank">RANK S</span></div><h2 id="resWho"></h2><p id="resQuote"></p><div class="rgrid" id="resStats"></div><div class="rnet" id="resNet"></div>
  <div class="rbtns"><button class="btn" id="rematch"><span>RIVINCITA</span></button><button class="btn dark" id="reselect"><span>LOTTATORI</span></button><button class="btn dark" id="toMenu"><span>MENU</span></button></div></div></div>
 
 <div id="touch" hidden><div id="pad"></div><div id="knob" hidden><div></div></div>
