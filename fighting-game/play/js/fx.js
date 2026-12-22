@@ -8,9 +8,9 @@ const CAP = 220;
 // ---- pre-rendered effect sheets (vfx/*.webp, built by the offline baker): colour mask tinted per fighter + white/ink layer
 const SH = {}; const TINT = {};
 export async function loadVFX(base = 'vfx/') {
-  const meta = await (await fetch(base + 'meta.json?v=10')).json();
+  const meta = await (await fetch(base + 'meta.json?v=11')).json();
   const img = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
-  await Promise.all(Object.entries(meta).map(async ([k, m]) => { if (m.one) { const w = await img(base + k + '.webp?v=10'); if (w) SH[k] = { ...m, c: null, w }; return; } const [c, w] = await Promise.all([img(base + k + '_c.webp?v=10'), img(base + k + '_w.webp?v=10')]); if (c && w) SH[k] = { ...m, c, w }; }));
+  await Promise.all(Object.entries(meta).map(async ([k, m]) => { if (m.one) { const w = await img(base + k + '.webp?v=11'); if (w) SH[k] = { ...m, c: null, w }; return; } const [c, w] = await Promise.all([img(base + k + '_c.webp?v=11'), img(base + k + '_w.webp?v=11')]); if (c && w) SH[k] = { ...m, c, w }; }));
 }
 function tint(name, col) { const id = name + col; if (TINT[id]) return TINT[id]; const s = SH[name].c, c = document.createElement('canvas'); c.width = s.width; c.height = s.height; const x = c.getContext('2d'); x.drawImage(s, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); return TINT[id] = c; }
 // toon volume effects (fire, energy, smoke, sparks, spirals): pre-coloured, no tint
@@ -68,7 +68,8 @@ export function draw(g) {
   g.globalAlpha = 1;
   for (const e of FX.items) {
     const u = e.t / e.life, k = 1 - u;
-    if (e.k === 'sheet') {
+    if (e.k === 'fn') { g.save(); e.draw(g, u, e); g.restore(); g.globalAlpha = 1; }
+    else if (e.k === 'sheet') {
       const S = SH[e.name], f = Math.min(S.n - 1, Math.floor(u * S.n)), sz = S.s;
       g.save(); g.translate(e.x, e.y); g.rotate(e.rot); g.scale(e.sx, e.sy);
       if (e.col && S.c) g.drawImage(tint(e.name, e.col), f * sz, 0, sz, sz, -sz / 2, -sz / 2, sz, sz);

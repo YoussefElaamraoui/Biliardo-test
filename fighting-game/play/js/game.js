@@ -1,10 +1,11 @@
 // LA CUMPA — platform fighter core (Canvas 2D, fixed 60 Hz step).
-import { ARENAS, W, H } from './arenas.js?v=10';
-import { ARENAS2 } from './arenas2.js?v=10';
+import { ARENAS, W, H } from './arenas.js?v=11';
+import { ARENAS2 } from './arenas2.js?v=11';
 const ALL = [...ARENAS2];
-import * as FXM from './fx.js?v=10';
-import { initOnline } from './online.js?v=10';
-import { makeIntro } from './intro.js?v=10';
+import * as FXM from './fx.js?v=11';
+import * as SPX from './spec.js?v=11';
+import { initOnline } from './online.js?v=11';
+import { makeIntro } from './intro.js?v=11';
 
 // While an online match re-simulates past frames (Q.on), effects and sounds already played for those frames stay silent.
 const Q = { on: false, f: -1, log: new Map(), fresh: false };
@@ -14,6 +15,8 @@ function gate(kind) {
   let s = Q.log.get(Q.f); if (!s) { Q.log.set(Q.f, s = new Set()); Q.log.delete(Q.f - 40); } s.add(kind); return true;
 }
 const FX = { ...FXM }; for (const n of ['toon', 'sheet', 'burst', 'ink', 'sparks', 'pixels', 'shards', 'dust', 'smoke', 'elec', 'bolt', 'shock', 'text', 'ko', 'slash']) FX[n] = (...a) => gate(n + (typeof a[0] === 'string' ? a[0] : '')) ? FXM[n](...a) : false;
+
+const SP = { ...SPX }; for (const n of ['gather', 'blot', 'hexburst', 'circuit', 'pillar', 'shatter', 'quake', 'plate', 'riser', 'jab', 'shieldBreak', 'parry']) SP[n] = (...a) => { if (gate('sp' + n)) SPX[n](...a); };
 
 const $ = id => document.getElementById(id);
 const cv = $('cv'), g = cv.getContext('2d');
@@ -26,37 +29,51 @@ const store = (k, v) => { try { if (v === undefined) return localStorage.getItem
 let gfx3 = !location.search.includes('basic'), V3 = null, V3p = null;
 const in3 = () => V3 && V3.on;
 function load3() { // engine first, then the fighters asked for; any failure falls back to the drawn version
-  return V3p ??= import('./r2d.js?v=10').then(m => { V3 = new m.View($('gl'), TOUCH); V3.onSwing = FXM.ribbon; V3.on = false; fitCanvas(); return V3; }).catch(e => { console.warn('WebGL off', e.message); gfx3 = false; V3 = null; });
+  return V3p ??= import('./r2d.js?v=11').then(m => { V3 = new m.View($('gl'), TOUCH); V3.onSwing = FXM.ribbon; V3.on = false; fitCanvas(); return V3; }).catch(e => { console.warn('WebGL off', e.message); gfx3 = false; V3 = null; });
 }
 async function ensureFighters(ks) { if (gfx3) { const v = await load3(); if (v) try { await v.load(ks); return; } catch (e) { console.warn(e.message); gfx3 = false; } } await Promise.all(ks.map(ensureChar)); }
 
 // ---------------------------------------------------------------- characters
 export const CH = [
-  { k: 'nigo', name: 'NIGO', title: 'Lo Strizzacervelli dai Tricipiti', col: '#ff9a2a', ono: 'WHAM!', sfx: 'ink', elem: 'ink', h: 262, w: 1.22, run: 470, air: 380, jump: 1080,
+  { k: 'nigo', name: 'NIGO', title: 'Lo Strizzacervelli dai Tricipiti', col: '#ff9a2a', ono: 'WHAM!', sfx: 'ink', elem: 'ink', h: 262, w: 1.17, run: 470, air: 380, jump: 1080,
     story: ['Psicologo di giorno. Un pendolo in una mano, tricipiti leggendari nell’altra.', 'Ogni pugno arriva con una diagnosi gratuita.'], quote: 'Parlami di tua madre... dopo questo.',
     stats: { Potenza: 5, Velocità: 2, Portata: 2, Peso: 5 }, special: 'Shock di Rorschach', super: 'SEDUTA DI TRICIPITI' },
   { k: 'emmanuel', name: 'EMMANUEL', title: 'Il Dottore Nano', col: '#22e6d4', ono: 'ZZRAK!', sfx: 'zap', elem: 'nano', h: 245, w: 1.0, run: 520, air: 420, jump: 1150,
     story: ['Scienziato dei materiali. Si è ricostruito il braccio con la nanotecnologia.', 'Sesia, il suo pit bull, morde prima e non fa mai domande.'], quote: 'Sesia. Riporta.',
     stats: { Potenza: 3, Velocità: 3, Portata: 5, Peso: 3 }, special: 'Raggio Nano', super: 'SESIA SCATENATA' },
-  { k: 'riccio', name: 'YOUSSEF', title: 'L’Overclocker', col: '#b44dff', ono: 'KZZZT!', sfx: 'zap', elem: 'bolt', h: 238, w: .9, run: 600, air: 470, jump: 1200,
+  { k: 'riccio', name: 'YOUSSEF', title: 'L’Overclocker', col: '#b44dff', ono: 'KZZZT!', sfx: 'zap', elem: 'bolt', h: 238, w: 1.05, run: 600, air: 470, jump: 1200,
     story: ['I suoi occhiali girano su diecimila core.', 'Quando il chip va in overclock, parlano i fulmini.'], quote: 'Sto girando al 110%. Tu sei già in crash.',
     stats: { Potenza: 4, Velocità: 5, Portata: 3, Peso: 2 }, special: 'Arco Overclock', super: '10.000 CORE' },
-  { k: 'analista', name: 'MATTY', title: 'Il Rompidati', col: '#3ab8ff', ono: 'KRSSSH!', sfx: 'glass', elem: 'shard', h: 252, w: 1.0, run: 540, air: 440, jump: 1150,
+  { k: 'analista', name: 'MATTY', title: 'Il Rompidati', col: '#3ab8ff', ono: 'KRSSSH!', sfx: 'glass', elem: 'shard', h: 252, w: .96, run: 540, air: 440, jump: 1150,
     story: ['Ha già calcolato come perderai.', 'Grafici, ologrammi e una proiezione di colpi a segno del 100%.'], quote: 'Statisticamente, non avevi chance.',
     stats: { Potenza: 3, Velocità: 4, Portata: 4, Peso: 3 }, special: 'Frantuma Dati', super: 'PROIEZIONE TOTALE' },
-  { k: 'meccanico', name: 'MARIO', title: 'Il Re dell’Officina', col: '#ff5a1a', ono: 'KRA-KOOM!', sfx: 'boom', elem: 'spark', h: 255, w: 1.15, run: 480, air: 390, jump: 1080,
+  { k: 'meccanico', name: 'MARIO', title: 'Il Re dell’Officina', col: '#ff5a1a', ono: 'KRA-KOOM!', sfx: 'boom', elem: 'spark', h: 255, w: 1.2, run: 500, air: 390, jump: 1080,
     story: ['L’officina è il suo castello, la chiave dinamometrica la sua corona.', 'Aggiusta tutto. A partire dalla tua faccia.'], quote: 'Coppia di serraggio: massima.',
     stats: { Potenza: 5, Velocità: 2, Portata: 3, Peso: 4 }, special: 'Schianto a Coppia', super: 'COPPIA MASSIMA' }];
 for (const c of CH) c.jump = Math.round(c.jump * 1.22); // clears the platforms, which now sit above head height
 const BY = Object.fromEntries(CH.map(c => [c.k, c]));
 const TEAM = ['#ff3b4e', '#2f8bff'];
 
+// Defence: every fighter guards in his own way. wear = how fast blows consume it, drain = cost of holding it, regen = recovery per second
+const DEF = {
+  ink: { name: 'Bende incrociate', tip: 'dura a lungo e carica la super', wear: .7, drain: .15, regen: .14, parry: .1, charge: 1 },
+  nano: { name: 'Nanocupola', tip: 'assorbe i proiettili e si ripara da sola', wear: 1, drain: .18, regen: .24, parry: .1, absorb: 1 },
+  bolt: { name: 'Gabbia elettrica', tip: 'chi la tocca prende la scossa, ma dura poco', wear: 1.15, drain: .26, regen: .18, parry: .1, shock: 4 },
+  shard: { name: 'Specchio dati', tip: 'rimanda i proiettili, scoperto alle spalle', wear: 1, drain: .18, regen: .16, parry: .12, reflect: 1, front: 1 },
+  spark: { name: 'Lastra d’acciaio', tip: 'non arretra mai, ma è lenta e scoperta dietro', wear: .6, drain: .12, regen: .1, parry: 0, solid: 1, front: 1, raise: .07 }};
+const COOL = { ink: 1.5, nano: 1.6, bolt: 1.8, shard: 1.9, spark: 1.8 }; // seconds before the next special
+// Repetition: the last eight moves are remembered. A repeated move hits softer and recovers later, a fresh one hits a little harder
+const reps = f => { const u = f.used || '', k = u.slice(-1); let n = 0; for (let i = u.length - 2; i >= 0; i--) if (u[i] === k) n++; return n; };
+const CODE = { light: 'l', heavy: 'h', air: 'a', grab: 'g', sweep: 's', uph: 'u', spike: 'k', rise: 'r', special: 'x', super: 'z', throw: 't' };
+const fresh = f => { const n = f.mvName === 'super' ? 0 : reps(f); return n ? Math.max(.4, 1 - .12 * n) : 1.05; };
+const tired = f => { const n = reps(f), q = f.mvName; return q === 'super' || q === 'throw' ? 0 : q === 'light' ? (n < 3 ? 0 : Math.min(.3, (n - 2) * .08)) : n < 2 ? 0 : Math.min(.4, (n - 1) * (q === 'heavy' ? .1 : .06)); }; // extra recovery of a repeated move
+
 // moves: frames = [pose, until-time], hit = {t:[a,b], x,y (world px, x forward), r, d dmg, b base kb px/s, g growth per %, a angle deg}
 const MV = {
   light: { dur: .24, lunge: 170, frames: [['light', .24]], hit: { t: [.03, .11], x: 95, y: -140, r: 80, d: 6, b: 360, g: 5.5, a: 35 } },
   heavy: { dur: .46, lunge: 330, frames: [['h1', .08], ['h2', .16], ['h3', .32], ['h4', .46]], hit: { t: [.08, .19], x: 125, y: -140, r: 94, d: 13, b: 640, g: 10.5, a: 40 } },
-  air: { dur: .3, air: 1, frames: [['jump', .3]], hit: { t: [.03, .2], x: 70, y: -110, r: 90, d: 8, b: 400, g: 6.5, a: 48 } },
-  grab: { dur: .4, frames: [['h1', .1], ['h2', .4]], grab: 1, hit: { t: [.07, .16], x: 85, y: -130, r: 62, d: 0, b: 0, g: 0, a: 0 } },
+  air: { dur: .34, air: 1, frames: [['jump', .34]], hit: { t: [.04, .18], x: 70, y: -110, r: 88, d: 7, b: 400, g: 6.5, a: 48 } },
+  grab: { dur: .48, frames: [['h1', .1], ['h2', .48]], grab: 1, hit: { t: [.07, .16], x: 85, y: -130, r: 62, d: 0, b: 0, g: 0, a: 0 } },
   sweep: { dur: .32, frames: [['h3', .16], ['h4', .32]], hit: { t: [.05, .14], x: 105, y: -34, r: 72, d: 7, b: 400, g: 5, a: 74 } },
   uph: { dur: .46, air: 1, frames: [['h1', .08], ['h3', .3], ['h4', .46]], hit: { t: [.08, .2], x: 34, y: -238, r: 100, d: 13, b: 640, g: 10, a: 86 } },
   spike: { dur: .42, air: 1, frames: [['h2', .1], ['h3', .42]], hit: { t: [.1, .24], x: 34, y: -36, r: 80, d: 12, b: 430, g: 8.5, a: -72 } },
@@ -64,21 +81,21 @@ const MV = {
 };
 const PER = { // per-character tuning of heavy hits
   nigo: { heavy: { d: 16, b: 690, g: 11 }, light: { d: 7 } },
-  meccanico: { heavy: { d: 16, y: -70, a: 62, x: 135 }, light: { x: 110 } },
-  riccio: { heavy: { d: 12, g: 10 }, light: { d: 5 } },
-  analista: { heavy: { x: 150, r: 100 } },
-  emmanuel: { heavy: { x: 160, r: 90, d: 12 } }};
+  meccanico: { heavy: { d: 17, b: 680, g: 11.3, y: -70, a: 62, x: 135 }, light: { x: 110 } },
+  riccio: { heavy: { d: 13, g: 11.4, x: 132 }, light: { d: 6, x: 105 }, air: { d: 8, g: 7 }, spike: { d: 13 }, uph: { d: 14, g: 10.8 } },
+  analista: { heavy: { x: 145, r: 96 } },
+  emmanuel: { heavy: { x: 160, r: 92, d: 13 }, light: { d: 7 } }};
 function seq(c, name, m) { const k = c.k;
   if (name === 'light' && has(k + '_L0')) return { ...m, frames: [['L0', .03], ['L1', .07], ['L2', .15], ['L3', m.dur]] };
   if (name === 'heavy' && has(k + '_H0')) return { ...m, frames: [['H0', .04], ['H1', .08], ['H2', .12], ['H3', .17], ['H4', .3], ['H5', m.dur]] };
   return m; }
 function move(c, name) { const m = seq(c, name, MV[name]), o = (PER[c.k] || {})[name]; return o ? { ...m, hit: { ...m.hit, ...o } } : m; }
-const SPECIAL = {
-  ink: { dur: .44, frames: [['h2', .1], ['h3', .34], ['h4', .44]], at: .1 },
-  nano: { dur: .4, frames: [['h1', .11], ['h2', .32], ['h4', .4]], at: .11 },
-  bolt: { dur: .4, frames: [['h2', .08], ['h3', .32], ['h4', .4]], at: .08 },
-  shard: { dur: .4, frames: [['h2', .1], ['h3', .32], ['h4', .4]], at: .1 },
-  spark: { dur: .55, frames: [['h1', .2], ['h3', .42], ['h4', .55]], at: .2 }};
+const SPECIAL = { // wind-up, release at `at`, held strike, recovery
+  ink: { dur: .54, frames: [['h1', .15], ['h2', .18], ['h3', .4], ['h4', .54]], at: .155 },
+  nano: { dur: .5, frames: [['h1', .13], ['h2', .2], ['h3', .36], ['h4', .5]], at: .135 },
+  bolt: { dur: .5, frames: [['h1', .13], ['h2', .17], ['h3', .38], ['h4', .5]], at: .135 },
+  shard: { dur: .5, frames: [['h1', .13], ['h2', .2], ['h3', .4], ['h4', .5]], at: .135 },
+  spark: { dur: .64, frames: [['h1', .22], ['h2', .25], ['h3', .52], ['h4', .64]], at: .25 }};
 
 // ---------------------------------------------------------------- assets
 const A = { spr: {}, face: {}, sesia: null, out: {}, white: {}, art: {}, xp: {}, hero: {} };
@@ -86,17 +103,17 @@ const has = k => !!A.spr[k];
 const HEROES = [['nigo', 'idle'], ['nigo', 'h2'], ['nigo', 'win1'], ['emmanuel', 'idle'], ['emmanuel', 'win1'], ['riccio', 'idle'], ['riccio', 'intro'], ['riccio', 'win1'], ['analista', 'idle'], ['meccanico', 'idle'], ['meccanico', 'h1'], ['meccanico', 'win1']];
 const heroOf = (k, ...p) => k + '_' + (p.find(q => HEROES.some(h => h[0] === k && h[1] === q)) || 'idle');
 async function loadAssets(onProgress) {
-  const meta = {}; await Promise.all(CH.map(async c => { const m = await fetch(`spr/${c.k}.json?v=10`).then(r => r.json()); for (const n in m) if (!m[n].v || m[n].b) meta[n] = { ax: m[n].b ? m[n].b[0] : m[n].ax, ay: m[n].b ? m[n].b[1] : m[n].ay, bh: 707 }; }));
+  const meta = {}; await Promise.all(CH.map(async c => { const m = await fetch(`spr/${c.k}.json?v=11`).then(r => r.json()); for (const n in m) if (!m[n].v || m[n].b) meta[n] = { ax: m[n].b ? m[n].b[0] : m[n].ax, ay: m[n].b ? m[n].b[1] : m[n].ay, bh: 707 }; }));
   const jobs = []; let n = 0; const total = Object.keys(meta).length + CH.length + 10;
   const img = src => new Promise(r => { const i = new Image(); i.onload = () => { onProgress(++n / total); r(i); }; i.onerror = () => r(null); i.src = src; });
   A.meta = meta; A.loading = {}; A.seq = {};
   const boot = /_(idle|idle0)$/;
-  for (const [k, m] of Object.entries(meta)) if (boot.test(k)) jobs.push(img(`spr/${k}.webp?v=10`).then(i => A.spr[k] = { img: i, ...m }));
-  for (const c of CH) jobs.push(img(`faces/${c.k}.webp?v=10`).then(i => A.face[c.k] = i));
-  jobs.push(img('sprites/sesia.webp?v=10').then(i => A.sesia = i));
+  for (const [k, m] of Object.entries(meta)) if (boot.test(k)) jobs.push(img(`spr/${k}.webp?v=11`).then(i => A.spr[k] = { img: i, ...m }));
+  for (const c of CH) jobs.push(img(`faces/${c.k}.webp?v=11`).then(i => A.face[c.k] = i));
+  jobs.push(img('sprites/sesia.webp?v=11').then(i => A.sesia = i)); SPX.dogImg();
   jobs.push(img('art/key_tavolo.jpg').then(i => A.art.key_tavolo = i));
-  for (const [k, p] of HEROES) A.hero[k + '_' + p] = null, jobs.push(img(`hero/${k}_${p}.webp?v=10`).then(i => A.hero[k + '_' + p] = i));
-  jobs.push(img('sprites/sesia_face.jpg?v=10').then(i => A.face.sesia = i));
+  for (const [k, p] of HEROES) A.hero[k + '_' + p] = null, jobs.push(img(`hero/${k}_${p}.webp?v=11`).then(i => A.hero[k + '_' + p] = i));
+  jobs.push(img('sprites/sesia_face.jpg?v=11').then(i => A.face.sesia = i));
   jobs.push(FX.loadVFX().catch(() => {}));
   await Promise.all(jobs); for (const c of CH) A.spr[c.k + '_idle'] ??= A.spr[c.k + '_idle0'];
   for (const c of CH) c.scale = c.h / A.spr[c.k + '_idle'].bh;
@@ -104,7 +121,7 @@ async function loadAssets(onProgress) {
 }
 // load every sprite of one fighter (once); resolves when ready
 function ensureChar(k) { if (A.loading[k]) return A.loading[k]; const keys = Object.keys(A.meta).filter(n => n.startsWith(k + '_') && !A.spr[n]);
-  return A.loading[k] = Promise.all(keys.map(n => new Promise(r => { const i = new Image(); i.onload = () => { A.spr[n] = { img: i, ...A.meta[n] }; r(); }; i.onerror = r; i.src = `spr/${n}.webp?v=10`; }))); }
+  return A.loading[k] = Promise.all(keys.map(n => new Promise(r => { const i = new Image(); i.onload = () => { A.spr[n] = { img: i, ...A.meta[n] }; r(); }; i.onerror = r; i.src = `spr/${n}.webp?v=11`; }))); }
 function art(k, pose) { return A.spr[`${k}_2d_${pose}`] ? `${k}_2d_${pose}` : `${k}_${pose}`; }   // drawn 2D art for menus, VS and results
 function tinted(key, col) { const id = key + '#t' + col; if (A.white[id]) return A.white[id]; const s = A.spr[key].img; const c = document.createElement('canvas'); c.width = s.width; c.height = s.height; const x = c.getContext('2d'); x.drawImage(s, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); return A.white[id] = c; }
 
@@ -112,7 +129,7 @@ function tinted(key, col) { const id = key + '#t' + col; if (A.white[id]) return
 let AC = null, master = null, sfxOn = store('lc-snd') !== '2', musicOn = !store('lc-snd') || store('lc-snd') === '0';
 const SND = {}, SND_LIST = ['hit', 'big', 'ko', 'whoosh', 'swing', 'jump', 'land', 'shield', 'spark', 'glass', 'zap', 'ink', 'super', 'click', 'count', 'go'];
 function audio() { if (AC) { if (AC.state === 'suspended') AC.resume(); return; } try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .8; master.connect(AC.destination);
-  for (const n of [...SND_LIST, 'theme']) fetch(`sfx/${n}.${n === 'theme' ? 'mp3' : 'wav'}?v=10`).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => AC.decodeAudioData(b, ok, no))).then(buf => SND[n] = buf).catch(() => {}); } catch (e) {} }
+  for (const n of [...SND_LIST, 'theme']) fetch(`sfx/${n}.${n === 'theme' ? 'mp3' : 'wav'}?v=11`).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => AC.decodeAudioData(b, ok, no))).then(buf => SND[n] = buf).catch(() => {}); } catch (e) {} }
 function play(n, vol = 1, rate = 1) { const b = SND[n]; if (!b) return false; const s = AC.createBufferSource(), gg = AC.createGain(); s.buffer = b; s.playbackRate.value = rate * (0.94 + Math.random() * .12); gg.gain.value = vol; s.connect(gg); gg.connect(master); s.start(); return true; }
 function noise(dur, f0, f1, vol, type = 'bandpass', q = 1) { if (!AC) return; const t = AC.currentTime, b = AC.createBuffer(1, AC.sampleRate * dur, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length); const s = AC.createBufferSource(); s.buffer = b; const f = AC.createBiquadFilter(); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur); const gg = AC.createGain(); gg.gain.value = vol; s.connect(f); f.connect(gg); gg.connect(master); s.start(t); }
 function tone(f0, f1, dur, vol, type = 'sine', delay = 0) { if (!AC) return; const t = AC.currentTime + delay, o = AC.createOscillator(), gg = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); gg.gain.setValueAtTime(vol, t); gg.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(gg); gg.connect(master); o.start(t); o.stop(t + dur + .02); }
@@ -187,7 +204,7 @@ function moveOf(f, id) {
   m.id = id; return MOVES[key] = m;
 }
 function setAct(f, a) { f.act = a; f.at = 0; }
-function startMove(f, m, name) { f.charge = 0; f.chain = (name === 'light' && f.act === 'atk' && f.mvName === 'light') ? (f.chain || 0) + 1 : 0; f.lastN = -1; f.strk = 0; f.hitOK = false; if (m.lunge && f.ground != null) f.vx = f.face * m.lunge; f.slashed = false; setAct(f, 'atk'); f.mv = m; f.mvName = name; f.hitList = new Set(); f.fired = false; if (AC && sfxOn && (name === 'heavy' || name === 'uph' || name === 'spike' || name === 'special') && gate('swing')) play('swing', .55); else if (AC && sfxOn && (name === 'light' || name === 'sweep') && gate('jab')) play('whoosh', .3, 1.25); }
+function startMove(f, m, name) { f.used = ((f.used || '') + (CODE[name] || '?')).slice(-8); f.charge = 0; f.chain = (name === 'light' && f.act === 'atk' && f.mvName === 'light') ? (f.chain || 0) + 1 : 0; f.lastN = -1; f.strk = 0; f.hitOK = false; if (m.lunge && f.ground != null) f.vx = f.face * m.lunge; f.slashed = false; setAct(f, 'atk'); f.mv = m; f.mvName = name; f.hitList = new Set(); f.fired = false; if (AC && sfxOn && (name === 'heavy' || name === 'uph' || name === 'spike' || name === 'special') && gate('swing')) play('swing', .55); else if (AC && sfxOn && (name === 'light' || name === 'sweep') && gate('jab')) play('whoosh', .3, 1.25); }
 
 // ---------------------------------------------------------------- physics + state machine
 const GRAV = 3150;
@@ -199,38 +216,38 @@ function update(f, dt, inp) {
   f.at += dt; f.coyote = (f.coyote || 0) - dt; f.inv = Math.max(0, f.inv - dt);
   if (f.jumpT > 0) { f.jumpT -= dt; if (!inp.jumpHeld && f.vy < -300 && !f.ai) { f.vy *= .5; f.jumpT = 0; } } f.flash = Math.max(0, f.flash - dt); f.dropT -= dt; f.ledgeCD -= dt; f.pctShake = Math.max(0, f.pctShake - dt);
   f.sx = lerp(f.sx, 1, 1 - Math.exp(-14 * dt)); f.sy = lerp(f.sy, 1, 1 - Math.exp(-14 * dt));
-  if (f.act !== 'shield') f.shield = Math.min(1, f.shield + dt * .15);
+  if (f.act !== 'shield') f.shield = Math.min(1, f.shield + dt * DEF[c.elem].regen); f.cool = Math.max(0, (f.cool || 0) - dt); f.dodge = Math.max(0, (f.dodge || 0) - dt * .55); f.noGrab = Math.max(0, (f.noGrab || 0) - dt);
   if (f.act === 'stun' && f.launch > 850 && f.ground == null && (f.smokeT = (f.smokeT || 0) - dt) <= 0) { f.smokeT = .05; FX.smoke(f.x, f.y - f.c.h * .5); if (!Q.on) f.ghosts.push(ghost(f)); }
   if (!Q.on) { for (const gh of f.ghosts) gh.t += dt; f.ghosts = f.ghosts.filter(gh => gh.t < .22); }
   if (f.act === 'dead') { if (f.at > 1.4 && f.stocks > 0) { setAct(f, 'respawn'); f.x = 800; f.y = a.respawnY; f.vx = f.vy = 0; f.pct = 0; f.inv = 2.5; } return; }
   if (f.act === 'respawn') { f.vx = f.vy = 0; if ((f.at > .6 && (inp.dx || inp.jumpP || inp.lightP || inp.down)) || f.at > 2.6) { setAct(f, 'air'); f.ground = null; } return; }
   if (f.act === 'ledge') { f.vx = f.vy = 0; f.jumps = 1; f.upUsed = false; if (inp.jumpP || inp.up) { consume(f, 'jumpP'); f.y = a.main.y; f.x = f.ledge < 0 ? a.main.x0 + 50 : a.main.x1 - 50; f.ground = 'main'; setAct(f, 'idle'); f.inv = .25; f.sy = 1.2; f.sx = .85; dust(f.x, f.y); } else if (inp.down || Math.sign(inp.dx) === f.ledge || f.at > 2.5) { setAct(f, 'air'); f.ledgeCD = .6; } return; }
-  const cancel = f.act === 'atk' && f.hitOK && f.mv && f.mv.hit && f.at > f.mv.hit.t[1]; // on-hit cancel keeps combos flowing
-  const actionable = f.act === 'idle' || f.act === 'run' || f.act === 'air' || f.act === 'land' || cancel;
+  const cancel = f.act === 'atk' && f.hitOK && reps(f) < 5 && f.mv && f.mv.hit && f.at > f.mv.hit.t[1]; // on-hit cancel keeps combos flowing
+  const actionable = f.act === 'idle' || f.act === 'run' || f.act === 'air' || (f.act === 'land' && !(f.lag > 0)) || cancel;
   const jabLock = cancel && f.mvName === 'light' && f.chain >= 2; // a jab string ends after three hits
   const grounded = f.ground != null;
   if (f.act === 'stun') { f.stun -= dt; if (f.stun <= 0) setAct(f, grounded ? 'idle' : 'air'); }
   if (f.act === 'grabbed') { f.vx = f.vy = 0; if (o.act !== 'hold') setAct(f, grounded ? 'idle' : 'air'); return; }
   if (f.act === 'hold') { f.vx = 0; o.x = f.x + f.face * 95; o.y = f.y; o.face = -f.face; if (f.at > .3 || (f.at > .12 && (inp.lightP || inp.heavyP || inp.dx))) throwFoe(f, o, inp.dx && Math.sign(inp.dx) !== f.face ? -1 : 1); return; }
-  if (f.act === 'shield') { f.shield -= dt * .18; if (inp.grabP) { consume(f, 'grabP'); startMove(f, moveOf(f, 'grab'), 'grab'); } else if (!inp.shield) setAct(f, 'idle'); else if (inp.dx && Math.abs(inp.dx) > .6) roll(f, Math.sign(inp.dx)); else if (inp.jumpP) { consume(f, 'jumpP'); jump(f); } if (f.shield <= 0) { setAct(f, 'stun'); f.stun = 1.6; f.shield = .4; text(f.x, f.y - 280, 'SCUDO ROTTO!', '#ff4a4a'); sfx('big'); } }
+  if (f.act === 'shield') { f.shield -= dt * DEF[c.elem].drain; if (inp.grabP) { consume(f, 'grabP'); startMove(f, moveOf(f, 'grab'), 'grab'); } else if (!inp.shield) setAct(f, 'idle'); else if (inp.dx && Math.abs(inp.dx) > .6) roll(f, Math.sign(inp.dx)); else if (inp.jumpP) { consume(f, 'jumpP'); jump(f); } if (f.shield <= 0) { setAct(f, 'stun'); f.stun = 1.6; f.shield = .4; text(f.x, f.y - 280, 'SCUDO ROTTO!', '#ff4a4a'); SP.shieldBreak(f, Math.sign(o.x - f.x) || f.face); G.cam.shake = 10; sfx('glass'); sfx('big'); } }
   if (f.act === 'roll' && f.at > .3) setAct(f, grounded ? 'idle' : 'air');
-  if (f.act === 'land' && f.at > .05) setAct(f, 'idle');
+  if (f.act === 'land' && f.at > (f.lag || .05)) { f.lag = 0; setAct(f, 'idle'); }
   if (f.act === 'down' && (f.at > .5 || (f.at > .2 && (inp.jumpP || inp.dx || inp.lightP)))) { setAct(f, 'getup'); f.inv = .35; }
   if (f.act === 'getup' && f.at > .22) setAct(f, 'idle');
   if (f.act === 'atk') {
     const m = f.mv; if (m.upd) m.upd(f, dt, inp);
     if (f.mvName === 'heavy' && f.ground != null && inp.heavyHeld && f.at > .05 && f.charge < 1 && !f.ai) { f.at = .05; f.charge = Math.min(1, f.charge + dt); if ((f.chT = (f.chT || 0) - dt) <= 0) { f.chT = .12; FX.toon('au_' + c.k, f.x, f.y - 118, .8, 0, 60); } f.flash = f.charge > .99 && Math.floor(G.t * 16) % 2 ? .05 : f.flash; }
-    if (m.grab) { if (f.at >= m.hit.t[0] && f.at <= m.hit.t[1] && !f.hitOK && o.act !== 'dead' && o.act !== 'respawn' && o.act !== 'grabbed' && o.inv <= 0 && o.act !== 'roll' && overlap(f.x + f.face * m.hit.x, f.y + m.hit.y, m.hit.r, o)) { f.hitOK = true; setAct(f, 'hold'); f.mv = null; setAct(o, 'grabbed'); o.mv = null; sfx('shield'); FX.shock(o.x, o.y - 130, c.col, 90); return; } }
+    if (m.grab) { if (f.at >= m.hit.t[0] && f.at <= m.hit.t[1] && !f.hitOK && o.act !== 'dead' && o.act !== 'respawn' && o.act !== 'grabbed' && o.inv <= 0 && !(o.noGrab > 0) && o.act !== 'roll' && overlap(f.x + f.face * m.hit.x, f.y + m.hit.y, m.hit.r, o)) { f.hitOK = true; setAct(f, 'hold'); f.mv = null; setAct(o, 'grabbed'); o.mv = null; sfx('shield'); FX.shock(o.x, o.y - 130, c.col, 90); return; } }
     else if (m.hit && f.at >= m.hit.t[0] && f.at <= m.hit.t[1]) { if (!f.slashed) { f.slashed = true; const hv = f.mvName === 'heavy' || f.mvName === 'uph' || f.mvName === 'spike'; if (!in3()) FX.slash(f.x + f.face * (m.hit.x * .45), f.y + m.hit.y, f.face, c.col, in3() ? .78 : hv ? 1.4 : 1, f.mvName === 'rise' || f.mvName === 'uph', c.k); } tryHit(f, o, m.hit); }
-    if (f.at >= m.dur) { f.mv = null; setAct(f, grounded ? 'idle' : 'air'); if (grounded) f.lag = 0; }
+    if (f.at >= m.dur + tired(f)) { f.mv = null; setAct(f, grounded ? 'idle' : 'air'); if (grounded) f.lag = 0; }
   }
   if (actionable) {
     if (inp.superP && f.meter >= 100 && o.act !== 'dead') { consume(f, 'superP'); startSuper(f); return; }
     if (inp.grabP && grounded) { consume(f, 'grabP'); consume(f, 'lightP'); startMove(f, moveOf(f, 'grab'), 'grab'); }
-    else if (inp.specP) { consume(f, 'specP'); if (!grounded && inp.up && !f.upUsed) { f.upUsed = true; startMove(f, moveOf(f, 'rise'), 'rise'); f.vy = -1350; f.vx = inp.dx * 300; f.sy = 1.3; f.sx = .8; FX.toon('au_' + c.k, f.x, f.y - 60, 1, 0, 40); FX.dust(f.x, f.y, 0, 1); sfx('jump'); } else startSpecial(f, inp); }
+    else if (inp.specP && ((!grounded && inp.up && !f.upUsed) || !(f.cool > 0))) { consume(f, 'specP'); if (!grounded && inp.up && !f.upUsed) { f.upUsed = true; startMove(f, moveOf(f, 'rise'), 'rise'); f.vy = -1350; f.vx = inp.dx * 300; f.sy = 1.3; f.sx = .8; SP.riser(f, c.elem); FX.dust(f.x, f.y, 0, 1); sfx('jump'); sfx(c.sfx === 'boom' ? 'spark' : c.sfx, .6); } else startSpecial(f, inp); }
     else if (inp.heavyP) { consume(f, 'heavyP'); if (inp.dx) f.face = Math.sign(inp.dx); const n = inp.up ? 'uph' : grounded ? 'heavy' : inp.down ? 'spike' : 'air'; startMove(f, moveOf(f, n), n); if (n === 'spike') f.vy = Math.min(f.vy, -260); }
     else if (inp.lightP && !jabLock) { consume(f, 'lightP'); if (inp.dx) f.face = Math.sign(inp.dx); if (grounded && inp.up) { startMove(f, moveOf(f, 'rise'), 'rise'); f.vy = -620; f.ground = null; f.sy = 1.2; f.sx = .85; } else if (grounded && inp.down) startMove(f, moveOf(f, 'sweep'), 'sweep'); else if (grounded) startMove(f, moveOf(f, 'light'), 'light'); else startMove(f, moveOf(f, inp.up ? 'rise' : 'air'), 'air'); }
-    else if (inp.shield) { if (grounded) { if (inp.dx && Math.abs(inp.dx) > .6) roll(f, Math.sign(inp.dx)); else { setAct(f, 'shield'); sfx('shield'); } } else if (!f.airDodged) { f.airDodged = true; roll(f, Math.sign(inp.dx) || 0); } }
+    else if (inp.shield) { if (grounded) { if (inp.dx && Math.abs(inp.dx) > .6) roll(f, Math.sign(inp.dx)); else { f.shOK = G.t - (f.shLast ?? -9) > .55; f.shLast = G.t; setAct(f, 'shield'); sfx('shield'); if (c.elem === 'spark') { FX.dust(f.x + f.face * 100, f.y, 0, .5); sfx('land'); } } } else if (!f.airDodged) { f.airDodged = true; roll(f, Math.sign(inp.dx) || 0); } }
     else if (inp.jumpP && (grounded || f.coyote > 0 || f.jumps > 0)) { consume(f, 'jumpP'); jump(f); }
     else if (grounded && inp.downP && f.ground !== 'main') { f.dropT = .3; f.ground = null; f.y += 4; setAct(f, 'air'); }
   }
@@ -258,11 +275,11 @@ function update(f, dt, inp) {
   // blast zones
   const b = a.blast; if (f.x < b.l || f.x > b.r || f.y > b.b || f.y < b.t) koFighter(f);
 }
-function throwFoe(f, o, side) { const dir = f.face * side; if (side < 0) f.face = -f.face; setAct(f, 'atk'); f.mv = moveOf(f, 'throw'); f.mvName = 'throw'; f.hitList = new Set(); setAct(o, 'idle'); applyHit(f, o, { d: 9, b: 560, g: 7.2, a: 42 }, o.x, o.y - 130, { force: true, dir }); if (!in3()) FX.slash(f.x + dir * 60, f.y - 140, dir, f.c.col, 1.2, 0, f.c.k); }
+function throwFoe(f, o, side) { o.noGrab = 1.9; const th = stale(f, { d: 9, b: 560, g: 7.2, a: 42 }); const dir = f.face * side; if (side < 0) f.face = -f.face; setAct(f, 'atk'); f.mv = moveOf(f, 'throw'); f.mvName = 'throw'; f.hitList = new Set(); setAct(o, 'idle'); applyHit(f, o, th, o.x, o.y - 130, { force: true, dir }); if (!in3()) FX.slash(f.x + dir * 60, f.y - 140, dir, f.c.col, 1.2, 0, f.c.k); }
 function setAct2(f, a) { if (f.act !== a) setAct(f, a); }
 function jump(f) { const gnd = f.ground != null || f.coyote > 0; f.coyote = 0; f.jumpT = .16; f.vy = -(gnd ? f.c.jump : f.c.jump * .92); if (!gnd) { f.jumps--; FX.dust(f.x, f.y + 14, 0, .8); FX.shock(f.x, f.y + 8, '#ffffff', 70); } else { f.jumps = 1; FX.dust(f.x, f.y); } f.ground = null; setAct(f, 'air'); f.sy = 1.25; f.sx = .8; sfx('jump'); }
-function land(f) { f.jumps = 1; f.upUsed = false; f.airDodged = false; f.sy = .85; f.sx = 1.12; FX.dust(f.x, f.y, 0, .5); sfx('land'); if (f.act === 'atk' && f.mv.air) { f.mv = null; setAct(f, 'land'); } else if (f.act === 'air') setAct(f, 'land'); else if (f.act === 'stun' && f.tumble) { f.rot = 0; f.tumble = false; if (f.techBuf > 0) { setAct(f, 'getup'); f.inv = .4; f.vx = 0; FX.shock(f.x, f.y - 60, '#ffffff', 110); text(f.x, f.y - 260, 'TECH!', '#7ff6ff', .7); sfx('shield'); } else { setAct(f, 'down'); FX.dust(f.x, f.y, 0, 1.3); } } f.ledgeN = 0; }
-function roll(f, dir) { setAct(f, 'roll'); f.rollDir = dir; f.inv = .3; if (dir) f.face = dir; sfx('whoosh'); FX.dust(f.x, f.y, dir); }
+function land(f) { f.jumps = 1; f.upUsed = false; f.airDodged = false; f.sy = .85; f.sx = 1.12; FX.dust(f.x, f.y, 0, .5); sfx('land'); if (f.act === 'atk' && f.mv.air) { f.lag = (f.mvName === 'spike' ? .17 : f.hitOK ? .08 : .12) + tired(f) * .8; f.mv = null; setAct(f, 'land'); } else if (f.act === 'air') setAct(f, 'land'); else if (f.act === 'stun' && f.tumble) { f.rot = 0; f.tumble = false; if (f.techBuf > 0) { setAct(f, 'getup'); f.inv = .4; f.vx = 0; FX.shock(f.x, f.y - 60, '#ffffff', 110); text(f.x, f.y - 260, 'TECH!', '#7ff6ff', .7); sfx('shield'); } else { setAct(f, 'down'); FX.dust(f.x, f.y, 0, 1.3); } } f.ledgeN = 0; }
+function roll(f, dir) { setAct(f, 'roll'); f.rollDir = dir; f.dodge = Math.min(3, (f.dodge || 0) + 1); f.inv = f.dodge <= 1.6 ? .3 : f.dodge <= 2.4 ? .19 : .1; if (dir) f.face = dir; sfx('whoosh'); FX.dust(f.x, f.y, dir); }
 function ghost(f) { return { k: f.c.k + '_' + f.pose, x: f.x, y: f.y, face: f.face, rot: f.rot, t: 0 }; }
 function dust(x, y) { FX.dust(x, y); }
 function text(x, y, s, c, sc) { FX.text(x, y, s, c, sc); }
@@ -270,19 +287,32 @@ function text(x, y, s, c, sc) { FX.text(x, y, s, c, sc); }
 // ---------------------------------------------------------------- combat
 function hurt(o) { return { x0: o.x, y0: o.y - 25, y1: o.y - o.c.h * .85, r: 58 }; }
 function overlap(x, y, r, o) { const h = hurt(o); const cy = clamp(y, h.y1, h.y0); return Math.hypot(x - h.x0, y - cy) < r + h.r; }
-function stale(f, h) { const n = (f.staleQ || []).filter(x => x === f.mvName).length, ch = f.mvName === 'heavy' ? f.charge || 0 : 0; return n || ch ? { ...h, d: Math.max(1, Math.round(h.d * (1 - .08 * n) * (1 + .4 * ch))), b: h.b * (1 + .15 * ch) } : h; }
-function tryHit(f, o, h, key = 'h') { h = stale(f, h); if (f.hitList.has(key) || o.act === 'dead' || o.act === 'respawn') return; const hx = f.x + f.face * h.x, hy = f.y + h.y; if (overlap(hx, hy, h.r, o)) { f.hitList.add(key); if (applyHit(f, o, h, hx, hy)) { f.hitOK = true; (f.staleQ = f.staleQ || []).push(f.mvName); if (f.staleQ.length > 6) f.staleQ.shift(); } } }
+function stale(f, h) { const k = fresh(f), ch = f.mvName === 'heavy' ? f.charge || 0 : 0; return { ...h, d: Math.max(1, Math.round(h.d * k * (1 + .4 * ch))), b: h.b * (.55 + .45 * k) * (1 + .15 * ch), g: h.g * (.4 + .6 * k) }; }
+function tryHit(f, o, h, key = 'h') { h = stale(f, h); if (f.hitList.has(key) || o.act === 'dead' || o.act === 'respawn') return; const hx = f.x + f.face * h.x, hy = f.y + h.y; if (overlap(hx, hy, h.r, o)) { f.hitList.add(key); if (applyHit(f, o, h, hx, hy)) f.hitOK = true; } }
 function applyHit(f, o, h, hx, hy, opts = {}) {
   if (o.inv > 0 && !opts.force) return false;
-  if (o.act === 'shield' && !opts.force) { o.shield -= h.d * .045; o.vx = f.face * 260; G.hitstop = .08; FX.shock(o.x, o.y - 130, '#8ffcff', 110); sfx('shield'); f.vx = -f.face * 180; return false; }
-  o.pct = Math.min(999, o.pct + h.d); f.dealt += h.d; o.pctShake = .35; f.meter = Math.min(100, f.meter + h.d * 1.6); o.meter = Math.min(100, o.meter + h.d * .8);
+  const Df = DEF[o.c.elem], from = opts.proj ? -(opts.dir || f.face) : Math.sign(f.x - o.x) || -f.face;
+  if (o.act === 'shield' && !opts.force && !(Df.front && from !== o.face) && !(Df.raise && o.at < Df.raise)) {
+    o.shT = G.t; o.shX = o.x + from * 100; o.shP = o.at < Df.parry && o.shOK; const sup = f.mvName === 'super' || h.d >= 20;
+    if (o.shP) { // raised at the very last moment: nothing lost, and a close attacker is left open
+      o.vx = 0; o.meter = Math.min(100, o.meter + 6); G.hitstop = .16; SP.parry(o.x + from * 90, o.y - 140, from, o.c.col); text(o.x, o.y - 290, 'PARATA!', '#ffffff', .9); sfx('shield'); sfx('glass');
+      if (!opts.proj) { f.vx = from * 260; if (!sup) { setAct(f, 'stun'); f.mv = null; f.stun = .34; f.tumble = false; f.launch = 0; } } }
+    else {
+      if (opts.proj && Df.absorb && !sup) { o.shield = Math.min(1, o.shield + .08); o.meter = Math.min(100, o.meter + 4); }
+      else o.shield -= h.d * .045 * Df.wear * (sup ? .7 : 1);
+      if (Df.charge) o.meter = Math.min(100, o.meter + h.d * .7);
+      o.vx = Df.solid ? 0 : -from * 260; if (!opts.proj) f.vx = from * (Df.solid ? 420 : 180); G.hitstop = .08; sfx(o.c.elem === 'spark' ? 'spark' : 'shield'); if (o.c.elem === 'spark') FX.sparks(o.x + from * 110, hy, 24);
+      if (Df.shock && !opts.proj && !sup) { f.pct = Math.min(999, f.pct + Df.shock); f.pctShake = .3; f.flash = .08; setAct(f, 'stun'); f.mv = null; f.stun = .2; f.tumble = false; f.launch = 0; f.vx = from * 420; FX.elec(f.x, f.y - 130, .8); sfx('zap'); } }
+    if (opts.proj && Df.reflect && !sup) opts.back = 1;
+    return false; }
+  o.pct = Math.min(999, o.pct + h.d); f.dealt += h.d; o.pctShake = .35; if (f.mvName !== 'super' && h.d < 20) f.meter = Math.min(100, f.meter + h.d * .62); o.meter = Math.min(100, o.meter + h.d * .4);
   const kb = (h.b + o.pct * h.g) / o.c.w, ang = h.a * Math.PI / 180, dir = opts.dir || f.face;
   o.vx = Math.cos(ang) * kb * dir; o.vy = -Math.sin(ang) * kb;
   if (o.inp && kb > 500) { const ix = o.inp.dx || 0, iy = o.inp.up ? -1 : o.inp.down ? 1 : 0, cr = clamp((o.vx * iy - o.vy * ix) / kb, -1, 1), da = .17 * cr, cs = Math.cos(da), sn = Math.sin(da), vx = o.vx; o.vx = vx * cs - o.vy * sn; o.vy = vx * sn + o.vy * cs; } // directional influence
   o.hitG = o.ground != null; if (o.ground && o.vy > -200) o.vy = -260; o.ground = null;
   if (o.act === 'hold') { const v = other(o); if (v.act === 'grabbed') setAct(v, 'idle'); }
   o.combo = o.act === 'stun' ? (o.combo || 0) + 1 : 0; f.hits = o.combo ? (f.hits || 1) + 1 : 1; f.hitsT = 1.3; setAct(o, 'stun'); o.mv = null; o.stun = (.1 + kb * .00036) * Math.pow(.85, o.combo); o.tumble = kb > 1100; o.face = -dir; o.flash = .08; o.rot = 0; o.launch = kb; o.smokeT = 0;
-  const big = kb > 1150 || h.d >= 14;
+  if (G.log) G.log(f, h.d); const big = kb > 1150 || h.d >= 14;
   G.hitstop = G.hs0 = Math.min(.3, (h.d * .65 + 6) / 60 * .72 + (big ? .04 : 0)); G.cam.shake = Math.min(18, 3 + h.d * .5 + (big ? 6 : 0));
   if (big) G.cam.punch = .06;
   if (opts.fx !== false) {
@@ -302,7 +332,7 @@ function koFighter(f) {
   if (f.stocks <= 0) { G.slow = .25; G.slowT = 1.4; G.ending = { winner: other(f), t: 0 }; }
 }
 function startSpecial(f, inp) {
-  if (inp.dx) f.face = Math.sign(inp.dx); startMove(f, moveOf(f, 'special'), 'special');
+  if (inp.dx) f.face = Math.sign(inp.dx); startMove(f, moveOf(f, 'special'), 'special'); f.cool = COOL[f.c.elem]; SP.gather(f, f.c.elem, f.mv.at || .15);
 }
 function specialMove(c) {
   let sp = SPECIAL[c.elem];
@@ -310,26 +340,28 @@ function specialMove(c) {
   return { ...sp, air: 0, upd: (f, dt) => { if (!f.fired && f.at >= sp.at) { f.fired = true; fireSpecial(f); } if (f.ground == null) { f.vy = Math.min(f.vy, 200); } } };
 }
 function fireSpecial(f) {
-  const o = other(f), e = f.c.elem, hx = f.x + f.face * 120, hy = f.y - 150; sfx(f.c.sfx === 'boom' ? 'spark' : f.c.sfx); if (e === 'spark') FX.dust(f.x + f.face * 120, f.y, f.face, 1.3);
-  if (e === 'ink') { FX.shock(f.x + f.face * 110, hy + 20, '#b98cff', 160); G.cam.shake = 6; if (Math.abs(o.x - (f.x + f.face * 90)) < 230 && Math.abs(o.y - f.y) < 200) applyHit(f, o, { d: 12, b: 560, g: 9, a: 58 }, o.x, o.y - 130); }
-  else if (e === 'nano') { G.proj.push({ k: 'nano', f, x: hx, y: hy, vx: f.face * 1500, vy: 0, life: .9, r: 46, h: { d: 9, b: 380, g: 6.5, a: 25 } }); FX.pixels(hx, hy, '#4ff6ff', 16, 1, f.face); }
-  else if (e === 'bolt') { const L = 470; FX.bolt(hx, hy, hx + f.face * L, hy + 10, .22); FX.pixels(hx + f.face * L, hy, '#b44dff', 14); const dx = (o.x - hx) * f.face; if (dx > -40 && dx < L + 40 && Math.abs(o.y - 130 - hy) < 150) applyHit(f, o, { d: 11, b: 520, g: 8.5, a: 35 }, o.x, o.y - 130); }
-  else if (e === 'shard') { for (const a of [-.22, 0, .22]) G.proj.push({ k: 'shard', f, x: hx, y: hy, vx: Math.cos(a) * 1250 * f.face, vy: Math.sin(a) * 1250, life: .7, r: 34, rot: 0, h: { d: 5, b: 300, g: 5.2, a: 30 } }); FX.shards(hx, hy, 6); }
-  else if (e === 'spark') { FX.sparks(f.x + f.face * 120, f.y, 30); FX.shock(f.x, f.y - 20, '#ffd23f', 200); G.cam.shake = 8; if (f.ground != null && Math.abs(o.x - f.x) < 260 && Math.abs(o.y - f.y) < 160) applyHit(f, o, { d: 15, b: 600, g: 10, a: 75 }, o.x, o.y - 80, { dir: Math.sign(o.x - f.x) || f.face }); }
+  const o = other(f), S = h => stale(f, h), e = f.c.elem, hx = f.x + f.face * 120, hy = f.y - 150; sfx(f.c.sfx === 'boom' ? 'spark' : f.c.sfx); if (e === 'spark') FX.dust(f.x + f.face * 120, f.y, f.face, 1.3); G.cam.shake = Math.max(G.cam.shake, 4);
+  if (e === 'ink') { SP.blot(f.x + f.face * 165, hy + 8, 1.05, 5 + (f.x | 0) % 5, .36); G.cam.shake = 7; if (Math.abs(o.x - (f.x + f.face * 90)) < 230 && Math.abs(o.y - f.y) < 200) applyHit(f, o, S({ d: 12, b: 560, g: 9, a: 58 }), o.x, o.y - 130); }
+  else if (e === 'nano') { G.proj.push({ k: 'nano', f, x: hx, y: hy, vx: f.face * 1500, vy: 0, life: .9, r: 46, h: S({ d: 9, b: 380, g: 6.5, a: 25 }) }); SP.hexburst(hx, hy, .8); }
+  else if (e === 'bolt') { const L = 470; SP.circuit(hx - f.face * 10, hy, f.face, L, .4, 1 + (f.x | 0) % 7); FX.pixels(hx + f.face * L, hy, '#b44dff', 14); const dx = (o.x - hx) * f.face; if (dx > -40 && dx < L + 40 && Math.abs(o.y - 130 - hy) < 150) applyHit(f, o, S({ d: 13, b: 560, g: 9.2, a: 38 }), o.x, o.y - 130); }
+  else if (e === 'shard') { for (const a of [-.22, 0, .22]) G.proj.push({ k: 'shard', f, x: hx, y: hy, vx: Math.cos(a) * 1250 * f.face, vy: Math.sin(a) * 1250, life: .7, r: 34, rot: 0, h: S({ d: 4, b: 290, g: 4.8, a: 30 }) }); SP.shatter(hx + f.face * 30, hy, f.face, .8); }
+  else if (e === 'spark') { FX.sparks(f.x + f.face * 120, f.y, 40, 1.2); if (f.ground != null) SP.quake(f.x + f.face * 110, f.y); G.cam.shake = 10; if (f.ground != null && Math.abs(o.x - f.x) < 290 && Math.abs(o.y - f.y) < 170) applyHit(f, o, S({ d: 15, b: 600, g: 10, a: 75 }), o.x, o.y - 80, { dir: Math.sign(o.x - f.x) || f.face }); }
 }
 function updateProj(dt) {
   const m = G.arena.main;
   for (const p of G.proj) {
     p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; if (p.rot != null) p.rot += dt * 14;
     if (p.k === 'wave' && (p.x < m.x0 - 30 || p.x > m.x1 + 30)) { p.life = 0; continue; } // shockwaves run along the stage floor only
-    if (p.k === 'wave' && (p.fxT = (p.fxT || 0) - dt) <= 0) { p.fxT = .1; FX.dust(p.x, p.gy, Math.sign(p.vx), .8); }
-    if (p.k === 'strike') { if (p.delay > 0) { p.delay -= dt; if (p.delay <= 0) { FX.bolt(p.x + rnd(-30, 30), p.y - 700, p.x, p.y + 110, .16); FX.shock(p.x, p.y + 110, '#d9b0ff', 140); FX.burst(p.x, p.y + 70, { size: 1.1, k: 'riccio', c1: '#b44dff' }); if (!Q.on) G.dim = .4; sfx('zap'); G.cam.shake = 6; } continue; } }
+    if (p.k === 'wave' && (p.fxT = (p.fxT || 0) - dt) <= 0) { p.fxT = .06; FX.dust(p.x, p.gy, Math.sign(p.vx), .5); SP.plate(p.x, p.gy, Math.sign(p.vx)); }
+    if (p.k === 'strike') { if (p.delay > 0) { p.delay -= dt; if (p.delay <= 0) { SP.pillar(p.x, p.y + 116, .36, 3 + (p.x | 0) % 9); FX.pixels(p.x, p.y + 90, '#b44dff', 16); if (!Q.on) G.dim = .4; sfx('zap'); G.cam.shake = 6; } continue; } }
     else if ((p.k === 'nano' || p.k === 'shard') && !Q.on && Math.random() < .3) FX.parts.push({ k: 'pix', x: p.x - Math.sign(p.vx) * 20, y: p.y + rnd(-14, 14), vx: -p.vx * .1, vy: rnd(-40, 40), life: .3, t: 0, col: p.k === 'nano' ? '#4ff6ff' : '#bff8ff', r: rnd(5, 10), g: 0 });
     const o = other(p.f); if (p.done || o.act === 'dead' || !overlap(p.x, p.y, p.r, o)) continue;
     const dir = p.vx ? Math.sign(p.vx) : Math.sign(o.x - p.x) || p.f.face;
-    if (applyHit(p.f, o, p.h, p.x, p.y, { dir }) && p.h.d >= 20) FX.text(o.x, o.y - 300, 'SUPER!', p.f.c.col, 1.2);
-    p.done = true; if (p.k !== 'strike') p.life = 0;
+    const op = { dir, proj: 1 }; if (applyHit(p.f, o, p.h, p.x, p.y, op) && p.h.d >= 20) FX.text(o.x, o.y - 300, 'SUPER!', p.f.c.col, 1.2);
+    if (op.back && !p.back) { p.back = 1; p.f = o; p.vx *= -1.15; p.vy *= -1; p.life = .8; SP.hexburst(p.x, p.y, .5, '#eafaff', .16); sfx('glass'); continue; } // sent back to its owner
+    p.done = true; if (p.k !== 'strike') p.life = 0; if (p.k === 'nano' || p.k === 'dog') SP.hexburst(p.x, p.y, p.k === 'dog' ? 1.5 : 1); else if (p.k === 'shard') SP.shatter(p.x, p.y, dir, .55, .28);
   }
+  for (const p of G.proj) if (p.k === 'wall' && p.life <= 0) SP.shatter(p.x, p.y, Math.sign(p.vx), 1.5, .38);
   G.proj = G.proj.filter(p => p.life > 0);
 }
 
@@ -342,20 +374,20 @@ function updateSuper(dt) { const S = G.sup; S.t += dt; if (S.t >= CUT) { G.sup =
 function superMove(f) {
   const e = f.c.elem, sp = (a, b, c, d) => [[P(f, 'sup0', 'h1'), a], [P(f, 'sup1', 'h2'), b], [P(f, 'sup2', 'h3'), c], [P(f, 'sup3', 'h4'), d]];
   const fin = { d: 24, b: 900, g: 11, a: 40 };
-  if (e === 'ink') return { dur: 1.0, frames: sp(.12, .7, .86, 1), upd: (f, dt) => { // rapid punches in place, then a launcher
-    const n = Math.floor((f.at - .12) / .1); if (n >= 0 && n < 6 && f.lastN !== n) { f.lastN = n; superBox(f, 'r' + n, 150, -140, 125, { d: 3, b: 160, g: 0, a: 15 }); }
-    if (f.at > .72 && f.lastN !== 9) { f.lastN = 9; superBox(f, 'fin', 160, -140, 140, fin, true); } } };
+  if (e === 'ink') return { dur: 1.12, frames: sp(.12, .7, .9, 1.12), upd: (f, dt) => { // rapid punches in place, then a launcher
+    const n = Math.floor((f.at - .12) / .1); if (n >= 0 && n < 6 && f.lastN !== n) { f.lastN = n; SP.jab(f.x + f.face * 165, f.y - 150 + [-34, 14, -8][n % 3], f.face, n); superBox(f, 'r' + n, 150, -140, 125, { d: 2, b: 160, g: 0, a: 15 }); }
+    if (f.at > .72 && f.lastN !== 9) { f.lastN = 9; SP.blot(f.x + f.face * 200, f.y - 150, 1.7, 2, .5); G.cam.shake = 14; superBox(f, 'fin', 160, -140, 140, fin, true); } } };
   if (e === 'nano') return { dur: .7, frames: sp(.15, .45, .6, .7), upd: f => { if (!f.fired && f.at > .15) { f.fired = true; // Sesia charges along the floor
-    G.proj.push({ k: 'dog', f, x: f.x + f.face * 60, y: f.y - 70, gy: f.y, vx: f.face * 1500, vy: 0, life: 1.1, r: 75, h: fin }); sfx('big'); } } };
-  if (e === 'bolt') return { dur: .95, frames: sp(.15, .5, .8, .95), upd: f => { // three strikes at fixed distances ahead
-    [[.15, 230], [.35, 450], [.55, 670]].forEach(([at, d], i) => { if (f.at > at && !(f.strk & (1 << i))) { f.strk = (f.strk || 0) | (1 << i); G.proj.push({ k: 'strike', f, x: f.x + f.face * d, y: f.y - 120, vx: 0, vy: 0, life: .32, delay: .12, r: 115, h: i < 2 ? { d: 9, b: 380, g: 3, a: 80 } : fin }); } }); } };
+    G.proj.push({ k: 'dog', f, x: f.x + f.face * 60, y: f.y - 70, gy: f.y, vx: f.face * 1500, vy: 0, life: 1.1, r: 88, h: fin }); SP.hexburst(f.x + f.face * 90, f.y - 80, 1.4); FX.dust(f.x + f.face * 60, f.y, f.face, 1.4); sfx('big'); } } };
+  if (e === 'bolt') return { dur: .95, frames: sp(.15, .5, .8, .95), upd: f => { // three strikes, called where the foe stands at that moment: the mark on the floor leaves time to move
+    [.15, .35, .55].forEach((at, i) => { const d = clamp((other(f).x - f.x) * f.face, 150, 780); if (f.at > at && !(f.strk & (1 << i))) { f.strk = (f.strk || 0) | (1 << i); G.proj.push({ k: 'strike', f, x: f.x + f.face * d, y: f.y - 120, vx: 0, vy: 0, life: .36, delay: .16, r: 118, h: i < 2 ? { d: 9, b: 380, g: 3, a: 80 } : fin }); } }); } };
   if (e === 'shard') return { dur: .65, frames: sp(.15, .45, .55, .65), upd: f => { if (!f.fired && f.at > .15) { f.fired = true; // data wall sliding forward
     G.proj.push({ k: 'wall', f, x: f.x + f.face * 120, y: f.y - 140, vx: f.face * 950, vy: 0, life: .9, r: 120, h: fin }); sfx('glass'); } } };
   return { dur: .9, frames: sp(.12, .45, .7, .9), upd: f => { // jump straight up, slam, shockwaves both ways along the floor
     if (f.at < .05 && f.ground != null) { f.vy = -950; f.ground = null; }
     if (f.at > .3 && f.at < .45) f.vy = Math.max(f.vy, 2200);
-    if (!f.fired && (f.at > .45 || (f.at > .2 && f.ground != null))) { f.fired = true; G.cam.shake = 14; sfx('boom'); FX.shock(f.x, f.y - 20, '#ffd23f', 260); FX.sparks(f.x, f.y, 30);
-      superBox(f, 'slam', 0, -60, 190, { d: 12, b: 600, g: 6, a: 80 });
+    if (!f.fired && (f.at > .45 || (f.at > .2 && f.ground != null))) { f.fired = true; G.cam.shake = 14; sfx('boom'); SP.quake(f.x, f.y, 1.5, .7); FX.sparks(f.x, f.y, 40, 1.4);
+      superBox(f, 'slam', 0, -60, 215, { d: 16, b: 600, g: 6, a: 80 });
       for (const s of [-1, 1]) G.proj.push({ k: 'wave', f, x: f.x + s * 80, y: f.y - 40, gy: f.y, vx: s * 1150, vy: 0, life: .55, r: 80, h: { ...fin, a: 70 } }); } } };
 }
 function superBox(f, key, x, y, r, h, big) { const o = other(f); if (f.hitList.has(key)) return; const hx = f.x + f.face * x, hy = f.y + y; if (big && !in3()) FX.slash(hx, hy, f.face, f.c.col, 1.5, 0, f.c.k); if (overlap(hx, hy, r, o)) { f.hitList.add(key); if (applyHit(f, o, h, hx, hy) && big) FX.text(o.x, o.y - 300, 'SUPER!', f.c.col, 1.2); } }
@@ -378,6 +410,7 @@ function drawCutIn(t) {
 // ---------------------------------------------------------------- AI
 const DIFF = [{ react: .32, shield: .08, spec: .15 }, { react: .2, shield: .25, spec: .25 }, { react: .11, shield: .45, spec: .35 }];
 function aiInput(f, dt) {
+  if (f.spam) { const q = other(f), i = { dx: 0, [f.spam === 'air' ? 'lightP' : f.spam]: f.spam === 'shield' ? f.shield > .3 : true }; const m = G.arena.main; if (f.act === 'ledge') return { dx: 0, jumpP: true }; if (f.x < m.x0 - 10 || f.x > m.x1 + 10) return { dx: f.x < 800 ? 1 : -1, jumpP: f.jumps > 0 && f.vy > 0, up: true, specP: f.jumps <= 0 }; i.dx = Math.abs(q.x - f.x) > 150 ? Math.sign(q.x - f.x) : Math.sign(q.x - f.x) * .3; if (f.spam === 'air') i.jumpP = f.ground != null; return i; } // test only: one move over and over
   const o = other(f), D = DIFF[G.diff], a = G.arena, m = a.main; const inp = { dx: f.aiHold.dx, up: false, down: false, shield: f.aiHold.shield > 0 };
   f.aiHold.shield -= dt;
   if (f.act === 'stun' && f.tumble && f.vy > 0 && Math.random() < D.shield * .15) inp.shield = true;
@@ -391,10 +424,10 @@ function aiInput(f, dt) {
   f.aiHold.dx = 0;
   if (o.act === 'dead' || o.act === 'respawn') { f.aiHold.dx = Math.sign(800 - f.x) * (Math.abs(800 - f.x) > 80); return inp; }
   if (o.act === 'shield' && ad < 150 && f.ground && Math.random() < .5 + D.shield) { inp.grabP = true; return inp; }
-  if (o.act === 'atk' && ad < 260 && Math.random() < D.shield) { f.aiHold.shield = .3; inp.shield = true; return inp; }
+  if (o.act === 'atk' && ad < 260 && Math.random() < D.shield * (1 + reps(o) * .35)) { f.face = Math.sign(dx) || f.face; f.aiHold.shield = .3; inp.shield = true; return inp; }
   f.face = Math.sign(dx) || f.face;
-  if (ad < reach && Math.abs(dy) < 160) { const r = Math.random(); inp.dx = Math.sign(dx) * .01; if (dy < -120) { inp.up = true; inp.heavyP = true; } else if (!f.ground && dy > 60) { inp.down = true; inp.heavyP = true; } else if (!f.ground) inp.lightP = true; else if (r < .14) { inp.down = true; inp.lightP = true; } else if (o.pct > 90 && r < .55) inp.heavyP = true; else if (r < .45) inp.lightP = true; else if (r < .8) inp.heavyP = true; else inp.specP = true; return inp; }
-  if (ad > 360 && Math.random() < D.spec && (f.c.elem === 'nano' || f.c.elem === 'shard' || f.c.elem === 'bolt')) { inp.specP = true; return inp; }
+  if (ad < reach && Math.abs(dy) < 160) { const r = Math.random(); inp.dx = Math.sign(dx) * .01; if (dy < -120) { inp.up = true; inp.heavyP = true; } else if (!f.ground && dy > 60) { inp.down = true; inp.heavyP = true; } else if (!f.ground) { if (r < .55) inp.lightP = true; } else if (r < .14) { inp.down = true; inp.lightP = true; } else if (o.pct > 90 && r < .55) inp.heavyP = true; else if (r < .45) inp.lightP = true; else if (r < .8 || f.cool > 0) inp.heavyP = true; else inp.specP = true; return inp; }
+  if (ad > 360 && !(f.cool > 0) && Math.random() < D.spec && (f.c.elem === 'nano' || f.c.elem === 'shard' || f.c.elem === 'bolt')) { inp.specP = true; return inp; }
   if (dy < -150 && ad < 300 && f.ground) { inp.jumpP = true; f.aiHold.dx = Math.sign(dx); return inp; }
   if (dy > 150 && f.ground && f.ground !== 'main') { inp.downP = true; return inp; }
   f.aiHold.dx = Math.sign(dx); if (Math.random() < .06 && f.ground) inp.jumpP = true; inp.dx = f.aiHold.dx; return inp;
@@ -428,7 +461,7 @@ function drawFighter(f) {
   if (!in3()) drawSprite(f, c);
   if (f.act === 'respawn') { g.save(); g.fillStyle = f.team; g.globalAlpha = .8; g.beginPath(); g.ellipse(f.x, f.y + 6, 90, 18, 0, 0, 7); g.fill(); g.restore(); }
   if (!in3() && G.state === 'fight' && f.act === 'atk' && f.mvName === 'super') FX.loop(g, 'au_' + c.k, G.t, f.x, f.y - 150, 1.25, 1.25, .8, 26);
-  if (f.act === 'shield') { const r = 150 * (.55 + f.shield * .45); g.save(); g.translate(f.x, f.y - c.h * .45); for (let i = 0; i < 3; i++) { g.rotate(G.t * (2 + i)); g.strokeStyle = i ? '#8ffcffaa' : '#ffffffcc'; g.lineWidth = 8 - i * 2; g.beginPath(); g.arc(0, 0, r - i * 14, 0, 4.6); g.stroke(); } g.fillStyle = '#7ff6ff22'; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.restore(); }
+  SPX.drawShield(g, f, other(f), G.state === 'paused' ? 0 : G.rdt || 0, G.t);
   // P1 / CPU marker
   if (G.state === 'fight' && !G.demo) { g.save(); g.translate(f.x, f.y - c.h - 58); g.fillStyle = f.team; g.beginPath(); g.moveTo(-11, -14); g.lineTo(11, -14); g.lineTo(0, 0); g.closePath(); g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke(); g.font = 'italic 900 22px Kanit'; g.textAlign = 'center'; g.lineWidth = 6; g.strokeText(tagOf(f), 0, -26); g.fillStyle = '#fff'; g.fillText(tagOf(f), 0, -26); g.restore(); }
 }
@@ -452,13 +485,8 @@ function drawSprite(f, c) {
 }
 function drawProj() {
   for (const p of G.proj) {
-    const d = Math.sign(p.vx) || 1;
-    if (p.k === 'nano') FX.loop(g, 'pr_comet', G.t, p.x - d * 34, p.y, d * 1.05, 1.05, 1, 30);
-    else if (p.k === 'shard') { g.save(); g.translate(p.x, p.y); g.globalCompositeOperation = 'lighter'; g.fillStyle = '#4cc8f455'; g.fillRect(-d * 90, -4, d * 90, 8); g.globalCompositeOperation = 'source-over'; g.rotate(p.rot * .5); g.lineJoin = 'round'; g.beginPath(); g.moveTo(-26, -17); g.lineTo(26, -17); g.lineTo(26, 17); g.lineTo(-26, 17); g.closePath(); g.lineWidth = 8; g.strokeStyle = '#0f3f5c'; g.stroke(); g.fillStyle = '#4cc8f4cc'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#e4fbff'; g.stroke(); g.fillStyle = '#ffffff'; for (let i = 0; i < 4; i++) g.fillRect(-18 + i * 10, 10 - [10, 17, 7, 20][i], 6, [10, 17, 7, 20][i]); g.restore(); }
-    else if (p.k === 'dog' && A.sesia) { const s = A.sesia, sc = .5; g.save(); g.translate(p.x, p.gy); g.scale(d * sc, sc); g.drawImage(s, -s.width / 2, -s.height * .95); g.restore(); g.globalAlpha = .5; g.fillStyle = '#22e6d4'; for (let i = 1; i < 4; i++) g.fillRect(p.x - d * (70 + i * 40), p.gy - 60 - i * 18, -d * 60, 6); g.globalAlpha = 1; }
-    else if (p.k === 'wall') { g.save(); g.translate(p.x, p.y); g.transform(1, 0, -d * .12, 1, 0, 0); for (let i = 3; i >= 0; i--) { const X = -d * i * 34, a = 1 - i * .26; g.globalAlpha = a; g.fillStyle = i ? '#3ab8ff30' : '#3ab8ff66'; g.fillRect(X - 46, -165, 92, 330); g.lineWidth = i ? 2 : 6; g.strokeStyle = '#e4fbff'; g.strokeRect(X - 46, -165, 92, 330); } g.globalAlpha = 1; g.fillStyle = '#e4fbff'; for (let r = 0; r < 4; r++) for (let i = 0; i < 5; i++) { const h = 12 + 34 * Math.abs(Math.sin(G.t * 9 + r * 2 + i * 1.7)); g.fillRect(-36 + i * 15, -90 + r * 78 - h, 9, h); } g.globalCompositeOperation = 'lighter'; const gr = g.createLinearGradient(-d * 190, 0, d * 60, 0); gr.addColorStop(0, '#3ab8ff00'); gr.addColorStop(1, '#3ab8ff88'); g.fillStyle = gr; g.fillRect(-190, -165, 380, 330); g.restore(); }
-    else if (p.k === 'wave') FX.loop(g, 'pr_flame', G.t, p.x, p.gy - 118, d * 1.05, 1.05, Math.min(1, p.life * 6), 30);
-    else if (p.k === 'strike' && p.delay > 0) { g.strokeStyle = '#d9b0ff'; g.lineWidth = 5; g.globalAlpha = .5 + .5 * Math.sin(G.t * 40); g.beginPath(); g.ellipse(p.x, p.y + 115, 110, 18, 0, 0, 7); g.stroke(); g.globalAlpha = 1; }
+    const d = Math.sign(p.vx) || 1; if (SPX.drawProj(g, p, d, G.t)) continue;
+    if (p.k === 'wave') FX.loop(g, 'pr_flame', G.t, p.x, p.gy - 118, d * 1.05, 1.05, Math.min(1, p.life * 6), 30);
   }
 }
 function face(x, y, r, k, ring) { const im = A.face[k]; g.save(); g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = BY[k].col; g.fill(); g.clip(); if (im) g.drawImage(im, x - r * 1.05, y - r * 1.02, r * 2.1, r * 2.1); g.restore(); g.lineWidth = 6; g.strokeStyle = ring; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.lineWidth = 2.5; g.strokeStyle = INK; g.beginPath(); g.arc(x, y, r + 3, 0, 7); g.stroke(); }
@@ -474,6 +502,7 @@ function drawHUD() {
     g.font = 'italic 700 27px Kanit'; g.lineWidth = 8; g.strokeStyle = INK; const nm = tagOf(f) + ' ' + c.name; g.strokeText(nm, X(152 + pw), y0 + 34); g.fillStyle = '#fff'; g.fillText(nm, X(152 + pw), y0 + 34);
     for (let i = 0; i < G.stocks; i++) { const x = 160 + pw + i * 30; poly([[x - 3, 45], [x + 25, 45], [x + 20, 69], [x - 8, 69]], INK); poly([[x + 1, 49], [x + 20, 49], [x + 16.5, 65], [x - 2.5, 65]], i < f.stocks ? f.team : '#ffffff30'); }
     const full = f.meter >= 100, mw = 250, m0 = 130, v = clamp(f.meter / 100, 0, 1), sk = (a, b, i, fill) => poly([[m0 + a + i, 92 + i], [m0 + b - i, 92 + i], [m0 + b - 4.4 - i, 114 - i], [m0 + a - 4.4 + i, 114 - i]], fill); sk(-4, mw + 4, 0, INK); sk(0, mw, 4, '#4a3c60'); if (v > .02) sk(0, mw * v, 4, full ? (Math.sin(G.t * 12) > 0 ? '#fff' : '#ffd91f') : c.col);
+    { const q = 1 - clamp((f.cool || 0) / COOL[c.elem], 0, 1); poly([[m0 - 10, 118], [m0 + 122, 118], [m0 + 119, 130], [m0 - 13, 130]], INK); if (q > .03) poly([[m0 - 7.5, 121], [m0 - 7.5 + 126 * q, 121], [m0 - 9 + 126 * q, 127], [m0 - 9, 127]], q < 1 ? '#8b7fa3' : '#2fe6d6'); }
     if (full) { g.font = 'italic 900 25px Kanit'; g.lineWidth = 8; g.strokeStyle = INK; const t = f === me() && !TOUCH ? 'Super pronta (I)' : 'Super pronta'; g.strokeText(t, X(m0 + mw + 18), y0 + 113); g.fillStyle = '#ffd91f'; g.fillText(t, X(m0 + mw + 18), y0 + 113); }
     g.textAlign = 'left';
   };
@@ -511,6 +540,7 @@ function drawAir(dt) {
   g.restore();
 }
 function render(dt) {
+  G.rdt = dt;
   const c = G.cam, a = G.arena;
   const sh = c.shake; G.shx = rnd(-sh, sh); G.shy = rnd(-sh, sh); G.dim = Math.max(0, (G.dim || 0) - dt * 1.5);
   if (in3()) { V3.render(G, dt, W, H); g.save(); g.translate(W / 2 + G.shx * -1, H / 2 + G.shy * -1); g.scale(c.z, c.z); g.translate(-c.x, -c.y); }
@@ -626,7 +656,7 @@ function showResults() { G.state = 'results'; G.resT = 0; showOnly('results'); s
 
 // ---------------------------------------------------------------- results
 function fillResults() {
-  const w = G.ending.winner, c = w.c, l = other(w), dur = Math.round(G.t - (G.matchT0 || 0)), mine = w === me(); $('results').style.setProperty('--c', c.col); const hk = heroOf(c.k, 'win1'); $('resFig').src = `hero/${hk}.webp?v=10`; $('resFig').className = 'fig' + (c.k === 'emmanuel' ? ' dog' : '');
+  const w = G.ending.winner, c = w.c, l = other(w), dur = Math.round(G.t - (G.matchT0 || 0)), mine = w === me(); $('results').style.setProperty('--c', c.col); const hk = heroOf(c.k, 'win1'); $('resFig').src = `hero/${hk}.webp?v=11`; $('resFig').className = 'fig' + (c.k === 'emmanuel' ? ' dog' : '');
   $('resWho').innerHTML = (mine ? 'Hai vinto<br>con' : 'Ti ha<br>battuto') + `<span>${c.name}</span>`; $('rematch').firstElementChild.textContent = 'Rivincita'; $('resNet').textContent = '';
   $('resStats').innerHTML = [['K.O.', `${w.kos} a ${l.kos}`], ['Danno inflitto', `${Math.round(w.dealt)}% a ${Math.round(l.dealt)}%`], ['Durata', `${(dur / 60) | 0}:${String(dur % 60).padStart(2, '0')}`]].map(([n, v]) => `<div><span>${n}</span><b>${v}</b></div>`).join('');
 }
@@ -640,8 +670,8 @@ const ROLE = { nigo: 'Picchiatore', emmanuel: 'Evocatore', riccio: 'Velocista', 
 function toTitle() { if (V3) V3.on = false; G.state = 'title'; G.F = []; G.ending = null; showOnly('title', 'soundBtn', 'fsBtn'); }
 // half of a face-to-face screen: the fighter fills it, in his own colour
 function side(el, k, who, team, extra = '') { const c = BY[k], fresh = el.dataset.k !== k; el.dataset.k = k; el.style.setProperty('--c', c.col); el.style.setProperty('--t', team); el.style.setProperty('--f', el.classList.contains('r') ? '8vw' : '-8vw');
-  el.innerHTML = `<div class="dots"></div><img class="fig${fresh ? ' new' : ''}${k === 'emmanuel' ? ' dog' : ''}" src="hero/${k}_idle.webp?v=10" alt=""><div class="meta"><span class="who">${who}</span><h2>${c.name}</h2>${extra || `<p class="sup">Super: ${c.super.toLowerCase().replace(/^./, x => x.toUpperCase())}</p>`}</div>`; }
-const tiles = () => CH.map(c => `<button class="tile" data-k="${c.k}" style="--c:${c.col}" aria-label="${c.name}"><img src="faces/${c.k}.webp?v=10" alt=""><b><i>${c.name[0] + c.name.slice(1).toLowerCase()}</i></b></button>`).join('');
+  el.innerHTML = `<div class="dots"></div><img class="fig${fresh ? ' new' : ''}${k === 'emmanuel' ? ' dog' : ''}" src="hero/${k}_idle.webp?v=11" alt=""><div class="meta"><span class="who">${who}</span><h2>${c.name}</h2>${extra || `<p class="sup">Super: ${c.super.toLowerCase().replace(/^./, x => x.toUpperCase())}</p><p class="sup df"><b>${DEF[c.elem].name}:</b> ${DEF[c.elem].tip}</p>`}</div>`; }
+const tiles = () => CH.map(c => `<button class="tile" data-k="${c.k}" style="--c:${c.col}" aria-label="${c.name}"><img src="faces/${c.k}.webp?v=11" alt=""><b><i>${c.name[0] + c.name.slice(1).toLowerCase()}</i></b></button>`).join('');
 function buildSelect() {
   $('cards').innerHTML = tiles(); document.querySelectorAll('#cards .tile').forEach(b => b.onclick = () => { sfx('click'); sel[sel.stage] = b.dataset.k; renderSel(); });
   $('panP1').onclick = () => { sel.stage = 'p1'; renderSel(); }; $('panP2').onclick = () => { sel.stage = 'p2'; renderSel(); }; renderSel();
@@ -658,7 +688,7 @@ function buildArenas() {
   document.querySelectorAll('.ar').forEach(b => b.onclick = () => { sfx('click'); const i = +b.dataset.i; sel.arena = i < 0 ? (sel.arena + 1 + Math.random() * (ALL.length - 1) | 0) % ALL.length : i; renderArena(); });
   document.querySelectorAll('[data-diff]').forEach(b => b.onclick = () => { sfx('click'); sel.diff = +b.dataset.diff; renderArena(); }); renderArena();
 }
-function renderArena() { const a = ALL[sel.arena]; $('arImg').style.backgroundImage = `url(art/bd_${a.key}.webp?v=10)`; $('arStage').style.backgroundImage = `url(art/stage_${a.key}.webp?v=10)`; $('arName').textContent = a.name; $('arSub').textContent = a.sub;
+function renderArena() { const a = ALL[sel.arena]; $('arImg').style.backgroundImage = `url(art/bd_${a.key}.webp?v=11)`; $('arStage').style.backgroundImage = `url(art/stage_${a.key}.webp?v=11)`; $('arName').textContent = a.name; $('arSub').textContent = a.sub;
   document.querySelectorAll('.ar').forEach(b => b.classList.toggle('on', +b.dataset.i === sel.arena)); document.querySelectorAll('[data-diff]').forEach(b => { b.classList.toggle('on', +b.dataset.diff === sel.diff); b.setAttribute('aria-pressed', +b.dataset.diff === sel.diff); }); }
 $('playBtn').onclick = () => { audio(); sfx('click'); sel.stage = 'p1'; showOnly('select'); buildSelect(); };
 $('storyBtn').onclick = () => { audio(); sfx('click'); startIntro(); };
@@ -696,7 +726,7 @@ function startIntro() { G.state = 'intro'; intro = makeIntro(g, A, CH, k => sfx(
   const end = e => { if (e.pointerId !== id) return; id = null; T.dx = T.dy = 0; knob.hidden = true; }; pad.addEventListener('pointerup', end); pad.addEventListener('pointercancel', end);
   for (const b of document.querySelectorAll('[data-b]')) { b.addEventListener('pointerdown', e => { e.preventDefault(); audio(); T.btn[b.dataset.b] = true; b.classList.add('dn'); }); const up = () => { T.btn[b.dataset.b] = false; b.classList.remove('dn'); }; b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); }
 }
-setInterval(() => { const sb = document.querySelector('[data-b="super"]'); if (sb && G.F[0]) sb.classList.toggle('ready', me().meter >= 100); }, 200);
+setInterval(() => { const sb = document.querySelector('[data-b="super"]'); if (sb && G.F[0]) { sb.classList.toggle('ready', me().meter >= 100); const x = document.querySelector('[data-b="special"]'), q = clamp((me().cool || 0) / COOL[me().c.elem], 0, 1); x.classList.toggle('cool', q > 0); x.style.setProperty('--q', q * 360 + 'deg'); } }, 100);
 
 // ---------------------------------------------------------------- boot
 (async () => {
@@ -710,5 +740,5 @@ setInterval(() => { const sb = document.querySelector('[data-b="super"]'); if (s
   const invited = new URLSearchParams(location.search).get('stanza');
   $('startOverlay').onclick = () => { $('startOverlay').hidden = true; audio(); if (invited) { toTitle(); NET.open(invited); } else startIntro(); };
   requestAnimationFrame(frame); if (gfx3) load3();
-  if (TEST) Object.assign(window, { __go: (a, b, ar = 0, d = 1) => { sel = { ...sel, p1: a, p2: b, arena: ar, diff: d }; go(); }, __ALL: ALL, __G: G, __intro: () => intro, __sfx: sfx, __startIntro: startIntro, __toTitle: toTitle, __net: NET, __v: () => V3, __hit: (f, o, h) => applyHit(f, o, h, o.x, o.y - 130) });
+  if (TEST) Object.assign(window, { __go: (a, b, ar = 0, d = 1) => { sel = { ...sel, p1: a, p2: b, arena: ar, diff: d }; go(); }, __ALL: ALL, __G: G, __intro: () => intro, __sfx: sfx, __startIntro: startIntro, __toTitle: toTitle, __net: NET, __v: () => V3, __sim: (a, b, ar, d, max = 180, spam) => { sel.diff = d; G.diff = d; G.stocks = 3; setupMatch(a, b, ALL[ar], true); G.demo = false; G.F.forEach(f => f.ai = true); G.state = 'fight'; G.F[0].spam = spam; Q.on = true; Q.f = -1; let n = 0; const u = [{}, {}], ko = [[], []], hd = [{}, {}]; G.log = (f, d) => { const q = hd[G.F.indexOf(f)], k = f.mvName || '-'; q[k] = q[k] || [0, 0]; q[k][0]++; q[k][1] += d; }; while (n++ < max * 60 && !G.ending) { const was = G.F.map(f => f.mv); step(1 / 60, null); FX.FX.items.length = FX.parts.length = 0; G.F.forEach((f, i) => { if (f.act === 'dead' && !f.__d) { f.__d = 1; ko[i].push([Math.round(f.pct), f.__t ? 1 : 0]); } if (f.act !== 'dead') { f.__d = 0; if (f.act === 'stun') f.__t = 1; else if (f.ground != null || f.act === 'ledge') f.__t = 0; } if (f.mv && f.mv !== was[i]) u[i][f.mvName] = (u[i][f.mvName] || 0) + 1; }); } const w = G.ending ? G.F.indexOf(G.ending.winner) : G.F[0].stocks === G.F[1].stocks ? (G.F[0].pct < G.F[1].pct ? 0 : 1) : G.F[0].stocks > G.F[1].stocks ? 0 : 1; Q.on = false; G.log = null; const r = { hd, ko, w, t: n / 60, u, left: G.F.map(f => f.stocks), dealt: G.F.map(f => f.dealt) }; G.ending = null; G.F = []; G.proj = []; G.state = 'title'; return r; }, __hit: (f, o, h) => applyHit(f, o, h, o.x, o.y - 130) });
 })();
