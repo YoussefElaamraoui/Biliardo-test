@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="La Cumpa"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="art/icon.png"><link rel="preload" as="image" href="art/key_hd.webp?v=18"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#17121f">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="La Cumpa"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="art/icon.png"><link rel="preload" as="image" href="art/key_hd.webp?v=19"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#17121f">
 <title>La Cumpa</title>
 <style>
 @font-face{font-family:Kanit;font-style:italic;font-weight:900;font-display:block;src:url(fonts/kanit-latin-900-italic.woff2) format('woff2')}
@@ -40,12 +40,12 @@ body:has(#title:not([hidden])) .hudbtn,body:has(#pause:not([hidden])) .hudbtn{to
 .logo span{display:block}.logo span+span{margin-left:calc(5*var(--u));color:var(--sun)}
 
 /* loading and first tap */
-#loading,#startOverlay{background:linear-gradient(90deg,#140d1ff0,#140d1f80 45%,transparent 75%),url(art/key_hd.webp?v=18) 60% 40%/cover;padding:0 0 calc(var(--sb) + 5*var(--u)) calc(var(--sl) + 3*var(--u));display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:calc(5*var(--u))}
+#loading,#startOverlay{background:linear-gradient(90deg,#140d1ff0,#140d1f80 45%,transparent 75%),url(art/key_hd.webp?v=19) 60% 40%/cover;padding:0 0 calc(var(--sb) + 5*var(--u)) calc(var(--sl) + 3*var(--u));display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:calc(5*var(--u))}
 #loading .bar{width:calc(80*var(--u));height:calc(2.4*var(--u));background:#ffffff30;transform:skewX(-10deg)}#loadBar{height:100%;width:0;background:var(--sun)}
 .tip{color:#fffc;max-width:calc(110*var(--u))}
 
 /* title */
-#title{background:linear-gradient(100deg,#e5233bf2 0 34%,#e5233bb8 60%,#c2142bd0),url(art/sh_garage.webp?v=18) 50% 35%/cover,var(--red)}
+#title{background:linear-gradient(100deg,#e5233bf2 0 34%,#e5233bb8 60%,#c2142bd0),url(art/sh_garage.webp?v=19) 50% 35%/cover,var(--red)}
 #crew{--k:min(1vh,100vw/216);position:absolute;right:0;bottom:0;width:calc(140*var(--k));height:calc(100*var(--k));pointer-events:none}
 #crew img{position:absolute;height:calc(var(--h)*var(--k));left:calc(var(--x)*var(--k));top:calc(var(--y)*var(--k));filter:drop-shadow(calc(1.6*var(--u)) calc(1.2*var(--u)) 0 #7d0a1f)}
 #title::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(transparent,#5c0719cc);pointer-events:none}
@@ -180,7 +180,7 @@ body:has(#pause:not([hidden])) #soundBtn{right:calc(var(--sr) + 106*var(--u))}bo
 <div class="screen" id="loading"><div class="logo"><span>La</span><span>Cumpa</span></div><div class="bar"><div id="loadBar"></div></div><p class="tip" id="tip"></p></div>
 <div class="screen" id="startOverlay" hidden><div class="logo"><span>La</span><span>Cumpa</span></div><button class="btn"><span>Tocca per iniziare</span></button></div>
 
-<div class="screen" id="title" hidden><div class="dots"></div><div id="crew"><img src="hero/analista_idle.webp?v=18" alt="" style="--h:104;--x:29;--y:5;--dl:0.12s"><img src="hero/riccio_intro.webp?v=18" alt="" style="--h:100;--x:51;--y:5;--dl:0.06s"><img src="hero/meccanico_idle.webp?v=18" alt="" style="--h:106;--x:88;--y:9;--dl:0.0s"><img src="hero/nigo_idle.webp?v=18" alt="" style="--h:118;--x:0;--y:20;--dl:0.2s"><img src="hero/emmanuel_win1.webp?v=18" alt="" style="--h:90;--x:61;--y:47;--dl:0.26s"></div>
+<div class="screen" id="title" hidden><div class="dots"></div><div id="crew"><img src="hero/analista_idle.webp?v=19" alt="" style="--h:104;--x:29;--y:5;--dl:0.12s"><img src="hero/riccio_intro.webp?v=19" alt="" style="--h:100;--x:51;--y:5;--dl:0.06s"><img src="hero/meccanico_idle.webp?v=19" alt="" style="--h:106;--x:88;--y:9;--dl:0.0s"><img src="hero/nigo_idle.webp?v=19" alt="" style="--h:118;--x:0;--y:20;--dl:0.2s"><img src="hero/emmanuel_win1.webp?v=19" alt="" style="--h:90;--x:61;--y:47;--dl:0.26s"></div>
  <div class="menu"><h1 class="logo" aria-label="La Cumpa"><span>La</span><span>Cumpa</span></h1>
   <button class="btn" id="playBtn"><span>Sfida la CPU</span></button>
   <button class="btn ink" id="onlineBtn"><span>Gioca online</span></button>
@@ -226,5 +226,5 @@ body:has(#pause:not([hidden])) #soundBtn{right:calc(var(--sr) + 106*var(--u))}bo
 <button class="btn" id="skipBtn" hidden><span>Salta</span></button>
 <div id="safe" style="position:fixed;visibility:hidden;pointer-events:none;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)"></div>
 <div id="rot"><svg viewBox="0 0 60 100"><rect x="5" y="5" width="50" height="90" rx="9"/><path d="M25 85h10"/></svg>Gira il telefono</div>
-<script type="module" src="js/game.js?v=18"></script>
+<script type="module" src="js/game.js?v=19"></script>
 </body></html>

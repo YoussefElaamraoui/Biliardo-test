@@ -1,12 +1,12 @@
 // LA CUMPA — platform fighter core (Canvas 2D, fixed 60 Hz step).
-import { initHud, drawBar, barFrame } from './hud.js?v=18';
-import { ARENAS, W, H } from './arenas.js?v=18';
-import { ARENAS2 } from './arenas2.js?v=18';
+import { initHud, drawBar, barFrame } from './hud.js?v=19';
+import { ARENAS, W, H } from './arenas.js?v=19';
+import { ARENAS2 } from './arenas2.js?v=19';
 const ALL = [...ARENAS2];
-import * as FXM from './fx.js?v=18';
-import * as SPX from './spec.js?v=18';
-import { initOnline } from './online.js?v=18';
-import { makeIntro } from './intro.js?v=18';
+import * as FXM from './fx.js?v=19';
+import * as SPX from './spec.js?v=19';
+import { initOnline } from './online.js?v=19';
+import { makeIntro } from './intro.js?v=19';
 
 // While an online match re-simulates past frames (Q.on), effects and sounds already played for those frames stay silent.
 const Q = { on: false, f: -1, log: new Map(), fresh: false };
@@ -30,7 +30,7 @@ const store = (k, v) => { try { if (v === undefined) return localStorage.getItem
 let gfx3 = !location.search.includes('basic'), V3 = null, V3p = null;
 const in3 = () => V3 && V3.on, full3 = () => S3 && V3 && V3.on && !Q.on; let S3 = false, LIGHT = location.search.includes('leggera') || store('lc_leggera') === '1'; // LIGHT: the flat drawn stage, for phones that cannot hold the room in depth
 function load3() { // engine first, then the fighters asked for; any failure falls back to the drawn version
-  return V3p ??= import(LIGHT ? './r2d.js?v=18' : './scene.js?v=18').then(m => { V3 = new m.View($('gl'), TOUCH); S3 = !LIGHT; FXM.FX.lite = S3; V3.onSwing = FXM.ribbon; V3.onPuff = FXM.trail; V3.onJump = FXM.takeoff; V3.onLand = FXM.touchdown; V3.onSwirl = FXM.swirl; V3.on = false; fitCanvas(); return V3; }).catch(e => { console.warn('WebGL off', e.message); if (!LIGHT) { LIGHT = true; const c = $('gl'), n = c.cloneNode(); c.replaceWith(n); V3 = null; V3p = null; return load3(); } gfx3 = false; V3 = null; });
+  return V3p ??= import(LIGHT ? './r2d.js?v=19' : './scene.js?v=19').then(m => { V3 = new m.View($('gl'), TOUCH); S3 = !LIGHT; FXM.FX.lite = S3; V3.onSwing = FXM.ribbon; V3.onPuff = FXM.trail; V3.onJump = FXM.takeoff; V3.onLand = FXM.touchdown; V3.onSwirl = FXM.swirl; V3.on = false; fitCanvas(); return V3; }).catch(e => { console.warn('WebGL off', e.message); if (!LIGHT) { LIGHT = true; const c = $('gl'), n = c.cloneNode(); c.replaceWith(n); V3 = null; V3p = null; return load3(); } gfx3 = false; V3 = null; });
 }
 async function ensureFighters(ks) { if (gfx3) { const v = await load3(); if (v) try { await v.load(ks); return; } catch (e) { console.warn(e.message); gfx3 = false; } } await Promise.all(ks.map(ensureChar)); }
 
@@ -124,17 +124,17 @@ const has = k => !!A.spr[k];
 const HEROES = [['nigo', 'idle'], ['nigo', 'h2'], ['nigo', 'win1'], ['emmanuel', 'idle'], ['emmanuel', 'win1'], ['riccio', 'idle'], ['riccio', 'intro'], ['riccio', 'win1'], ['analista', 'idle'], ['meccanico', 'idle'], ['meccanico', 'h1'], ['meccanico', 'win1']];
 const heroOf = (k, ...p) => k + '_' + (p.find(q => HEROES.some(h => h[0] === k && h[1] === q)) || 'idle');
 async function loadAssets(onProgress) {
-  const meta = {}; await Promise.all(CH.map(async c => { const m = await fetch(`spr/${c.k}.json?v=18`).then(r => r.json()); for (const n in m) if (!m[n].v || m[n].b) meta[n] = { ax: m[n].b ? m[n].b[0] : m[n].ax, ay: m[n].b ? m[n].b[1] : m[n].ay, bh: 707 }; }));
+  const meta = {}; await Promise.all(CH.map(async c => { const m = await fetch(`spr/${c.k}.json?v=19`).then(r => r.json()); for (const n in m) if (!m[n].v || m[n].b) meta[n] = { ax: m[n].b ? m[n].b[0] : m[n].ax, ay: m[n].b ? m[n].b[1] : m[n].ay, bh: 707 }; }));
   const jobs = []; let n = 0; const total = Object.keys(meta).length + CH.length + 10;
   const img = src => new Promise(r => { const i = new Image(); i.onload = () => { onProgress(++n / total); r(i); }; i.onerror = () => r(null); i.src = src; });
   A.meta = meta; A.loading = {}; A.seq = {};
   const boot = /_(idle|idle0)$/;
-  for (const [k, m] of Object.entries(meta)) if (boot.test(k)) jobs.push(img(`spr/${k}.webp?v=18`).then(i => A.spr[k] = { img: i, ...m }));
-  for (const c of CH) jobs.push(img(`faces/${c.k}.webp?v=18`).then(i => A.face[c.k] = i));
-  jobs.push(img('sprites/sesia.webp?v=18').then(i => A.sesia = i)); SPX.dogImg();
-  img('art/key_hd.webp?v=18').then(i => A.art.key = i); for (const n of ['st_bg', 'st_fg', 'sh_server', 'sh_mente', 'sh_lab', 'sh_strategia', 'sh_garage']) img(`art/${n}.webp?v=18`).then(i => A.art[n] = i).catch(() => {}); // the story starts even if these are still on their way
-  for (const [k, p] of HEROES) A.hero[k + '_' + p] = null, jobs.push(img(`hero/${k}_${p}.webp?v=18`).then(i => { A.hero[k + '_' + p] = i; }));
-  jobs.push(img('sprites/sesia_face.jpg?v=18').then(i => A.face.sesia = i));
+  for (const [k, m] of Object.entries(meta)) if (boot.test(k)) jobs.push(img(`spr/${k}.webp?v=19`).then(i => A.spr[k] = { img: i, ...m }));
+  for (const c of CH) jobs.push(img(`faces/${c.k}.webp?v=19`).then(i => A.face[c.k] = i));
+  jobs.push(img('sprites/sesia.webp?v=19').then(i => A.sesia = i)); SPX.dogImg();
+  img('art/key_hd.webp?v=19').then(i => A.art.key = i); for (const n of ['st_bg', 'st_fg', 'sh_server', 'sh_mente', 'sh_lab', 'sh_strategia', 'sh_garage']) img(`art/${n}.webp?v=19`).then(i => A.art[n] = i).catch(() => {}); // the story starts even if these are still on their way
+  for (const [k, p] of HEROES) A.hero[k + '_' + p] = null, jobs.push(img(`hero/${k}_${p}.webp?v=19`).then(i => { A.hero[k + '_' + p] = i; }));
+  jobs.push(img('sprites/sesia_face.jpg?v=19').then(i => A.face.sesia = i));
   jobs.push(FX.loadVFX().catch(() => {}));
   await Promise.all(jobs); for (const c of CH) A.spr[c.k + '_idle'] ??= A.spr[c.k + '_idle0'];
   for (const c of CH) c.scale = c.h / A.spr[c.k + '_idle'].bh;
@@ -142,7 +142,7 @@ async function loadAssets(onProgress) {
 }
 // load every sprite of one fighter (once); resolves when ready
 function ensureChar(k) { if (A.loading[k]) return A.loading[k]; const keys = Object.keys(A.meta).filter(n => n.startsWith(k + '_') && !A.spr[n]);
-  return A.loading[k] = Promise.all(keys.map(n => new Promise(r => { const i = new Image(); i.onload = () => { A.spr[n] = { img: i, ...A.meta[n] }; r(); }; i.onerror = r; i.src = `spr/${n}.webp?v=18`; }))); }
+  return A.loading[k] = Promise.all(keys.map(n => new Promise(r => { const i = new Image(); i.onload = () => { A.spr[n] = { img: i, ...A.meta[n] }; r(); }; i.onerror = r; i.src = `spr/${n}.webp?v=19`; }))); }
 function art(k, pose) { return A.spr[`${k}_2d_${pose}`] ? `${k}_2d_${pose}` : `${k}_${pose}`; }   // drawn 2D art for menus, VS and results
 function tinted(key, col) { const id = key + '#t' + col; if (A.white[id]) return A.white[id]; const s = A.spr[key].img; const c = document.createElement('canvas'); c.width = s.width; c.height = s.height; const x = c.getContext('2d'); x.drawImage(s, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); return A.white[id] = c; }
 
@@ -150,7 +150,7 @@ function tinted(key, col) { const id = key + '#t' + col; if (A.white[id]) return
 let AC = null, master = null, sfxOn = store('lc-snd') !== '2', musicOn = !store('lc-snd') || store('lc-snd') === '0';
 const SND = {}, SND_LIST = ['hit', 'big', 'ko', 'whoosh', 'swing', 'jump', 'land', 'shield', 'spark', 'glass', 'zap', 'ink', 'super', 'click', 'count', 'go'];
 function audio() { if (AC) { if (AC.state === 'suspended') AC.resume(); return; } try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .8; master.connect(AC.destination);
-  for (const n of [...SND_LIST, 'theme']) fetch(`sfx/${n}.${n === 'theme' ? 'mp3' : 'wav'}?v=18`).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => AC.decodeAudioData(b, ok, no))).then(buf => SND[n] = buf).catch(() => {}); } catch (e) {} }
+  for (const n of [...SND_LIST, 'theme']) fetch(`sfx/${n}.${n === 'theme' ? 'mp3' : 'wav'}?v=19`).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => AC.decodeAudioData(b, ok, no))).then(buf => SND[n] = buf).catch(() => {}); } catch (e) {} }
 function play(n, vol = 1, rate = 1) { const b = SND[n]; if (!b) return false; const s = AC.createBufferSource(), gg = AC.createGain(); s.buffer = b; s.playbackRate.value = rate * (0.94 + Math.random() * .12); gg.gain.value = vol; s.connect(gg); gg.connect(master); s.start(); return true; }
 function noise(dur, f0, f1, vol, type = 'bandpass', q = 1) { if (!AC) return; const t = AC.currentTime, b = AC.createBuffer(1, AC.sampleRate * dur, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length); const s = AC.createBufferSource(); s.buffer = b; const f = AC.createBiquadFilter(); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur); const gg = AC.createGain(); gg.gain.value = vol; s.connect(f); f.connect(gg); gg.connect(master); s.start(t); }
 function tone(f0, f1, dur, vol, type = 'sine', delay = 0) { if (!AC) return; const t = AC.currentTime + delay, o = AC.createOscillator(), gg = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); gg.gain.setValueAtTime(vol, t); gg.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(gg); gg.connect(master); o.start(t); o.stop(t + dur + .02); }
@@ -716,7 +716,7 @@ function showResults() { G.state = 'results'; G.resT = 0; showOnly('results'); s
 
 // ---------------------------------------------------------------- results
 function fillResults() {
-  const w = G.ending.winner, c = w.c, l = other(w), dur = Math.round(G.t - (G.matchT0 || 0)), mine = w === me(); $('results').style.setProperty('--c', c.col); $('results').style.setProperty('--bg', `url(art/sh_${G.arena.key}.webp?v=18)`); const hk = heroOf(c.k, 'win1'); $('resFig').src = `hero/${hk}.webp?v=18`; $('resFig').className = 'fig' + (c.k === 'emmanuel' ? ' dog' : '');
+  const w = G.ending.winner, c = w.c, l = other(w), dur = Math.round(G.t - (G.matchT0 || 0)), mine = w === me(); $('results').style.setProperty('--c', c.col); $('results').style.setProperty('--bg', `url(art/sh_${G.arena.key}.webp?v=19)`); const hk = heroOf(c.k, 'win1'); $('resFig').src = `hero/${hk}.webp?v=19`; $('resFig').className = 'fig' + (c.k === 'emmanuel' ? ' dog' : '');
   $('resWho').innerHTML = (mine ? 'Hai vinto con' : 'Ti ha battuto') + `<span>${c.name}</span>`; $('rematch').firstElementChild.textContent = 'Rivincita'; $('resNet').textContent = '';
   $('resStats').innerHTML = [['K.O.', `${w.kos} a ${l.kos}`], ['Danno inflitto', `${Math.round(w.dealt)}% a ${Math.round(l.dealt)}%`], ['Combo più lunga', [w, l].map(f => f.best > 1 ? f.best : 0).join(' a ')], ['Durata', `${(dur / 60) | 0}:${String(dur % 60).padStart(2, '0')}`]].map(([n, v]) => `<div><span>${n}</span><b>${v}</b></div>`).join('');
 }
@@ -729,9 +729,9 @@ let sel = { p1: 'nigo', p2: 'meccanico', arena: 0, diff: 1, stage: 'p1' };
 const ROLE = { nigo: 'Picchiatore', emmanuel: 'Evocatore', riccio: 'Velocista', analista: 'Tattico', meccanico: 'Colosso' };
 function toTitle() { if (V3) V3.on = false; G.state = 'title'; G.F = []; G.ending = null; showOnly('title', 'soundBtn', 'fsBtn'); }
 // half of a face-to-face screen: the fighter fills it, in his own colour
-function side(el, k, who, team, extra = '') { const c = BY[k], fresh = el.dataset.k !== k; el.dataset.k = k; el.style.setProperty('--c', c.col); el.style.setProperty('--t', team); el.style.setProperty('--bg', `url(art/sh_${HOME[k]}.webp?v=18)`); el.style.setProperty('--f', el.classList.contains('r') ? '8vw' : '-8vw');
-  el.innerHTML = `<div class="dots"></div><img class="fig${fresh ? ' new' : ''}${k === 'emmanuel' ? ' dog' : ''}" src="hero/${k}_idle.webp?v=18" alt=""><div class="meta"><span class="who">${who}</span><h2>${c.name}</h2>${extra || `<p class="sup">Super: ${c.super.toLowerCase().replace(/^./, x => x.toUpperCase())}</p><p class="sup df"><b>${DEF[c.elem].name}:</b> ${DEF[c.elem].tip}</p>`}</div>`; }
-const tiles = () => CH.map(c => `<button class="tile" data-k="${c.k}" style="--c:${c.col}" aria-label="${c.name}"><img src="faces/${c.k}.webp?v=18" alt=""><b><i>${c.name[0] + c.name.slice(1).toLowerCase()}</i></b></button>`).join('');
+function side(el, k, who, team, extra = '') { const c = BY[k], fresh = el.dataset.k !== k; el.dataset.k = k; el.style.setProperty('--c', c.col); el.style.setProperty('--t', team); el.style.setProperty('--bg', `url(art/sh_${HOME[k]}.webp?v=19)`); el.style.setProperty('--f', el.classList.contains('r') ? '8vw' : '-8vw');
+  el.innerHTML = `<div class="dots"></div><img class="fig${fresh ? ' new' : ''}${k === 'emmanuel' ? ' dog' : ''}" src="hero/${k}_idle.webp?v=19" alt=""><div class="meta"><span class="who">${who}</span><h2>${c.name}</h2>${extra || `<p class="sup">Super: ${c.super.toLowerCase().replace(/^./, x => x.toUpperCase())}</p><p class="sup df"><b>${DEF[c.elem].name}:</b> ${DEF[c.elem].tip}</p>`}</div>`; }
+const tiles = () => CH.map(c => `<button class="tile" data-k="${c.k}" style="--c:${c.col}" aria-label="${c.name}"><img src="faces/${c.k}.webp?v=19" alt=""><b><i>${c.name[0] + c.name.slice(1).toLowerCase()}</i></b></button>`).join('');
 function buildSelect() {
   $('cards').innerHTML = tiles(); document.querySelectorAll('#cards .tile').forEach(b => b.onclick = () => { sfx('click'); sel[sel.stage] = b.dataset.k; renderSel(); });
   $('panP1').onclick = () => { sel.stage = 'p1'; renderSel(); }; $('panP2').onclick = () => { sel.stage = 'p2'; renderSel(); }; renderSel();
@@ -748,7 +748,7 @@ function buildArenas() {
   document.querySelectorAll('.ar').forEach(b => b.onclick = () => { sfx('click'); const i = +b.dataset.i; sel.arena = i < 0 ? (sel.arena + 1 + Math.random() * (ALL.length - 1) | 0) % ALL.length : i; renderArena(); });
   document.querySelectorAll('[data-diff]').forEach(b => b.onclick = () => { sfx('click'); sel.diff = +b.dataset.diff; renderArena(); }); renderArena();
 }
-function renderArena() { $('arenaScr').classList.toggle('train', !!sel.train); $('fightBtn').firstElementChild.textContent = sel.train ? 'Allenati' : 'Combatti'; const a = ALL[sel.arena]; $('arImg').style.backgroundImage = `url(art/sh_${a.key}.webp?v=18)`; $('arName').textContent = a.name; $('arSub').textContent = a.sub;
+function renderArena() { $('arenaScr').classList.toggle('train', !!sel.train); $('fightBtn').firstElementChild.textContent = sel.train ? 'Allenati' : 'Combatti'; const a = ALL[sel.arena]; $('arImg').style.backgroundImage = `url(art/sh_${a.key}.webp?v=19)`; $('arName').textContent = a.name; $('arSub').textContent = a.sub;
   document.querySelectorAll('.ar').forEach(b => b.classList.toggle('on', +b.dataset.i === sel.arena)); document.querySelectorAll('[data-diff]').forEach(b => { b.classList.toggle('on', +b.dataset.diff === sel.diff); b.setAttribute('aria-pressed', +b.dataset.diff === sel.diff); }); }
 $('trainBtn').onclick = () => { audio(); sfx('click'); sel.train = true; sel.stage = 'p1'; showOnly('select'); buildSelect(); };
 $('playBtn').onclick = () => { audio(); sfx('click'); sel.train = false; sel.stage = 'p1'; showOnly('select'); buildSelect(); };
