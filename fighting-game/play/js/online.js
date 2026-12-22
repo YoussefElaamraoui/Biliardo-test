@@ -26,7 +26,7 @@ export function initOnline(api) {
   const at = p => fb.ref(db, room.base + '/' + p);
   const within = (p, ms = 12000) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('Il server non risponde. Controlla la connessione e riprova.')), ms))]);
   async function connect() {
-    if (db) return; fb = await within(import('../lib/firebase.js?v=16'));
+    if (db) return; fb = await within(import('../lib/firebase.js?v=17'));
     const test = params.has('test') && params.get('db'); db = fb.getDatabase(fb.initializeApp(FIREBASE), test || undefined);
   }
   async function create() {
@@ -172,9 +172,9 @@ export function initOnline(api) {
   }
   NET.info = () => ({ ...NET.stats, ...(ses ? ses.info() : {}), direct: !!isDirect(), rtt: room && room.rtt });
   NET.hud = g => {
-    if (!NET.playing) return; const { W, H, INK } = api, ms = Math.round(room.rtt ?? 0), col = ms < 90 ? '#5cb39d' : ms < 180 ? '#f5c85a' : '#ce7e41', label = ms + ' ms' + (isDirect() ? '' : ' via server');
-    g.save(); g.textAlign = 'center'; g.font = '400 20px Caprasimo'; g.lineWidth = 5; g.strokeStyle = INK; g.strokeText(label, W / 2, 200 - G.oy); g.fillStyle = col; g.fillText(label, W / 2, 200 - G.oy); g.restore();
-    if (ses.stalled && performance.now() - ses.stalled > 600) api.stampText('Aspetto il rivale', '#fff5e2', .5);
+    if (!NET.playing) return; const { W, H, INK } = api, ms = Math.round(room.rtt ?? 0), col = ms < 90 ? '#22e6d4' : ms < 180 ? '#ffe14a' : '#ff7a1a', label = ms + ' ms' + (isDirect() ? '' : ' via server');
+    g.save(); g.textAlign = 'center'; g.font = 'italic 900 20px Kanit'; g.lineWidth = 5; g.strokeStyle = INK; g.strokeText(label, W / 2, 200 - G.oy); g.fillStyle = col; g.fillText(label, W / 2, 200 - G.oy); g.restore();
+    if (ses.stalled && performance.now() - ses.stalled > 600) api.stampText('Aspetto il rivale', '#ffffff', .5);
   };
 
   // -------------------------------------------------------------- screens
@@ -184,13 +184,13 @@ export function initOnline(api) {
     el.textContent = !room.foe ? 'In attesa' : !ok ? 'Collego…' : `${Math.round(room.rtt)} ms${isDirect() ? '' : ' via server'}`; el.className = (ok ? room.rtt < 90 ? 'c' : 'y' : '');
   }
   function refresh() {
-    if (!room) return; const a = room.mine, b = room.foe, next = room.last + 1, team = ['#d2503a', '#5486c7'];
+    if (!room) return; const a = room.mine, b = room.foe, next = room.last + 1, team = ['#ff3b4e', '#2f8bff'];
     if (G.state === 'results') $('resNet').textContent = !b ? '' : !room.here ? 'Il rivale si è allontanato.' : b.rdy === next && a.rdy !== next ? 'Il rivale vuole la rivincita!' : a.rdy === next ? 'Aspetto il rivale…' : '';
     if ($('lobby').hidden) return;
     $('lbCode').textContent = room.code; const rdy = a.rdy === next; if (b) delete $('lbFoe').dataset.note;
     const st = t => `<p class="stt">${t}</p>`; $('lbMe').classList.toggle('rdy', rdy); api.side($('lbMe'), a.k, 'Tu', team[NET.side], st(rdy ? 'Pronto!' : 'Scegli, poi premi Pronto'));
     if (b) { $('lbFoe').classList.toggle('rdy', b.rdy === next); $('lbFoe').classList.remove('off'); api.side($('lbFoe'), b.k, 'Rivale', team[1 - NET.side], st(!room.here ? 'Si è allontanato' : b.rdy === next ? 'Pronto!' : 'Sta scegliendo')); }
-    else { $('lbFoe').classList.remove('rdy'); $('lbFoe').dataset.k = ''; $('lbFoe').style.setProperty('--c', '#46352e'); $('lbFoe').innerHTML = `<div class="wait">${$('lbFoe').dataset.note || (NET.side ? 'Aspetto chi ha creato la stanza' : `Manda il codice ${room.code} al tuo amico`)}</div>`; }
+    else { $('lbFoe').classList.remove('rdy'); $('lbFoe').dataset.k = ''; $('lbFoe').style.setProperty('--c', '#33254a'); $('lbFoe').innerHTML = `<div class="wait">${$('lbFoe').dataset.note || (NET.side ? 'Aspetto chi ha creato la stanza' : `Manda il codice ${room.code} al tuo amico`)}</div>`; }
     document.querySelectorAll('#lbCards .tile').forEach(el => el.classList.toggle('mine', el.dataset.k === a.k));
     const ar = NET.side ? b?.ar : a.ar; document.querySelectorAll('#lbArenas button').forEach(el => { el.disabled = NET.side === 1; el.classList.toggle('on', +el.dataset.i === ar); });
     $('lbArName').textContent = (ar == null ? '…' : ar < 0 ? 'Arena a caso' : ALL[ar].name);

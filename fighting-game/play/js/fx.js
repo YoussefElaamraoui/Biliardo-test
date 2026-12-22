@@ -8,9 +8,9 @@ const CAP = 220;
 // ---- pre-rendered effect sheets (vfx/*.webp, built by the offline baker): colour mask tinted per fighter + white/ink layer
 const SH = {}; const TINT = {};
 export async function loadVFX(base = 'vfx/') {
-  const meta = await (await fetch(base + 'meta.json?v=16')).json();
+  const meta = await (await fetch(base + 'meta.json?v=17')).json();
   const img = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
-  await Promise.all(Object.entries(meta).map(async ([k, m]) => { if (m.one) { const w = await img(base + k + '.webp?v=16'); if (w) SH[k] = { ...m, c: null, w }; return; } const [c, w] = await Promise.all([img(base + k + '_c.webp?v=16'), img(base + k + '_w.webp?v=16')]); if (c && w) SH[k] = { ...m, c, w }; }));
+  await Promise.all(Object.entries(meta).map(async ([k, m]) => { if (m.one) { const w = await img(base + k + '.webp?v=17'); if (w) SH[k] = { ...m, c: null, w }; return; } const [c, w] = await Promise.all([img(base + k + '_c.webp?v=17'), img(base + k + '_w.webp?v=17')]); if (c && w) SH[k] = { ...m, c, w }; }));
 }
 function tint(name, col) { const id = name + col; if (TINT[id]) return TINT[id]; const s = SH[name].c, c = document.createElement('canvas'); c.width = s.width; c.height = s.height; const x = c.getContext('2d'); x.drawImage(s, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); return TINT[id] = c; }
 // toon volume effects (fire, energy, smoke, sparks, spirals): pre-coloured, no tint
@@ -125,7 +125,7 @@ export function draw(g) {
       for (const [w, c] of [[20, '#59342788'], [12, '#928dd5'], [5, '#fff5e2']]) { g.strokeStyle = c; g.lineWidth = w * (k * .6 + .4); g.lineJoin = 'round'; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
     } else if (e.k === 'text') {
       const sc = e.s * (u < .12 ? .5 + u / .12 * .6 : 1.1 - (u - .12) * .15); g.save(); g.translate(e.x, e.y - u * 30); g.scale(sc, sc); g.globalAlpha = Math.min(1, k * 3);
-      g.font = '400 64px Caprasimo'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 12; g.strokeStyle = '#1e1815'; g.strokeText(e.txt, 0, 0); g.fillStyle = e.col; g.fillText(e.txt, 0, 0); g.restore(); g.globalAlpha = 1;
+      g.font = 'italic 900 64px Kanit'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 12; g.strokeStyle = '#1e1815'; g.strokeText(e.txt, 0, 0); g.fillStyle = e.col; g.fillText(e.txt, 0, 0); g.restore(); g.globalAlpha = 1;
     } else if (e.k === 'ko') {
       g.save(); g.translate(e.x, e.y); g.rotate(e.ang); g.globalAlpha = k; const L = 1100, w = 90 * k;
       g.fillStyle = e.col; g.beginPath(); g.moveTo(30, 0); g.lineTo(-L, -w); g.lineTo(-L, w); g.closePath(); g.fill();
