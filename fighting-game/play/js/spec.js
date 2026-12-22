@@ -1,5 +1,5 @@
 // Special moves and shield, drawn in phases: gather, release, travel, fade. World coordinates, no outside images except Sesia.
-import * as FX from './fx.js?v=13';
+import * as FX from './fx.js?v=14';
 const PI = Math.PI, TAU = PI * 2, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, out3 = u => 1 - (1 - u) ** 3, out5 = u => 1 - (1 - u) ** 5, over = u => { const v = u - 1; return 1 + 2.4 * v * v * v + 1.4 * v * v; };
 const rng = s => { s = Math.abs(Math.floor(s)) % 2147483647 || 1; return () => (s = (s * 16807 + 11) % 2147483647) / 2147483647; }, seg = (t, a, b) => clamp((t - a) / (b - a));
 const INK = '#120d1a';
@@ -40,7 +40,7 @@ function lance(g, p, d, t) {   // a swarm of cells flying as one spear
   for (let i = n - 1; i >= 0; i--) { const q = i / n, x = p.x - d * q * 200 * L, w = Math.sin(t * 26 - i * 1.15) * 25 * (1 - q * .5) * (i ? 1 : 0), r = i ? 17 * (1 - q * .72) : 30; g.globalAlpha = 1 - q * .7; g.fillStyle = '#0b4f55'; g.beginPath(); poly(g, x, p.y + w, r + 4, 6, t * 9 + i); g.fill(); g.fillStyle = i % 3 === 0 ? '#eaffff' : '#22e6d4'; g.beginPath(); poly(g, x, p.y + w, r, 6, t * 9 + i); g.fill(); }
   g.globalAlpha = 1;
 }
-let DOG = null; export const dogImg = () => DOG ??= Object.assign(new Image(), { src: 'sprites/sesia_run.webp?v=13' });
+let DOG = null; export const dogImg = () => DOG ??= Object.assign(new Image(), { src: 'sprites/sesia_run.webp?v=14' });
 function dog(g, p, d, t) {   // Sesia really gallops: eight drawings, dust under her paws
   const im = dogImg(), age = 1.1 - p.life, n = 8, w = im.naturalWidth / n || 1, h = im.naturalHeight, f = Math.floor(age * 21) % n; if (!im.complete || !h) return;
   g.globalCompositeOperation = 'lighter'; const gr = g.createLinearGradient(p.x - d * 330, 0, p.x, 0); gr.addColorStop(0, '#22e6d400'); gr.addColorStop(1, '#22e6d466'); g.fillStyle = gr; g.beginPath(); g.moveTo(p.x + d * 60, p.gy - 90); g.lineTo(p.x - d * 330 * Math.min(1, age * 7), p.gy - 62); g.lineTo(p.x + d * 60, p.gy - 22); g.fill(); g.globalCompositeOperation = 'source-over';

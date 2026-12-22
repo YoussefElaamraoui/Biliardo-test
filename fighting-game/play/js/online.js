@@ -3,7 +3,7 @@
 //  - Match packets travel phone to phone over WebRTC; if the network blocks that, they go through Firebase.
 //  - Both phones run the whole simulation and exchange only inputs. The rival's next inputs are predicted;
 //    when the real ones differ, the match rewinds to that frame and replays silently (rollback).
-const VERSION = 4; // bump whenever gameplay numbers change: both players need the same rules
+const VERSION = 5; // bump whenever gameplay numbers change: both players need the same rules
 const FIREBASE = { apiKey: 'AIzaSyDXQc202pBgrRTwVzPp9og7tHkS9mUzlYQ', authDomain: 'biliardo-7ec2c.firebaseapp.com', databaseURL: 'https://biliardo-7ec2c-default-rtdb.europe-west1.firebasedatabase.app', projectId: 'biliardo-7ec2c' };
 const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478', 'stun:stun1.l.google.com:3478', 'stun:global.stun.twilio.com:3478'] }];
 const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', LIFE = 3 * 3600e3;
@@ -11,8 +11,8 @@ const DT = 1 / 60, WINDOW = 9, CHECK = 60;
 const params = new URLSearchParams(location.search);
 
 // ---------------------------------------------------------------- inputs <-> one integer
-const BITS = ['up', 'down', 'shield', 'jumpHeld', 'heavyHeld', 'downP', 'jumpP', 'lightP', 'heavyP', 'grabP', 'specP', 'superP'];
-const IDLE = 8, HELD = (1 << 10) - 1; // the first five flags can be predicted as still held; taps cannot
+const BITS = ['up', 'down', 'shield', 'jumpHeld', 'heavyHeld', 'lightHeld', 'downP', 'jumpP', 'lightP', 'heavyP', 'grabP', 'specP', 'superP'];
+const IDLE = 8, HELD = (1 << 11) - 1; // the first six flags can be predicted as still held; taps cannot
 const enc = i => BITS.reduce((n, k, b) => i[k] ? n | 1 << (b + 5) : n, Math.round(Math.max(-1, Math.min(1, i.dx)) * 8) + 8);
 const dec = n => { const o = { dx: ((n & 31) - 8) / 8 }; BITS.forEach((k, b) => o[k] = !!(n >> (b + 5) & 1)); return o; };
 
@@ -26,7 +26,7 @@ export function initOnline(api) {
   const at = p => fb.ref(db, room.base + '/' + p);
   const within = (p, ms = 12000) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('Il server non risponde. Controlla la connessione e riprova.')), ms))]);
   async function connect() {
-    if (db) return; fb = await within(import('../lib/firebase.js?v=13'));
+    if (db) return; fb = await within(import('../lib/firebase.js?v=14'));
     const test = params.has('test') && params.get('db'); db = fb.getDatabase(fb.initializeApp(FIREBASE), test || undefined);
   }
   async function create() {

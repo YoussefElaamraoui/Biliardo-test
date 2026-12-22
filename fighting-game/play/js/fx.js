@@ -8,9 +8,9 @@ const CAP = 220;
 // ---- pre-rendered effect sheets (vfx/*.webp, built by the offline baker): colour mask tinted per fighter + white/ink layer
 const SH = {}; const TINT = {};
 export async function loadVFX(base = 'vfx/') {
-  const meta = await (await fetch(base + 'meta.json?v=13')).json();
+  const meta = await (await fetch(base + 'meta.json?v=14')).json();
   const img = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
-  await Promise.all(Object.entries(meta).map(async ([k, m]) => { if (m.one) { const w = await img(base + k + '.webp?v=13'); if (w) SH[k] = { ...m, c: null, w }; return; } const [c, w] = await Promise.all([img(base + k + '_c.webp?v=13'), img(base + k + '_w.webp?v=13')]); if (c && w) SH[k] = { ...m, c, w }; }));
+  await Promise.all(Object.entries(meta).map(async ([k, m]) => { if (m.one) { const w = await img(base + k + '.webp?v=14'); if (w) SH[k] = { ...m, c: null, w }; return; } const [c, w] = await Promise.all([img(base + k + '_c.webp?v=14'), img(base + k + '_w.webp?v=14')]); if (c && w) SH[k] = { ...m, c, w }; }));
 }
 function tint(name, col) { const id = name + col; if (TINT[id]) return TINT[id]; const s = SH[name].c, c = document.createElement('canvas'); c.width = s.width; c.height = s.height; const x = c.getContext('2d'); x.drawImage(s, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); return TINT[id] = c; }
 // toon volume effects (fire, energy, smoke, sparks, spirals): pre-coloured, no tint
