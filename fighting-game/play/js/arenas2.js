@@ -1,5 +1,5 @@
 // Image arenas (Stitch backgrounds) with animated overlays and platforms drawn in each room's style.
-import { W, H } from './arenas.js?v=8';
+import { W, H } from './arenas.js?v=9';
 const INK = '#17121f', rnd = (a, b) => a + Math.random() * (b - a);
 const line = (g, w, c) => { g.lineWidth = w; g.strokeStyle = c; g.lineJoin = 'round'; g.lineCap = 'round'; };
 const LAYOUT = { main: { x0: 140, x1: 1460, y: 650 }, plats: [], blast: { l: -760, r: 2360, t: -840, b: 1380 }, spawn: [480, 1120], respawnY: 170 };
@@ -22,12 +22,12 @@ function glow(g, x, y, r, col, a) { g.save(); g.globalCompositeOperation = 'ligh
 function speedVignette(g) { const gr = g.createRadialGradient(W / 2, H / 2, H * .45, W / 2, H / 2, H * .95); gr.addColorStop(0, '#00000000'); gr.addColorStop(1, '#0b081499'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
 
 function make(key, name, sub, owner, file, overlay) {
-  const A = { key, name, sub, owner, thumb: `art/th_${key}.jpg?v=8`, ...structuredClone(LAYOUT), plats: PLATS[key] };
+  const A = { key, name, sub, owner, thumb: `art/th_${key}.jpg?v=9`, ...structuredClone(LAYOUT), plats: PLATS[key] };
   // static layers are painted once into offscreen canvases: the per-frame cost is two drawImage calls
-  A.build = () => { A.st = {}; A.bgc = null; A.im = img(`art/bd_${key}.webp?v=8`); };
+  A.build = () => { A.st = {}; A.bgc = null; A.im = img(`art/bd_${key}.webp?v=9`); };
   const bake = () => { if (A.bgc || !A.im.complete || !A.im.naturalWidth) return; const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); cover(x, A.im); speedVignette(x); A.bgc = c; };
   A.bg = (g, t, dt) => { bake(); if (A.bgc) g.drawImage(A.bgc, 0, 0); else cover(g, A.im); overlay(g, t, dt, A.st); };
-  A.fg = g => { const i = A.sim ??= img(`art/stage_${key}.webp?v=8`); if (i.complete && i.naturalWidth) g.drawImage(i, -100, 100, 1800, 1100); };   // canvas fallback: the same drawn deck the WebGL view uses
+  A.fg = g => { const i = A.sim ??= img(`art/stage_${key}.webp?v=9`); if (i.complete && i.naturalWidth) g.drawImage(i, -100, 100, 1800, 1100); };   // canvas fallback: the same drawn deck the WebGL view uses
   A.over = () => {};
   return A;
 }

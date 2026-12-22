@@ -26,7 +26,7 @@ export function initOnline(api) {
   const at = p => fb.ref(db, room.base + '/' + p);
   const within = (p, ms = 12000) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('Il server non risponde. Controlla la connessione e riprova.')), ms))]);
   async function connect() {
-    if (db) return; fb = await within(import('../lib/firebase.js?v=8'));
+    if (db) return; fb = await within(import('../lib/firebase.js?v=9'));
     const test = params.has('test') && params.get('db'); db = fb.getDatabase(fb.initializeApp(FIREBASE), test || undefined);
   }
   async function create() {
@@ -172,43 +172,42 @@ export function initOnline(api) {
   }
   NET.info = () => ({ ...NET.stats, ...(ses ? ses.info() : {}), direct: !!isDirect(), rtt: room && room.rtt });
   NET.hud = g => {
-    if (!NET.playing) return; const { W, H, INK } = api, ms = Math.round(room.rtt ?? 0), col = ms < 90 ? '#22e6d4' : ms < 180 ? '#ffe14a' : '#ff7a1a', label = ms + ' ms' + (isDirect() ? '' : ' · via server');
-    g.save(); g.textAlign = 'center'; g.font = 'italic 900 20px "Barlow Condensed"'; g.lineWidth = 5; g.strokeStyle = INK; g.strokeText(label, W / 2, 200 - G.oy); g.fillStyle = col; g.fillText(label, W / 2, 200 - G.oy); g.restore();
-    if (ses.stalled && performance.now() - ses.stalled > 600) api.stampText('ASPETTO IL RIVALE…', '#ffe14a', .5);
+    if (!NET.playing) return; const { W, H, INK } = api, ms = Math.round(room.rtt ?? 0), col = ms < 90 ? '#22e6d4' : ms < 180 ? '#ffe14a' : '#ff7a1a', label = ms + ' ms' + (isDirect() ? '' : ' via server');
+    g.save(); g.textAlign = 'center'; g.font = 'italic 900 20px Kanit'; g.lineWidth = 5; g.strokeStyle = INK; g.strokeText(label, W / 2, 200 - G.oy); g.fillStyle = col; g.fillText(label, W / 2, 200 - G.oy); g.restore();
+    if (ses.stalled && performance.now() - ses.stalled > 600) api.stampText('Aspetto il rivale', '#ffffff', .5);
   };
 
   // -------------------------------------------------------------- screens
   const say = t => $('onMsg').textContent = t;
-  const pan = (el, c, who, team, stt, rdy) => { el.style.setProperty('--c', c.col); el.style.setProperty('--t', team); el.classList.toggle('rdy', rdy); el.innerHTML = `<img class="pf" src="faces/${c.k}.webp?v=8" alt=""><div class="pi"><span class="who">${who}</span><h3>${c.name}</h3><span class="sp">Super: ${c.super}</span><span class="stt">${stt}</span></div>`; };
   function netChip() {
     if (!room || $('lobby').hidden) return; const el = $('lbNet'), ok = room.foe && room.rtt != null;
-    el.textContent = !room.foe ? 'In attesa' : !ok ? 'Collego…' : `${isDirect() ? 'Diretta' : 'Via server'} · ${Math.round(room.rtt)} ms`; el.className = 'chip ' + (ok ? room.rtt < 90 ? 'c' : 'y' : '');
+    el.textContent = !room.foe ? 'In attesa' : !ok ? 'Collego…' : `${Math.round(room.rtt)} ms${isDirect() ? '' : ' via server'}`; el.className = (ok ? room.rtt < 90 ? 'c' : 'y' : '');
   }
   function refresh() {
     if (!room) return; const a = room.mine, b = room.foe, next = room.last + 1, team = ['#ff3b4e', '#2f8bff'];
     if (G.state === 'results') $('resNet').textContent = !b ? '' : !room.here ? 'Il rivale si è allontanato.' : b.rdy === next && a.rdy !== next ? 'Il rivale vuole la rivincita!' : a.rdy === next ? 'Aspetto il rivale…' : '';
     if ($('lobby').hidden) return;
     $('lbCode').textContent = room.code; const rdy = a.rdy === next; if (b) delete $('lbFoe').dataset.note;
-    pan($('lbMe'), BY[a.k], 'TU', team[NET.side], rdy ? 'Pronto!' : 'Scegli e premi Pronto', rdy);
-    if (b) pan($('lbFoe'), BY[b.k], 'RIVALE', team[1 - NET.side], !room.here ? 'Si è allontanato…' : b.rdy === next ? 'Pronto!' : 'Sta scegliendo…', b.rdy === next);
-    else { $('lbFoe').style.setProperty('--t', '#6b5f7e'); $('lbFoe').classList.remove('rdy'); $('lbFoe').innerHTML = `<div class="wait">${$('lbFoe').dataset.note || (NET.side ? 'Aspetto chi ha creato la stanza…' : `Manda il codice ${room.code} al tuo amico`)}</div>`; }
-    document.querySelectorAll('#lbCards .fcard').forEach(el => el.classList.toggle('mine', el.dataset.k === a.k));
+    const st = t => `<p class="stt">${t}</p>`; $('lbMe').classList.toggle('rdy', rdy); api.side($('lbMe'), a.k, 'Tu', team[NET.side], st(rdy ? 'Pronto!' : 'Scegli, poi premi Pronto'));
+    if (b) { $('lbFoe').classList.toggle('rdy', b.rdy === next); $('lbFoe').classList.remove('off'); api.side($('lbFoe'), b.k, 'Rivale', team[1 - NET.side], st(!room.here ? 'Si è allontanato' : b.rdy === next ? 'Pronto!' : 'Sta scegliendo')); }
+    else { $('lbFoe').classList.remove('rdy'); $('lbFoe').dataset.k = ''; $('lbFoe').style.setProperty('--c', '#33254a'); $('lbFoe').innerHTML = `<div class="wait">${$('lbFoe').dataset.note || (NET.side ? 'Aspetto chi ha creato la stanza' : `Manda il codice ${room.code} al tuo amico`)}</div>`; }
+    document.querySelectorAll('#lbCards .tile').forEach(el => el.classList.toggle('mine', el.dataset.k === a.k));
     const ar = NET.side ? b?.ar : a.ar; document.querySelectorAll('#lbArenas button').forEach(el => { el.disabled = NET.side === 1; el.classList.toggle('on', +el.dataset.i === ar); });
-    $('lbArName').textContent = (ar == null ? '…' : ar < 0 ? 'Casuale' : ALL[ar].name);
-    $('lbReady').firstElementChild.textContent = rdy ? 'ASPETTO IL RIVALE…' : 'PRONTO ▸'; $('lbReady').disabled = !b; $('lbReady').style.filter = b ? '' : 'grayscale(1) brightness(.7)'; netChip();
+    $('lbArName').textContent = (ar == null ? '…' : ar < 0 ? 'Arena a caso' : ALL[ar].name);
+    $('lbReady').firstElementChild.textContent = rdy ? 'Aspetta…' : 'Pronto'; $('lbReady').disabled = !b; netChip();
   }
   NET.lobby = () => {
     G.state = 'title'; showOnly('lobby'); if (room.mine.rdy > room.last) { room.mine.rdy = 0; publish(); }
     if (!$('lbCards').children.length) {
-      $('lbCards').innerHTML = CH.map(c => `<button class="fcard" data-k="${c.k}" style="--c:${c.col}"><div class="burst"></div><img src="${api.idleImg(c.k)}" alt=""><div class="nm">${c.name}</div></button>`).join('');
-      $('lbCards').onclick = e => { const k = e.target.closest('.fcard')?.dataset.k; if (!k || room.loading > room.last) return; sfx('click'); room.mine.k = k; room.mine.rdy = 0; publish(); refresh(); };
+      $('lbCards').innerHTML = api.tiles();
+      $('lbCards').onclick = e => { const k = e.target.closest('.tile')?.dataset.k; if (!k || room.loading > room.last) return; sfx('click'); room.mine.k = k; room.mine.rdy = 0; publish(); refresh(); };
       $('lbArenas').innerHTML = ALL.map((a, i) => `<button data-i="${i}" aria-label="${a.name}" style="background-image:url(${a.thumb})"></button>`).join('') + '<button data-i="-1" aria-label="Arena casuale">?</button><span id="lbArName"></span>';
       $('lbArenas').onclick = e => { const i = e.target.closest('button')?.dataset.i; if (i == null || NET.side) return; sfx('click'); room.mine.ar = +i; publish(); refresh(); };
     }
     refresh();
   };
   const ready = () => { const next = room.last + 1; if (room.loading === next) return; room.mine.rdy = room.mine.rdy === next ? 0 : next; publish(); refresh(); advance(); };
-  NET.rematch = () => { if (room.mine.rdy <= room.last) ready(); $('rematch').firstElementChild.textContent = 'ASPETTO…'; };
+  NET.rematch = () => { if (room.mine.rdy <= room.last) ready(); $('rematch').firstElementChild.textContent = 'Aspetta…'; };
   let busy = false;
   const attempt = async (what, f) => { if (busy) return; busy = true; say(what); try { await f(); say(''); } catch (e) { room = null; NET.active = false; say(/permission/i.test(e.message) ? 'Il database rifiuta l’accesso: vanno aggiornate le regole di Firebase.' : e.message); } busy = false; };
   $('onlineBtn').onclick = () => { api.audio(); sfx('click'); say(''); showOnly('online'); };
@@ -218,7 +217,7 @@ export function initOnline(api) {
   $('lbBack').onclick = () => { sfx('click'); NET.leave(); api.toTitle(); };
   $('lbReady').onclick = () => { sfx('click'); ready(); };
   $('lbShare').onclick = async () => { const url = location.origin + location.pathname + '?stanza=' + room.code, el = $('lbShare').firstElementChild;
-    try { if (navigator.share && matchMedia('(pointer:coarse)').matches) await navigator.share({ title: 'La Cumpa', text: `Ti sfido a La Cumpa! Codice: ${room.code}`, url }); else { await navigator.clipboard.writeText(url); el.textContent = 'LINK COPIATO'; setTimeout(() => el.textContent = 'INVITA', 1800); } } catch (e) {} };
+    try { if (navigator.share && matchMedia('(pointer:coarse)').matches) await navigator.share({ title: 'La Cumpa', text: `Ti sfido a La Cumpa! Codice: ${room.code}`, url }); else { await navigator.clipboard.writeText(url); el.textContent = 'Copiato'; setTimeout(() => el.textContent = 'Invita', 1800); } } catch (e) {} };
   NET.open = code => { showOnly('online'); $('onCode').value = code.toUpperCase().slice(0, 5); $('onForm').requestSubmit(); };
   addEventListener('pagehide', e => { if (!e.persisted) NET.leave(); });
   return NET;
