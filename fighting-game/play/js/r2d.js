@@ -1,4 +1,4 @@
-import { SPIN } from './arenas2.js?v=14';
+import { SPIN } from './arenas2.js?v=15';
 // 2D renderer. Every drawing is a mesh bound to the skeleton of its pose: between two drawings the limbs really move,
 // so an action has as many frames as the screen can show, always sharp and never cross-faded.
 const BASE = 'spr/', clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, PI = Math.PI;
@@ -69,17 +69,17 @@ function choose(f, G, A, st, dt) {
   if (G.ending && G.ending.winner === f && f.ground != null) { const w = Math.floor(G.t * 1.5) % 2; return one(pick(A, w ? 'win1' : 'win0', w ? 'jump1' : 'idle0'), .22); }
   if (G.state === 'entrance') { const E = G.ent, mine = G.F[E.i] === f; if (mine && E.t > .3 && E.t < 1.7) return one(pick(A, E.t < 1.1 ? 'intro' : 'win0', 'h1'), .2); }
   switch (f.act) {
-    case 'run': { if (Math.sign(f.vx) === -f.face && Math.abs(f.vx) > 90) return one(pick(A, 'jump0', 'roll0'), .05, 7);   // turning: feet skid the old way
-      st.run = (st.run || 0) + Math.abs(f.vx) * dt / 158; const q = st.run % 1, K = q < .38 ? ['run0', 'run3', q / .38, 1] : q < .66 ? ['run3', 'run1', (q - .38) / .28, 0] : ['run1', 'run0', (q - .66) / .34, 0]; return { a: K[0], b: K[1], u: K[2], sw: (front(A[K[0]].P) === front(A[K[1]].P)) === !!K[3], key: 'run', d: .08, rot: 0, bob: q }; }
+    case 'run': { if (Math.sign(f.vx) === -f.face && Math.abs(f.vx) > 90) return one(pick(A, 'jump0', 'roll0'), .03, 7);   // turning: feet skid the old way
+      st.run = (st.run || 0) + Math.abs(f.vx) * dt / 215; const q = st.run % 1, K = q < .38 ? ['run0', 'run3', q / .38, 1] : q < .66 ? ['run3', 'run1', (q - .38) / .28, 0] : ['run1', 'run0', (q - .66) / .34, 0]; return { a: K[0], b: K[1], u: K[2], sw: (front(A[K[0]].P) === front(A[K[1]].P)) === !!K[3], key: 'run', d: .05, rot: 0, bob: q }; }
     case 'atk': return f.mv ? attack(A, f, t) : one(I, .1);
-    case 'idle': case 'land': if (f.ground != null && Math.abs(f.vx) > 170) return one(pick(A, 'jump0', 'roll0'), .06, -9); if (f.act === 'land') return one(pick(A, 'jump0', 'roll0'), .04); break;   // braking
+    case 'idle': case 'land': if (f.ground != null && Math.abs(f.vx) > 260) return one(pick(A, 'jump0', 'roll0'), .05, -9); if (f.act === 'land') return one(pick(A, 'jump0', 'roll0'), .04); break;   // braking
     case 'roll': return t < .05 || t > .25 ? one(pick(A, 'roll0', 'getup'), .05) : A.roll1 ? { ...one('roll1', .03), spin: 1 } : one('run1', .05, 12);
     case 'hold': return one('h2', .06); case 'grabbed': return one(pick(A, 'hurt0', 'h1'), .06, A.hurt0 ? 0 : -14);
     case 'stun': if (f.ground == null && f.tumble) return { ...one(pick(A, 'hurt1', 'win1'), .045), hit: 1, fly: 1, rot: 0 }; return { ...one(pick(A, 'hurt0', 'h1'), .03, A.hurt0 ? 0 : -16), key: 'hurt' + (f.combo || 0), hit: 1 };
     case 'down': return one(pick(A, 'down', 'lose'), .08); case 'getup': return one(pick(A, 'getup', 'lose'), .12);
     case 'ledge': return A.ledge ? { ...one('ledge', .08), hang: 1 } : { ...one(pick(A, 'hurt1', 'jump1'), .08), hang: 1, reach: 1 }; case 'shield': return one(pick(A, 'block', 'h4'), .06);
     case 'respawn': return one(pick(A, 'win0', 'idle0'), .1);
-    case 'air': { if (!A.jump1) return { ...one('jump', .08), rot: clamp(f.vy / 90, -8, 10) }; if (t < .05 && f.vy < 0) return one('jump0', .04); const v = clamp((f.vy + 700) / 1200, 0, 1.999), i = Math.floor(v); return { a: ['jump1', 'jump2', 'jump3'][i], b: ['jump1', 'jump2', 'jump3'][i + 1], u: smooth(v - i), key: 'air', d: .09, rot: 0 }; }
+    case 'air': { if (!A.jump1) return { ...one('jump', .08), rot: clamp(f.vy / 90, -8, 10) }; if (t < .05 && f.vy < 0) return one('jump0', .03); const v = clamp((f.vy + 700) / 1200, 0, 1.999), i = Math.floor(v); return { a: ['jump1', 'jump2', 'jump3'][i], b: ['jump1', 'jump2', 'jump3'][i + 1], u: smooth(v - i), key: 'air', d: .06, rot: 0 }; }
   }
   if (G.state === 'fight' && f.pct > 110 && false) return one(I, .2);
   if (!A.idle3) return { ...one(I, .11), breathe: 1 }; const q = (G.t * 3.1 + f.side * 1.7) % 6, i = Math.floor(q), S = [0, 1, 2, 3, 2, 1]; return { a: 'idle' + S[i], b: 'idle' + S[(i + 1) % 6], u: smooth(q - i), key: 'idle', d: .11, rot: 0, breathe: 1 };
@@ -121,13 +121,13 @@ export class View {
     gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !(im instanceof ImageBitmap)); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); for (const w of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE); const r = { t, w: im.width, h: im.height }; im.close?.(); return r; }
   async load(ks) { await Promise.all([...new Set(ks)].map(k => this.CH[k] ??= this.loadChar(k).catch(e => { delete this.CH[k]; throw e; }))); for (const k of ks) this.CH[k] = await this.CH[k]; }
   async loadChar(k) {
-    const gl = this.gl, [m, b] = await Promise.all([fetch(BASE + k + '.json?v=14').then(r => r.json()), fetch(BASE + k + '.bin?v=14').then(r => r.arrayBuffer())]), A = {}, V = new DataView(b);
-    await Promise.all(Object.entries(m).filter(([, d]) => !d.v).map(async ([n, d]) => { const t = await this.image(BASE + n + '.webp?v=14'), nv = V.getUint16(d.o, true), ni = V.getUint16(d.o + 2, true); let o = d.o + 4; const vao = gl.createVertexArray(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(b, o, nv * 17), gl.STATIC_DRAW);
+    const gl = this.gl, [m, b] = await Promise.all([fetch(BASE + k + '.json?v=15').then(r => r.json()), fetch(BASE + k + '.bin?v=15').then(r => r.arrayBuffer())]), A = {}, V = new DataView(b);
+    await Promise.all(Object.entries(m).filter(([, d]) => !d.v).map(async ([n, d]) => { const t = await this.image(BASE + n + '.webp?v=15'), nv = V.getUint16(d.o, true), ni = V.getUint16(d.o + 2, true); let o = d.o + 4; const vao = gl.createVertexArray(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(b, o, nv * 17), gl.STATIC_DRAW);
       gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.UNSIGNED_BYTE, false, 0, nv * 8); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, 0, nv * 12); gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 1, gl.UNSIGNED_BYTE, true, 0, nv * 16);
       o += nv * 17; o += (4 - (o - d.o) % 4) % 4; gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint8Array(b, o, ni * 2), gl.STATIC_DRAW); gl.bindVertexArray(null); A[n.slice(k.length + 1)] = { ...d, t, vao, ni, P: toParams(d.s) }; })); for (const [n, d] of Object.entries(m)) if (d.v) A[n.slice(k.length + 1)] = { ...A[d.v.slice(k.length + 1)], P: toParams(d.s), r: 0 }; return A;
   }
   resize(w, h) { const d = Math.min(window.devicePixelRatio || 1, (this.low ? 1920 : 2560) / w) * this.q; this.cv.width = Math.round(w * d); this.cv.height = Math.round(h * d); }
-  setStage(A) { this.A = A; const L = this.look = LOOK[A.key] || LOOK.lab; for (const n of ['bg_' + A.key, 'stage_' + A.key, ...(SPIN[A.key] ? ['spin_' + A.key] : [])]) if (!(n in this.tex)) { this.tex[n] = null; this.image('art/' + n + '.webp?v=14').then(t => this.tex[n] = t).catch(() => {}); } }
+  setStage(A) { this.A = A; const L = this.look = LOOK[A.key] || LOOK.lab; for (const n of ['bg_' + A.key, 'stage_' + A.key, ...(SPIN[A.key] ? ['spin_' + A.key] : [])]) if (!(n in this.tex)) { this.tex[n] = null; this.image('art/' + n + '.webp?v=15').then(t => this.tex[n] = t).catch(() => {}); } }
   setFighters(F, on) { this.F = on ? F.map(f => ({ f, cur: new Float32Array(NP), vis: new Float32Array(NP), tmp: new Float32Array(NP), snap: new Float32Array(NP), tgt: new Float32Array(NP), key: '', t: 1, d: .1, rot: 0, rot0: 0, B: new Float32Array(104), lx: 0, ly: 0, ox: 0, oy: 0, px: f.x, py: f.y, dog: null, gh: [] })) : []; }
   update(o, G, dt) {
     const f = o.f, A = this.CH[f.c.k]; if (!A || f.act === 'dead') { o.key = ''; o.show = null; return; } const stop = G.hitstop > 0 || G.state === 'paused', step = stop ? 0 : dt * (G.slow || 1); if (o.last === 'ledge' && f.ground === 'main') { o.cl = 0; o.cx = o.x; o.cy = o.y; } if (o.cl != null && ((o.cl += step) > .24 || !(f.act === 'idle' || f.act === 'run'))) o.cl = null; const w = o.cl != null ? { a: o.cl < .1 ? pick(A, 'jump1', 'jump') : pick(A, 'jump0', 'roll0'), key: 'climb' + (o.cl < .1 ? 0 : 1), d: .08, rot: o.cl < .1 ? 8 : 0 } : choose(f, G, A, o, step), S = f.c.scale, D = A[w.a] || A[pick(A, 'idle0')], E = w.b && A[w.b];
