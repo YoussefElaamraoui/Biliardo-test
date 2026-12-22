@@ -19,19 +19,15 @@ summary{cursor:pointer;margin:4px 0;font-weight:700}
 a{color:#ffe14a}
 </style></head><body><div class="w">
 <h1>LA CUMPA · cosa manca e prompt</h1>
-<p>Questa pagina elenca, in base alla cartella <b>Desing_cumpa</b> controllata oggi (20 dicembre), tutto quello che manca per avvicinare il gioco ai riferimenti (Marvel Tōkon e Smash Ultimate). Ogni prompt è pronto da copiare. Metti i risultati nella stessa cartella del Mac: i nomi dei file non contano, li riconosco dal contenuto.</p>
+<p>Aggiornata al 22 dicembre 2026. Il gioco funziona già senza questi disegni: a Nigo e Matty mancano alcuni fogli, e le pose che vedi in partita sono ricavate dai disegni che esistono. Con i fogli veri quelle azioni avrebbero più dettaglio. Ogni prompt è pronto da copiare. Metti i risultati nella cartella <b>Desing_cumpa</b>: i nomi dei file non contano.</p>
 <p><a href="../play/">▶ Versione attuale del gioco</a></p>
 
 <h2>1 · Cosa c’è e cosa manca</h2>
 <div class="box"><table id="tab"></table>
 <p style="font-size:13px">A fermo · B corsa · C salto · D danno · E difesa · F entrata e fine · G super · <b>ATT</b> tre fogli d’attacco (leggero, pesante, speciale) · <b>VOLTI</b> primi piani</p></div>
 
-<h2>2 · Scelta importante: lo stile finale <span class="tag">leggi prima</span></h2>
-<div class="box">
-<p>Marvel Tōkon è fatto da Arc System Works con <b>modelli 3D</b> renderizzati in modo che sembrino disegni 2D anime, con ombre piatte e pochi fotogrammi scelti con cura. Con disegni generati uno alla volta non si arriva a quella coerenza: ogni foglio esce leggermente diverso dagli altri. Hai due strade:</p>
-<p><b>Strada A (più veloce):</b> continui con Gemini. I prompt qui sotto spingono lo stile verso Tōkon (ombre piatte, contorni netti, colori accesi) restando sul tuo disegno. Mancano soprattutto gli attacchi (sezione 4). Il risultato migliora molto, ma resta “illustrazione animata” con 4 fotogrammi per mossa.</p>
-<p><b>Strada B (la più vicina a Tōkon):</b> crei un modello 3D per personaggio partendo dai tuoi disegni, gli dai animazioni pronte, e io qui renderizzo tutti i fotogrammi in stile anime cel-shaded (ombre piatte, contorno nero, colori vivi). Così ogni mossa può avere 8–12 fotogrammi coerenti invece di 4. Il pacchetto di Blender è scaricabile nel mio ambiente, quindi il render lo faccio io. A te servono tre servizi gratuiti (sezione 8). Se scegli questa strada, i fogli Gemini delle sezioni 4 e 5 non servono più (primi piani e arene sì).</p>
-</div>
+<h2>2 · Fogli mancanti di Nigo e Matty <span class="tag">priorità 1</span></h2>
+<div class="box" id="miss"></div>
 
 <h2>3 · Regole per Gemini (valgono per tutti i fogli)</h2>
 <div class="box">
@@ -41,30 +37,13 @@ a{color:#ffe14a}
 <li>Formato quadrato 1:1, 2×2 pose, sfondo bianco pieno, personaggio rivolto a destra.</li></ol>
 <pre id="gem1"></pre><button data-copy="gem1">Copia primo messaggio</button></div>
 
-<h2>4 · Attacchi <span class="tag">priorità 1</span></h2>
-<div class="box"><p>È la cosa che manca di più: adesso gli attacchi usano 4 pose vecchie. Tre fogli per personaggio, 15 in tutto. Ogni foglio: 1 caricamento, 2 colpo che parte con scia, 3 braccio o arma al massimo con l’impatto, 4 ritorno in guardia.</p><div id="atk"></div></div>
+<h2>4 · Attacchi con più fotogrammi <span class="tag b">priorità 2</span></h2>
+<div class="box"><p>Oggi ogni attacco usa 4 disegni, e il motore riempie i passaggi tra uno e l’altro. Tre fogli per personaggio, 15 in tutto. Ogni foglio: 1 caricamento, 2 colpo che parte con scia, 3 braccio o arma al massimo con l’impatto, 4 ritorno in guardia.</p><div id="atk"></div></div>
 
-<h2>5 · Fogli mancanti dei personaggi <span class="tag b">priorità 2</span></h2>
-<div class="box" id="miss"></div>
-
-<h2>6 · Primi piani <span class="tag b">priorità 2</span></h2>
+<h2>5 · Primi piani <span class="tag c">facoltativo</span></h2>
 <div class="box"><p>Servono per l’HUD, la selezione e il primo piano della super. Mancano Youssef, Matty e Mario.</p><pre id="face"></pre><button data-copy="face">Copia</button></div>
 
-<h2>7 · Arene in stile Tōkon / Smash <span class="tag c">priorità 3</span></h2>
-<div class="box"><p>Le arene attuali sono belle ma scure e a 1376 px. Tōkon e Smash usano scenari luminosi, molto dettagliati e con un piano di gioco libero al centro. Una richiesta per arena, formato 16:9, la risoluzione più alta disponibile.</p><pre id="arena"></pre><button data-copy="arena">Copia</button><div id="arenas"></div></div>
-
-<h2>8 · Strada B: modelli 3D (tecnica di Tōkon)</h2>
-<div class="box"><ol>
-<li><b>Modello 3D dai tuoi disegni:</b> su <a href="https://www.tripo3d.ai" target="_blank">tripo3d.ai</a> o <a href="https://www.meshy.ai" target="_blank">meshy.ai</a> (piano gratuito) carica il disegno intero del personaggio, in posa a T se riesci a farlo generare a Gemini (prompt sotto). Scarica il modello in formato <b>FBX</b> o <b>GLB</b>.</li>
-<li><b>Animazioni:</b> su <a href="https://www.mixamo.com" target="_blank">mixamo.com</a> (gratis con account Adobe) carica il modello, fai l’auto-rig, poi scarica in FBX “With Skin” queste animazioni: Fighting Idle, Running, Jump, Punching (jab), Hook Punch, Uppercut, Mma Kick, Hit Reaction, Knocked Down, Getting Up, Block, Dodge Roll, Hanging Idle, Victory, Defeated, e una “special” a scelta (es. Fireball).</li>
-<li>Metti tutti gli FBX nella cartella. Io li carico in Blender, applico ombre anime e contorno, e renderizzo i fotogrammi per il gioco.</li></ol>
-<pre id="tpose"></pre><button data-copy="tpose">Copia prompt posa a T</button></div>
-
-<h2>9 · Effetti (facoltativo)</h2>
-<div class="box"><p>Gli effetti dei colpi li disegno io in codice con uno stile fumetto anime. Se vuoi provarne di generati, chiedili su <b>sfondo nero pieno</b> (sul bianco gli effetti chiari non si possono ritagliare).</p><pre id="vfx"></pre><button data-copy="vfx">Copia</button></div>
-
-<h2>10 · Musica</h2>
-<div class="box"><p>Su <a href="https://suno.com" target="_blank">suno.com</a> (piano gratuito) genera due brani strumentali e scaricali in MP3. Il piano gratuito di Suno non permette l’uso commerciale: per un gioco tra amici va bene.</p><pre id="music"></pre><button data-copy="music">Copia</button></div>
+</div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -91,13 +70,7 @@ for(const[k,[n,d]]of Object.entries(CH)){h+='<h3>'+n+'</h3>';for(const[s,lbl]of 
 $('atk').innerHTML=h;
 let m='';for(const[k,[n,d]]of Object.entries(CH)){const miss='ABCDEFG'.split('').filter(x=>!HAVE[k].includes(x));if(!miss.length)continue;m+='<h3>'+n+' · fogli '+miss.join(', ')+'</h3>';for(const s of miss){const id='m_'+k+s;m+=pre(id,'','Foglio '+s+' · '+SHEETS[s].split(':')[0]);todo.push([id,`${RULES}\nCharacter: ${n}, ${d}.\nPoses: ${SHEETS[s]}.`])}}
 $('miss').innerHTML=m;
-const AR={'Officina di Mario':'a huge bright mechanic workshop in daylight with big windows, hydraulic lifts, hanging chains, tool walls, a half-built motorbike, warm sunlight beams','Studio dello Psicologo':'a grand sunlit library-office of a psychologist, tall shelves, a leather couch, giant framed Rorschach inkblots, a golden pendulum clock','Laboratorio di Emmanuel':'a bright high-tech nanotechnology greenhouse lab, glowing cyan containment tubes, plants, holographic molecules, white and teal surfaces, a dog bed for a pit bull','Sala Server HPC':'a futuristic server hall with endless glowing purple and cyan server racks, cables, cooling mist, a giant holographic CPU in the background','Sala Strategica':'a rooftop strategy room at sunset above a skyscraper city, giant holographic charts in the sky, glass floor','Colosseo del Biliardo':'a giant open-air colosseum built around an enormous billiard table at sunset, cheering crowd, banners with billiard balls','Sala da biliardo al neon':'a stylish neon billiard hall at night, pink and cyan neon signs, rows of pool tables, a jukebox, reflections on the floor'};
-$('arena').textContent='2D fighting game stage background in the style of Marvel Tokon and Super Smash Bros Ultimate: bright, vivid, highly detailed painterly anime background with clean lines, strong perspective, lots of depth and atmosphere, daytime or strongly lit, 16:9, side view. The lower-middle area must be a clear flat floor where the fighters stand, nothing covering the center, no characters, no text, no UI. Theme: ';
-let ar='';Object.entries(AR).forEach(([n,d],i)=>{ar+=pre('ar'+i,'',n);todo.push(['ar'+i,$('arena').textContent+d+'.'])});$('arenas').innerHTML=ar;
-$('tpose').textContent='Full-body character turnaround of the same character as the attached reference, neutral T-pose, arms straight out to the sides, front view, flat even lighting, no shadows, no effects, no held objects (draw the held item separately next to the character), pure white background, same design, colors and proportions as the reference.';
 $('face').textContent='Close-up portrait set of the same character as the attached reference, bold anime fighting game style like Arc System Works (Guilty Gear Strive, Marvel Tokon), clean black lineart, flat cel shading, vivid colors, pure white background, no text. 2x2 grid: 1 confident neutral face, 2 shouting angry face, 3 face getting hit, 4 extreme close-up of the eyes in a wide 16:9 crop with an intense stare (super move cut-in).';
-$('vfx').textContent='2D fighting game hit effect sprite sheet, anime style like Guilty Gear Strive and Marvel Tokon, bold flat shapes with clean edges, 2x4 grid showing 8 frames of the animation in order from left to right and top to bottom, each effect centered in its cell, PURE BLACK background, no text. Effect: [e.g. a white and yellow comic impact burst / a thick brush-stroke slash crescent / white cel-shaded smoke puff / purple lightning burst].';
-$('music').textContent='Brano 1 (combattimento): high-energy instrumental fighting game battle theme, 150 bpm, J-rock and electronic, distorted guitars, driving drums, synth leads, anime opening energy like Guilty Gear Strive, seamless loop, no vocals\n\nBrano 2 (menu): stylish instrumental menu theme for an anime fighting game, 110 bpm, funky bass, synths, light guitar, hype but relaxed, seamless loop, no vocals';
 for(const[id,txt]of todo)$(id).textContent=txt;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;navigator.clipboard.writeText($(b.dataset.copy).textContent).then(()=>{b.textContent='Copiato ✓';b.classList.add('ok')})});
 </script></div></body></html>

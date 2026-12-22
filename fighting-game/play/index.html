@@ -32,8 +32,9 @@ html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;color:#fff;
 .logo{display:inline-block;align-self:flex-start;font:italic 900 clamp(46px,11vh,104px)/.9 var(--D);letter-spacing:-1px;color:var(--sun);background:var(--ink);padding:.12em .35em .05em;border:5px solid var(--sun);box-shadow:8px 8px 0 var(--hot);transform:skewX(-8deg) rotate(-2deg);text-shadow:4px 4px 0 var(--hot)}
 .hudbtn{position:fixed;top:max(10px,env(safe-area-inset-top));width:48px;height:48px;border:4px solid var(--ink);background:var(--s2);color:#fff;font:900 20px var(--D);box-shadow:4px 4px 0 var(--ink);z-index:9;cursor:pointer;transform:skewX(-8deg)}
 #soundBtn{right:max(12px,env(safe-area-inset-right))}#fsBtn{right:calc(max(12px,env(safe-area-inset-right)) + 60px)}
+body:has(#pause:not([hidden])) .hudbtn{top:auto;bottom:max(14px,env(safe-area-inset-bottom))}
 #pauseBtn{left:50%;margin-left:-22px;top:max(8px,env(safe-area-inset-top));width:44px;height:44px;opacity:.9}
-#skipBtn{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:9}
+#skipBtn{position:fixed;right:max(16px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));z-index:9}
 #loading,#startOverlay{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:16px;background:linear-gradient(90deg,#17121fee 0,#17121f99 45%,#17121f22),url(art/key_tavolo.jpg) center/cover;padding-left:max(44px,env(safe-area-inset-left));padding-bottom:max(36px,env(safe-area-inset-bottom))}
 #loading .bar{width:min(60vw,520px);height:22px;border:4px solid var(--ink);background:var(--s1);box-shadow:5px 5px 0 var(--ink);transform:skewX(-12deg)}#loadBar{height:100%;width:0;background:repeating-linear-gradient(-45deg,var(--sun) 0 14px,var(--orange) 14px 28px)}
 .tip{font:600 14px var(--B);color:var(--muted);max-width:520px}.tip b{color:var(--sun)}
@@ -45,12 +46,20 @@ html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;color:#fff;
 #select{flex-direction:column;align-items:stretch;justify-content:space-between;gap:12px;background:linear-gradient(90deg,#ff9a2a 0 20%,#22e6d4 20% 40%,#b44dff 40% 60%,#3ab8ff 60% 80%,#ff5a1a 80%)}
 #select::before{content:"";position:absolute;inset:0;background:linear-gradient(#17121f77,#17121fdd 58%,#17121f);pointer-events:none}
 #select>*{position:relative}
+body.touch .kk,body:not(.touch) .kt{display:none!important}
+#how{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:14px;background:linear-gradient(110deg,#17121ff5,#241936e8)}
+.hwg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:12px;max-width:1500px;width:100%;margin:0 auto}
+.hw{--c:var(--sun);background:var(--s1);border:4px solid var(--ink);border-left:10px solid var(--c);box-shadow:5px 5px 0 var(--ink);padding:clamp(8px,2vh,22px) clamp(10px,1.4vw,24px);display:flex;flex-direction:column;justify-content:center;gap:clamp(3px,1vh,12px);min-height:0}
+.hw>div{display:flex;align-items:center;justify-content:space-between;gap:8px}.hw b{font:italic 900 clamp(20px,4.2vh,38px)/1 var(--D);color:var(--c)}
+.hw kbd{font:italic 900 clamp(13px,2.4vh,20px)/1 var(--D);letter-spacing:.5px;color:var(--ink);background:var(--c);border:3px solid var(--ink);padding:5px 10px;box-shadow:3px 3px 0 var(--ink);white-space:nowrap}
+.hw p{margin:0;font:500 clamp(12px,1.9vh,17px)/1.32 var(--B);color:#e9e1f2}
+.c0,.c8{--c:#fff}.c1{--c:#fff}.c3{--c:var(--orange)}.c4{--c:var(--cyan)}.c5{--c:#b9a8ff}.c6{--c:#7fd0ff}.c7{--c:var(--hot)}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .title-chip{font:italic 900 clamp(22px,4.4vh,38px)/1 var(--D);text-transform:uppercase;background:var(--sun);color:var(--ink);border:4px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:.2em .6em;transform:skewX(-8deg)}
 #cards{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(6px,1.2vw,16px)}
-.fcard{position:relative;border:4px solid var(--ink);background:var(--c);aspect-ratio:1/1.06;max-height:34vh;padding:0;cursor:pointer;overflow:hidden;box-shadow:5px 5px 0 var(--ink);transform:skewX(-6deg);transition:transform 80ms}
+.fcard{position:relative;border:4px solid var(--ink);background:var(--c);aspect-ratio:1/1.06;max-height:42vh;padding:0;cursor:pointer;overflow:hidden;box-shadow:5px 5px 0 var(--ink);transform:skewX(-6deg);transition:transform 80ms}
 .fcard .burst{position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 60%,#ffffff40 0 7deg,transparent 7deg 16deg),radial-gradient(#ffffff33 1.2px,transparent 1.4px) 0 0/10px 10px}
-.fcard img{position:absolute;left:50%;bottom:16%;height:84%;transform:translateX(-50%) skewX(6deg);filter:drop-shadow(3px 3px 0 var(--ink))}
+.fcard img{position:absolute;left:50%;top:9%;height:142%;max-width:none;transform:translateX(-50%) skewX(6deg);filter:drop-shadow(3px 3px 0 var(--ink))}
 .fcard .nm{position:absolute;left:0;right:0;bottom:0;background:var(--ink);font:italic 900 clamp(14px,2.6vh,22px)/1.2 var(--D);padding:3px 8px;text-align:left;color:#fff;letter-spacing:.5px}
 .fcard .tg{position:absolute;top:0;left:0;background:var(--ink);font:italic 800 11px var(--D);padding:2px 7px;letter-spacing:1px;color:#fff}
 .fcard.p1{outline:5px solid var(--hot);outline-offset:-2px;z-index:2}.fcard.p2{outline:5px solid var(--blue);outline-offset:-2px;z-index:2}.fcard.p1.p2{outline-color:var(--sun)}
@@ -59,7 +68,7 @@ html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;color:#fff;
 .pan{position:relative;display:flex;gap:12px;background:var(--s1);border:4px solid var(--t);box-shadow:6px 6px 0 var(--ink);padding:10px 12px;transform:skewX(-4deg);min-height:clamp(110px,24vh,200px);overflow:hidden;cursor:pointer}
 .pan.active{box-shadow:0 0 0 4px var(--sun),6px 6px 0 var(--ink)}
 .pan>*{transform:skewX(4deg)}
-.pan .pf{width:clamp(80px,18vh,150px);aspect-ratio:1;object-fit:cover;border:4px solid var(--ink);background:var(--c);align-self:center}
+.pan .pf{width:clamp(80px,19vh,170px);aspect-ratio:1;object-fit:cover;border:4px solid var(--ink);background:radial-gradient(circle at 50% 30%,#fffc,transparent 62%),var(--c);align-self:center}#panP2 .pf,#lbFoe .pf{transform:skewX(4deg) scaleX(-1)}
 .pan .pi{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
 .pan .who{font:italic 900 12px var(--D);letter-spacing:1px;color:var(--t)}
 .pan h3{margin:0;font:italic 900 clamp(26px,6vh,52px)/.95 var(--D);color:var(--c);text-shadow:3px 3px 0 var(--ink)}
@@ -76,9 +85,9 @@ html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;color:#fff;
 #arBig .im{flex:1;min-height:0;background-size:cover;background-position:center;position:relative;border-bottom:4px solid var(--ink)}
 #arBig .im .chip{position:absolute;top:10px;left:12px}
 #arBig .tx{padding:10px 14px}#arBig h2{margin:0;font:italic 900 clamp(26px,6vh,52px)/1 var(--D);color:var(--hot);text-transform:uppercase;text-shadow:3px 3px 0 var(--ink)}#arBig p{margin:4px 0 0;color:var(--muted);font-size:14px}
-#arGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-content:start;overflow:auto;padding:0 6px 6px 0}
-.acard{border:4px solid var(--ink);background:var(--s2);padding:0;cursor:pointer;box-shadow:4px 4px 0 var(--ink);overflow:hidden;text-align:left;color:#fff}
-.acard .im{aspect-ratio:16/9;background-size:cover;background-position:center;border-bottom:3px solid var(--ink)}
+#arGrid{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:1fr;gap:12px;min-height:0;padding:0 6px 6px 0}
+.acard{display:flex;flex-direction:column;min-height:0;border:4px solid var(--ink);background:var(--s2);padding:0;cursor:pointer;box-shadow:4px 4px 0 var(--ink);overflow:hidden;text-align:left;color:#fff}
+.acard .im{flex:1;min-height:0;background-size:cover;background-position:center;border-bottom:3px solid var(--ink)}
 .acard b{display:block;font:italic 900 clamp(12px,2.2vh,17px)/1.15 var(--D);color:var(--sun);padding:4px 7px;text-transform:uppercase}
 .acard.on{border-color:var(--sun);outline:3px solid var(--sun)}
 .abot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -117,10 +126,10 @@ html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;color:#fff;
 #lobby{flex-direction:column;align-items:stretch;justify-content:space-between;gap:10px;background:radial-gradient(#ffffff0d 1.2px,transparent 1.4px) 0 0/12px 12px,linear-gradient(100deg,#4a1a2c 0 49.8%,#152c52 50.2%)}
 .lbcode{display:flex;align-items:center;gap:12px;background:var(--sun);color:var(--ink);border:4px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:2px 18px;transform:skewX(-8deg);margin-right:auto}.lbcode small{font:italic 900 14px var(--D);letter-spacing:1px}.lbcode b{font:italic 900 clamp(32px,7vh,54px)/1.05 var(--D);letter-spacing:6px;user-select:text;-webkit-user-select:text}
 .lbduo .pan{cursor:default;min-height:clamp(96px,22vh,180px)}.pan.rdy{box-shadow:0 0 0 4px var(--cyan),6px 6px 0 var(--ink)}.pan .stt{font:italic 900 18px var(--D);letter-spacing:.5px;margin-top:auto;text-transform:uppercase}.pan.rdy .stt{color:var(--cyan)}.pan .wait{align-self:center;font:italic 900 clamp(20px,4vh,30px)/1.1 var(--D);color:#fff}
-.lbcards{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.lbcards .fcard{aspect-ratio:auto;height:clamp(84px,24vh,230px);max-height:none}.lbcards .fcard img{height:190%;bottom:auto;top:4%}#lobby .abot{flex-wrap:nowrap}#lbReady{flex:none;min-width:190px;justify-content:center}.fcard.mine{outline:5px solid var(--sun);outline-offset:-2px;z-index:2}
+.lbcards{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.lbcards .fcard{aspect-ratio:auto;height:clamp(84px,24vh,230px);max-height:none}.lbcards .fcard img{height:190%;top:6%}#lobby .abot{flex-wrap:nowrap}#lbReady{flex:none;min-width:190px;justify-content:center}.fcard.mine{outline:5px solid var(--sun);outline-offset:-2px;z-index:2}
 .lbar{display:flex;gap:7px;align-items:center;min-width:0}.lbar button{flex:0 1 80px;min-width:44px;height:48px;border:4px solid var(--ink);background:var(--s2) center/cover;cursor:pointer;color:var(--sun);font:italic 900 24px var(--D);padding:0}.lbar button.on{border-color:var(--sun)}.lbar button:disabled{cursor:default;opacity:.45}.lbar button.on:disabled{opacity:1}.lbar span{font:italic 900 15px/1.1 var(--D);text-transform:uppercase;max-width:130px}
 .rnet{padding:0 14px 10px;font:700 14px var(--B);color:var(--sun)}.rnet:empty{display:none}
-@media (max-height:500px){.pan .st{display:none}.panel{padding:12px 16px}.tcol{gap:9px}.btn{min-height:44px}.fcard .tg{display:none}}
+@media (max-height:500px){.pan .st{display:none}.fcard{max-height:35vh}#select{gap:8px}.pan{min-height:0}#arGrid{grid-template-columns:repeat(3,1fr)}.panel{padding:12px 16px}.tcol{gap:9px}.btn{min-height:44px}.fcard .tg{display:none}}
 </style></head><body>
 <canvas id="gl"></canvas><canvas id="cv" width="1600" height="900"></canvas>
 
@@ -137,18 +146,9 @@ html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;color:#fff;
  <div id="iosHint" hidden>📲 <b>Schermo intero su iPhone:</b> tocca Condividi ⬆ → “Aggiungi alla schermata Home”, poi apri La Cumpa dall’icona.</div>
 </div></div>
 
-<div class="screen" id="how" hidden><div class="panel"><h2>Come si gioca</h2>
- <table>
- <tr><td>Obiettivo</td><td>Ogni colpo alza il danno % del rivale: più è alto, più vola lontano. Buttalo fuori dallo schermo per togliergli una vita. Vince chi resta in piedi.</td></tr>
- <tr><td>Muoversi · Saltare</td><td>A / D o ← → · W, ↑ o Spazio (doppio salto; tocco breve = salto basso) · S / ↓ scende dalle piattaforme e accelera la caduta</td></tr>
- <tr><td>Attacco</td><td>J — veloce. In aria: attacco aereo. Con ↑: colpo verso l'alto. Con ↓ da terra: spazzata che solleva il rivale</td></tr>
- <tr><td>Pesante</td><td>K — tienilo premuto per caricarlo (fino a +40% di danno), lascia per colpire. Con ↑: montante che lancia in cielo. In aria con ↓: schiacciata che spedisce giù</td></tr>
- <tr><td>Presa · Lancio</td><td>O, oppure SCUDO + ATT — afferra anche chi si para, poi lo lancia (tieni una direzione per lanciarlo da quel lato). Attacco batte presa, presa batte scudo, scudo batte attacco.</td></tr>
- <tr><td>Speciale</td><td>L — il potere di ogni personaggio. In aria con ↑: balzo di recupero</td></tr>
- <tr><td>Scudo · Schivata</td><td>Shift o U — tieni premuto per lo scudo, con una direzione per rotolare, in aria per schivare</td></tr>
- <tr><td>Super</td><td>I o ★ quando la barra è piena: mossa super con primo piano</td></tr>
- <tr><td>Telefono</td><td>Sinistra: trascina per muoverti, uno scatto in su fa saltare. Destra: pulsanti. Cadendo vicino al bordo ti aggrappi, poi su per risalire.</td></tr>
- </table><p style="margin:16px 0 0"><button class="btn" id="howBack"><span>◂ INDIETRO</span></button></p></div></div>
+<div class="screen" id="how" hidden>
+ <div class="topbar"><button class="btn dark" id="howBack"><span>◂ MENU</span></button><div class="title-chip">Come si gioca</div><span class="chip y kk">Tastiera</span><span class="chip y kt">Telefono</span></div>
+ <div class="hwg"><div class="hw c0"><div><b>SCOPO</b></div><p>Ogni colpo alza il danno %: più è alto, più il rivale vola. Buttalo fuori dallo schermo e perde una vita. Ne avete 3.</p></div><div class="hw c1"><div><b>MUOVITI</b><kbd class="kk">A D · W</kbd><kbd class="kt">TRASCINA</kbd></div><p><span class="kk">W o Spazio salta, due volte in aria; tocco breve, salto basso. S scende dalle piattaforme.</span><span class="kt">Pollice sinistro per correre. SALTO o scatto in su, due volte in aria. Giù scende dalle piattaforme.</span></p></div><div class="hw c2"><div><b>ATTACCO</b><kbd class="kk">J</kbd><kbd class="kt">ATT</kbd></div><p>Tre colpi veloci di fila. Con ↑ solleva il rivale, con ↓ lo spazza da terra.</p></div><div class="hw c3"><div><b>PESANTE</b><kbd class="kk">K</kbd><kbd class="kt">PESANTE</kbd></div><p>Tienilo premuto per caricarlo, fino a +40%. Con ↑ montante. In aria con ↓ schiacciata.</p></div><div class="hw c4"><div><b>SPECIALE</b><kbd class="kk">L</kbd><kbd class="kt">SPEC</kbd></div><p>Il potere del personaggio. In aria con ↑ è il balzo che ti riporta sulla pedana.</p></div><div class="hw c5"><div><b>SCUDO</b><kbd class="kk">SHIFT</kbd><kbd class="kt">SCUDO</kbd></div><p>Para i colpi. Con una direzione fai una capriola, in aria una schivata.</p></div><div class="hw c6"><div><b>PRESA</b><kbd class="kk">O</kbd><kbd class="kt">SCUDO+ATT</kbd></div><p>Afferra anche chi para. Attacco batte presa, presa batte scudo, scudo batte attacco.</p></div><div class="hw c7"><div><b>SUPER</b><kbd class="kk">I</kbd><kbd class="kt">★</kbd></div><p>Quando le quattro tacche sotto il danno sono piene. Colpire e subire le riempie.</p></div><div class="hw c8"><div><b>BORDO</b></div><p>Cadendo vicino alla pedana ti aggrappi da solo. Su per risalire, giù per lasciarti andare.</p></div></div></div>
 
 <div class="screen" id="select" hidden>
  <div class="topbar"><button class="btn dark" id="selBack"><span>◂</span></button><div class="title-chip" id="selStage">Scegli il tuo lottatore</div><span class="chip y">3 vite</span></div>
@@ -188,5 +188,5 @@ html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;color:#fff;
 <button class="hudbtn" id="soundBtn" hidden>♪</button><button class="hudbtn" id="fsBtn" hidden>⛶</button>
 <button class="btn dark" id="skipBtn" hidden><span>SALTA ▸▸</span></button>
 <div id="rot"><div>📱</div>Gira il telefono in orizzontale per giocare</div>
-<script type="module" src="js/game.js?v=7"></script>
+<script type="module" src="js/game.js?v=8"></script>
 </body></html>

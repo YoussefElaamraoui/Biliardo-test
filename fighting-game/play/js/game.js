@@ -1,10 +1,10 @@
 // LA CUMPA — platform fighter core (Canvas 2D, fixed 60 Hz step).
-import { ARENAS, W, H } from './arenas.js?v=7';
-import { ARENAS2 } from './arenas2.js?v=7';
+import { ARENAS, W, H } from './arenas.js?v=8';
+import { ARENAS2 } from './arenas2.js?v=8';
 const ALL = [...ARENAS2];
-import * as FXM from './fx.js?v=7';
-import { initOnline } from './online.js?v=7';
-import { makeIntro } from './intro.js?v=7';
+import * as FXM from './fx.js?v=8';
+import { initOnline } from './online.js?v=8';
+import { makeIntro } from './intro.js?v=8';
 
 // While an online match re-simulates past frames (Q.on), effects and sounds already played for those frames stay silent.
 const Q = { on: false, f: -1, log: new Map(), fresh: false };
@@ -19,14 +19,14 @@ const $ = id => document.getElementById(id);
 const cv = $('cv'), g = cv.getContext('2d');
 const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 const TEST = location.search.includes('test'), TOUCH = matchMedia('(pointer:coarse)').matches;
-const INK = '#17121f';
+const INK = '#17121f'; document.body.classList.toggle('touch', TOUCH);
 
 // ---------------------------------------------------------------- drawing engine: fighters, stage and backdrop in WebGL under this canvas (?basic = plain canvas fallback)
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
 let gfx3 = !location.search.includes('basic'), V3 = null, V3p = null;
 const in3 = () => V3 && V3.on;
 function load3() { // engine first, then the fighters asked for; any failure falls back to the drawn version
-  return V3p ??= import('./r2d.js?v=7').then(m => { V3 = new m.View($('gl'), TOUCH); V3.on = false; fitCanvas(); return V3; }).catch(e => { console.warn('WebGL off', e.message); gfx3 = false; V3 = null; });
+  return V3p ??= import('./r2d.js?v=8').then(m => { V3 = new m.View($('gl'), TOUCH); V3.onSwing = FXM.ribbon; V3.on = false; fitCanvas(); return V3; }).catch(e => { console.warn('WebGL off', e.message); gfx3 = false; V3 = null; });
 }
 async function ensureFighters(ks) { if (gfx3) { const v = await load3(); if (v) try { await v.load(ks); return; } catch (e) { console.warn(e.message); gfx3 = false; } } await Promise.all(ks.map(ensureChar)); }
 
@@ -84,16 +84,16 @@ const SPECIAL = {
 const A = { spr: {}, face: {}, sesia: null, out: {}, white: {}, art: {}, xp: {} };
 const has = k => !!A.spr[k];
 async function loadAssets(onProgress) {
-  const meta = {}; await Promise.all(CH.map(async c => { const m = await fetch(`spr/${c.k}.json?v=7`).then(r => r.json()); for (const n in m) meta[n] = { ax: m[n].ax, ay: m[n].ay, bh: 707 }; }));
+  const meta = {}; await Promise.all(CH.map(async c => { const m = await fetch(`spr/${c.k}.json?v=8`).then(r => r.json()); for (const n in m) if (!m[n].v || m[n].b) meta[n] = { ax: m[n].b ? m[n].b[0] : m[n].ax, ay: m[n].b ? m[n].b[1] : m[n].ay, bh: 707 }; }));
   const jobs = []; let n = 0; const total = Object.keys(meta).length + CH.length + 10;
   const img = src => new Promise(r => { const i = new Image(); i.onload = () => { onProgress(++n / total); r(i); }; i.onerror = () => r(null); i.src = src; });
   A.meta = meta; A.loading = {}; A.seq = {};
   const boot = /_(idle|idle0|intro|win0|win1|sup0|sup2|h1|h3)$|_2d_/;
-  for (const [k, m] of Object.entries(meta)) if (boot.test(k)) jobs.push(img(`spr/${k}.webp?v=7`).then(i => A.spr[k] = { img: i, ...m }));
-  for (const c of CH) jobs.push(img(`sprites/${c.k}_face.jpg?v=7`).then(i => A.face[c.k] = i));
-  jobs.push(img('sprites/sesia.webp?v=7').then(i => A.sesia = i));
-  for (const n of ['key_azione', 'key_tavolo', 'vs_bg', 'cutin_bg']) jobs.push(img(`art/${n}.jpg?v=7`).then(i => A.art[n] = i));
-  for (const k of ['nigo', 'emmanuel']) for (const e of ['eyes', 'angry']) jobs.push(img(`sprites/${k}_face_${e}.jpg?v=7`).then(i => { if (i) A.xp[k + '_' + e] = i; })); jobs.push(img('sprites/sesia_face.jpg?v=7').then(i => A.face.sesia = i));
+  for (const [k, m] of Object.entries(meta)) if (boot.test(k)) jobs.push(img(`spr/${k}.webp?v=8`).then(i => A.spr[k] = { img: i, ...m }));
+  for (const c of CH) jobs.push(img(`faces/${c.k}.webp?v=8`).then(i => A.face[c.k] = i));
+  jobs.push(img('sprites/sesia.webp?v=8').then(i => A.sesia = i));
+  for (const n of ['key_azione', 'key_tavolo', 'vs_bg', 'cutin_bg']) jobs.push(img(`art/${n}.jpg?v=8`).then(i => A.art[n] = i));
+  for (const k of ['nigo', 'emmanuel']) for (const e of ['eyes', 'angry']) jobs.push(img(`sprites/${k}_face_${e}.jpg?v=8`).then(i => { if (i) A.xp[k + '_' + e] = i; })); jobs.push(img('sprites/sesia_face.jpg?v=8').then(i => A.face.sesia = i));
   jobs.push(FX.loadVFX().catch(() => {}));
   await Promise.all(jobs); for (const c of CH) A.spr[c.k + '_idle'] ??= A.spr[c.k + '_idle0'];
   for (const c of CH) c.scale = c.h / A.spr[c.k + '_idle'].bh;
@@ -101,7 +101,7 @@ async function loadAssets(onProgress) {
 }
 // load every sprite of one fighter (once); resolves when ready
 function ensureChar(k) { if (A.loading[k]) return A.loading[k]; const keys = Object.keys(A.meta).filter(n => n.startsWith(k + '_') && !A.spr[n]);
-  return A.loading[k] = Promise.all(keys.map(n => new Promise(r => { const i = new Image(); i.onload = () => { A.spr[n] = { img: i, ...A.meta[n] }; r(); }; i.onerror = r; i.src = `spr/${n}.webp?v=7`; }))); }
+  return A.loading[k] = Promise.all(keys.map(n => new Promise(r => { const i = new Image(); i.onload = () => { A.spr[n] = { img: i, ...A.meta[n] }; r(); }; i.onerror = r; i.src = `spr/${n}.webp?v=8`; }))); }
 function art(k, pose) { return A.spr[`${k}_2d_${pose}`] ? `${k}_2d_${pose}` : `${k}_${pose}`; }   // drawn 2D art for menus, VS and results
 function tinted(key, col) { const id = key + '#t' + col; if (A.white[id]) return A.white[id]; const s = A.spr[key].img; const c = document.createElement('canvas'); c.width = s.width; c.height = s.height; const x = c.getContext('2d'); x.drawImage(s, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); return A.white[id] = c; }
 
@@ -109,7 +109,7 @@ function tinted(key, col) { const id = key + '#t' + col; if (A.white[id]) return
 let AC = null, master = null, sfxOn = store('lc-snd') !== '2', musicOn = !store('lc-snd') || store('lc-snd') === '0';
 const SND = {}, SND_LIST = ['hit', 'big', 'ko', 'whoosh', 'swing', 'jump', 'land', 'shield', 'spark', 'glass', 'zap', 'ink', 'super', 'click', 'count', 'go'];
 function audio() { if (AC) { if (AC.state === 'suspended') AC.resume(); return; } try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .8; master.connect(AC.destination);
-  for (const n of [...SND_LIST, 'theme']) fetch(`sfx/${n}.${n === 'theme' ? 'mp3' : 'wav'}?v=7`).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => AC.decodeAudioData(b, ok, no))).then(buf => SND[n] = buf).catch(() => {}); } catch (e) {} }
+  for (const n of [...SND_LIST, 'theme']) fetch(`sfx/${n}.${n === 'theme' ? 'mp3' : 'wav'}?v=8`).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => AC.decodeAudioData(b, ok, no))).then(buf => SND[n] = buf).catch(() => {}); } catch (e) {} }
 function play(n, vol = 1, rate = 1) { const b = SND[n]; if (!b) return false; const s = AC.createBufferSource(), gg = AC.createGain(); s.buffer = b; s.playbackRate.value = rate * (0.94 + Math.random() * .12); gg.gain.value = vol; s.connect(gg); gg.connect(master); s.start(); return true; }
 function noise(dur, f0, f1, vol, type = 'bandpass', q = 1) { if (!AC) return; const t = AC.currentTime, b = AC.createBuffer(1, AC.sampleRate * dur, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length); const s = AC.createBufferSource(); s.buffer = b; const f = AC.createBiquadFilter(); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur); const gg = AC.createGain(); gg.gain.value = vol; s.connect(f); f.connect(gg); gg.connect(master); s.start(t); }
 function tone(f0, f1, dur, vol, type = 'sine', delay = 0) { if (!AC) return; const t = AC.currentTime + delay, o = AC.createOscillator(), gg = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); gg.gain.setValueAtTime(vol, t); gg.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(gg); gg.connect(master); o.start(t); o.stop(t + dur + .02); }
@@ -218,7 +218,7 @@ function update(f, dt, inp) {
     const m = f.mv; if (m.upd) m.upd(f, dt, inp);
     if (f.mvName === 'heavy' && f.ground != null && inp.heavyHeld && f.at > .05 && f.charge < 1 && !f.ai) { f.at = .05; f.charge = Math.min(1, f.charge + dt); if ((f.chT = (f.chT || 0) - dt) <= 0) { f.chT = .12; FX.toon('au_' + c.k, f.x, f.y - 118, .8, 0, 60); } f.flash = f.charge > .99 && Math.floor(G.t * 16) % 2 ? .05 : f.flash; }
     if (m.grab) { if (f.at >= m.hit.t[0] && f.at <= m.hit.t[1] && !f.hitOK && o.act !== 'dead' && o.act !== 'respawn' && o.act !== 'grabbed' && o.inv <= 0 && o.act !== 'roll' && overlap(f.x + f.face * m.hit.x, f.y + m.hit.y, m.hit.r, o)) { f.hitOK = true; setAct(f, 'hold'); f.mv = null; setAct(o, 'grabbed'); o.mv = null; sfx('shield'); FX.shock(o.x, o.y - 130, c.col, 90); return; } }
-    else if (m.hit && f.at >= m.hit.t[0] && f.at <= m.hit.t[1]) { if (!f.slashed) { f.slashed = true; const hv = f.mvName === 'heavy' || f.mvName === 'uph' || f.mvName === 'spike'; if (!in3() || ['rise', 'uph', 'sweep', 'air'].includes(f.mvName)) FX.slash(f.x + f.face * (m.hit.x * .45), f.y + m.hit.y, f.face, c.col, in3() ? .78 : hv ? 1.4 : 1, f.mvName === 'rise' || f.mvName === 'uph', c.k); } tryHit(f, o, m.hit); }
+    else if (m.hit && f.at >= m.hit.t[0] && f.at <= m.hit.t[1]) { if (!f.slashed) { f.slashed = true; const hv = f.mvName === 'heavy' || f.mvName === 'uph' || f.mvName === 'spike'; if (!in3()) FX.slash(f.x + f.face * (m.hit.x * .45), f.y + m.hit.y, f.face, c.col, in3() ? .78 : hv ? 1.4 : 1, f.mvName === 'rise' || f.mvName === 'uph', c.k); } tryHit(f, o, m.hit); }
     if (f.at >= m.dur) { f.mv = null; setAct(f, grounded ? 'idle' : 'air'); if (grounded) f.lag = 0; }
   }
   if (actionable) {
@@ -461,15 +461,15 @@ function drawProj() {
     else if (p.k === 'strike' && p.delay > 0) { g.strokeStyle = '#d9b0ff'; g.lineWidth = 5; g.globalAlpha = .5 + .5 * Math.sin(G.t * 40); g.beginPath(); g.ellipse(p.x, p.y + 115, 110, 18, 0, 0, 7); g.stroke(); g.globalAlpha = 1; }
   }
 }
-function face(x, y, r, k, ring) { const im = A.face[k]; g.save(); g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = '#fff'; g.fill(); g.clip(); if (im) g.drawImage(im, x - r * 1.15, y - r * 1.05, r * 2.3, r * 2.3); g.restore(); g.lineWidth = 6; g.strokeStyle = ring; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.lineWidth = 2.5; g.strokeStyle = INK; g.beginPath(); g.arc(x, y, r + 3, 0, 7); g.stroke(); }
+function face(x, y, r, k, ring) { const im = A.face[k]; g.save(); g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = BY[k].col; g.fill(); g.clip(); if (im) g.drawImage(im, x - r * 1.05, y - r * 1.02, r * 2.1, r * 2.1); g.restore(); g.lineWidth = 6; g.strokeStyle = ring; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.lineWidth = 2.5; g.strokeStyle = INK; g.beginPath(); g.arc(x, y, r + 3, 0, 7); g.stroke(); }
 function drawHUD() {
   // Tokon-style plates: slanted portrait, long danger bar that fills with damage, big percentage
   const plate = (f, sd) => {
-    const c = f.c, ax = sd > 0 ? 22 - G.ox : W + G.ox - 22, y0 = 14 - G.oy, X = v => ax + sd * v;
+    const c = f.c, ax = sd > 0 ? 22 - G.ox : W + G.ox - 22, y0 = 24 - G.oy, X = v => ax + sd * v;
     const poly = (pts, fill, stroke, lw) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(X(x), y0 + y) : g.moveTo(X(x), y0 + y)); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.lineWidth = lw; g.strokeStyle = stroke; g.stroke(); } };
     // portrait
     const pp = [[0, 0], [150, 0], [124, 124], [0, 124]];
-    poly(pp.map(([x, y]) => [x + 8, y + 8]), INK); g.save(); poly(pp, c.col); g.clip(); const im = A.face[c.k]; if (im) { const L = sd > 0 ? ax - 6 : ax - 150; g.drawImage(im, L, y0 - 8, 156, 156); } g.restore(); poly(pp, null, INK, 5); poly([[0, 112], [126, 112], [124, 124], [0, 124]], f.team);
+    poly(pp.map(([x, y]) => [x + 8, y + 8]), INK); g.save(); const pg = g.createLinearGradient(0, y0, 0, y0 + 124); pg.addColorStop(0, '#fff6e0'); pg.addColorStop(.25, c.col); pg.addColorStop(1, '#2b1a3a'); poly(pp, pg); g.clip(); const im = A.face[c.k]; if (im) { g.translate(X(68), y0 - 6); g.scale(sd, 1); g.drawImage(im, -78, 0, 160, 160); } g.restore(); poly(pp, null, INK, 5); poly([[0, 112], [126, 112], [124, 124], [0, 124]], f.team);
     // danger bar
     const bx = 160, bw = 430, bp = [[bx, 18], [bx + bw, 18], [bx + bw - 14, 52], [bx - 14, 52]];
     f.dispPct = lerp(f.dispPct, f.pct, .3); const p = Math.round(f.dispPct), k = clamp(f.dispPct / 150, 0, 1);
@@ -632,9 +632,12 @@ function fillResults() {
   $('resStats').innerHTML = [['K.O. inflitti', w.kos, w.c.col], ['Danno inflitto', Math.round(w.dealt) + '%', '#ff9a2a'], ['Vite rimaste', Math.max(0, w.stocks), '#22e6d4'], ['Durata', `${(dur / 60) | 0}:${String(dur % 60).padStart(2, '0')}`, '#fff']].map(([n, v, c]) => `<div class="rbox" style="--c:${c}"><span>${n}</span><b>${v}</b></div>`).join('');
 }
 function drawResults() {
-  const w = G.ending.winner, c = w.c, t = G.resT; full('#0b0814cc');
-  g.fillStyle = c.col; g.fillRect(-G.ox, -G.oy, W * .5 + G.ox, H + 2 * G.oy); g.save(); g.translate(W * .27, H * .55); g.rotate(t * .3); for (let i = 0; i < 16; i++) { g.rotate(Math.PI / 8); g.fillStyle = i % 2 ? c.col + '55' : '#ffffff18'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-90, -1100); g.lineTo(90, -1100); g.fill(); } g.restore();
-  const wk = has(c.k + '_dance0') ? c.k + '_dance' + (Math.floor(t * 7) % 8) : has(c.k + '_2d_win1') ? art(c.k, t % 1.6 < .8 ? 'win1' : 'win0') : c.k + '_' + (has(c.k + '_win1') ? (t % 1.6 < .8 ? 'win1' : 'win0') : (t % 2.4 < .5 ? 'h3' : 'idle')); const s = A.spr[wk], sc = 560 / A.spr[c.k + '_idle'].bh, bob = Math.sin(t * 3) * 6; g.save(); g.translate(W * .27, H * .95 + bob); g.scale(sc, sc); g.drawImage(A.spr[wk].img, -s.ax, -s.ay); g.restore();
+  const w = G.ending.winner, c = w.c, t = G.resT, L = -G.ox, T = -G.oy, B = H + G.oy, u = 1 - Math.pow(1 - Math.min(1, t * 2.6), 3), ex = L + (W * .6 - L) * u; full('#0b0814cc');
+  const slab = d => { g.beginPath(); g.moveTo(L, T); g.lineTo(ex + 120 + d, T); g.lineTo(ex - 120 + d, B); g.lineTo(L, B); g.closePath(); };
+  slab(34); g.fillStyle = INK; g.fill(); slab(20); g.fillStyle = '#fff'; g.fill(); g.save(); slab(0); const gr = g.createLinearGradient(0, T, 0, B); gr.addColorStop(0, c.col); gr.addColorStop(1, '#241433'); g.fillStyle = gr; g.fill(); g.clip();
+  g.save(); g.translate(W * .25, H * .5); g.rotate(t * .12); for (let i = 0; i < 18; i++) { g.rotate(Math.PI / 9); g.fillStyle = '#ffffff1c'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-95, -1500); g.lineTo(95, -1500); g.fill(); } g.restore();
+  g.save(); g.font = 'italic 900 330px "Barlow Condensed"'; g.fillStyle = '#ffffff26'; g.textAlign = 'left'; g.fillText(c.name, L + 10 - t * 9, B - 40); g.restore();
+  const p = t % 2.6 < 1.3 ? 'win1' : 'win0', wk = c.k + '_' + (has(c.k + '_' + p) ? p : 'idle'), s = A.spr[wk], sc = 800 / A.spr[c.k + '_idle'].bh, pop = 1 + .05 * Math.exp(-(t % 1.3) * 14); g.translate(W * .25 - (1 - u) * 500, H + G.oy * .4 + 14); g.fillStyle = '#00000055'; g.beginPath(); g.ellipse(0, -14, 250, 26, 0, 0, 7); g.fill(); g.scale(sc / pop, sc * pop); g.drawImage(s.img, -s.ax, -s.ay); g.restore();
   stampText('VITTORIA!', c.col, Math.min(1, t * 3) * .6, 110, -.08);
 }
 
@@ -642,14 +645,14 @@ function drawResults() {
 let sel = { p1: 'nigo', p2: 'meccanico', arena: 0, diff: 1, stage: 'p1' };
 const ROLE = { nigo: 'Picchiatore', emmanuel: 'Evocatore', riccio: 'Velocista', analista: 'Tattico', meccanico: 'Colosso' };
 function toTitle() { if (V3) V3.on = false; G.state = 'title'; G.F = []; G.ending = null; showOnly('title', 'soundBtn', 'fsBtn'); }
-function idleImg(k) { return `spr/${A.meta[k + '_idle0'] ? k + '_idle0' : k + '_idle'}.webp?v=7`; }
+function idleImg(k) { return `spr/${A.meta[k + '_idle0'] ? k + '_idle0' : k + '_idle'}.webp?v=8`; }
 function buildSelect() {
   $('cards').innerHTML = CH.map(c => `<button class="fcard" data-k="${c.k}" style="--c:${c.col}"><div class="burst"></div><img src="${idleImg(c.k)}" alt=""><span class="tg">${ROLE[c.k]}</span><div class="nm">${c.name}</div></button>`).join('');
   document.querySelectorAll('.fcard').forEach(b => b.onclick = () => { sfx('click'); sel[sel.stage] = b.dataset.k; renderSel(); });
   $('panP1').onclick = () => { sel.stage = 'p1'; renderSel(); }; $('panP2').onclick = () => { sel.stage = 'p2'; renderSel(); };
   renderSel();
 }
-function panel(el, k, who, team) { const c = BY[k]; el.style.setProperty('--c', c.col); el.style.setProperty('--t', team); el.innerHTML = `<img class="pf" src="sprites/${k}_face.jpg" alt=""><div class="pi"><span class="who">${who}</span><h3>${c.name}</h3><span class="sp">Super: ${c.super}</span><div class="st">${Object.entries(c.stats).map(([n, v]) => `<span>${n}</span><i><b style="width:${v * 20}%"></b></i>`).join('')}</div></div>`; }
+function panel(el, k, who, team) { const c = BY[k]; el.style.setProperty('--c', c.col); el.style.setProperty('--t', team); el.innerHTML = `<img class="pf" src="faces/${k}.webp?v=8" alt=""><div class="pi"><span class="who">${who}</span><h3>${c.name}</h3><span class="sp">Super: ${c.super}</span><div class="st">${Object.entries(c.stats).map(([n, v]) => `<span>${n}</span><i><b style="width:${v * 20}%"></b></i>`).join('')}</div></div>`; }
 function renderSel() {
   $('selStage').textContent = sel.stage === 'p1' ? 'Scegli il tuo lottatore' : 'Scegli l’avversario'; $('selHint').textContent = sel.stage === 'p1' ? 'P1 sceglie' : 'CPU sceglie'; $('selHint').className = 'chip ' + (sel.stage === 'p1' ? 'r' : 'b');
   document.querySelectorAll('.fcard').forEach(b => { b.classList.toggle('p1', b.dataset.k === sel.p1); b.classList.toggle('p2', b.dataset.k === sel.p2); b.querySelector('.tg').textContent = b.dataset.k === sel.p1 && b.dataset.k === sel.p2 ? 'P1 · CPU' : b.dataset.k === sel.p1 ? 'P1' : b.dataset.k === sel.p2 ? 'CPU' : ROLE[b.dataset.k]; });
@@ -667,7 +670,7 @@ function renderArena() { const a = ALL[sel.arena]; $('arImg').style.backgroundIm
   document.querySelectorAll('.acard').forEach(b => b.classList.toggle('on', +b.dataset.i === sel.arena)); document.querySelectorAll('[data-diff]').forEach(b => b.classList.toggle('on', +b.dataset.diff === sel.diff)); }
 $('playBtn').onclick = () => { audio(); sfx('click'); sel.stage = 'p1'; showOnly('select'); buildSelect(); };
 $('storyBtn').onclick = () => { audio(); sfx('click'); startIntro(); };
-$('howBtn').onclick = () => { sfx('click'); showOnly('how', 'soundBtn', 'fsBtn'); };
+$('howBtn').onclick = () => { sfx('click'); showOnly('how'); };
 $('howBack').onclick = () => { sfx('click'); toTitle(); };
 $('selBack').onclick = () => { sfx('click'); if (sel.stage === 'p2') { sel.stage = 'p1'; renderSel(); } else toTitle(); };
 $('nextBtn').onclick = () => { sfx('click'); if (sel.stage === 'p1') { sel.stage = 'p2'; if (sel.p2 === sel.p1) sel.p2 = CH[(CH.findIndex(c => c.k === sel.p1) + 4) % 5].k; renderSel(); } else { showOnly('arenaScr'); buildArenas(); } };
@@ -714,5 +717,5 @@ setInterval(() => { const sb = document.querySelector('[data-b="super"]'); if (s
   const invited = new URLSearchParams(location.search).get('stanza');
   $('startOverlay').onclick = () => { $('startOverlay').hidden = true; audio(); if (invited) { toTitle(); NET.open(invited); } else startIntro(); };
   requestAnimationFrame(frame); if (gfx3) load3();
-  if (TEST) Object.assign(window, { __go: (a, b, ar = 0, d = 1) => { sel = { ...sel, p1: a, p2: b, arena: ar, diff: d }; go(); }, __ALL: ALL, __G: G, __intro: () => intro, __sfx: sfx, __startIntro: startIntro, __toTitle: toTitle, __net: NET });
+  if (TEST) Object.assign(window, { __go: (a, b, ar = 0, d = 1) => { sel = { ...sel, p1: a, p2: b, arena: ar, diff: d }; go(); }, __ALL: ALL, __G: G, __intro: () => intro, __sfx: sfx, __startIntro: startIntro, __toTitle: toTitle, __net: NET, __v: () => V3, __hit: (f, o, h) => applyHit(f, o, h, o.x, o.y - 130) });
 })();

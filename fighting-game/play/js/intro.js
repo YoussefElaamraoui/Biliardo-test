@@ -1,5 +1,5 @@
 // Comic-book opening: one page per fighter with panels, captions, stamps and a final lineup splash.
-import * as FX from './fx.js?v=7';
+import * as FX from './fx.js?v=8';
 const W = 1600, H = 900, INK = '#17121f';
 const ease = u => 1 - Math.pow(1 - Math.min(1, Math.max(0, u)), 3);
 const back = u => { u = Math.min(1, Math.max(0, u)); const c = 1.7; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); };
@@ -43,8 +43,7 @@ export function makeIntro(g, A, CH, sfx) {
     });
     // portrait panel
     panel(g, [[1030, 30], [1570, 30], [1570, 470], [960, 470]], () => {
-      g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); const f = A.face[c.k]; if (f) { const z = 1.05 + u * .12; const s = 470 * z; g.drawImage(f, 1270 - s / 2 + (1 - ease(u / .3)) * 200, 250 - s / 2, s, s); }
-      g.fillStyle = c.col + '55'; g.fillRect(940, 30, 700, 30);
+      g.fillStyle = c.col; g.fillRect(0, 0, W, H); radial(g, 1270, 300, '#ffffff40', 40, -t * 24); const f = A.face[c.k]; if (f) { const z = 1.05 + u * .12; const s = 570 * z; g.drawImage(f, 1270 - s / 2 + (1 - ease(u / .3)) * 200, 250 - s / 2, s, s); }
     });
     // name panel
     panel(g, [[955, 500], [1570, 500], [1570, 870], [905, 870]], () => {

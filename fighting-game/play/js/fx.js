@@ -8,9 +8,9 @@ const CAP = 220;
 // ---- pre-rendered effect sheets (vfx/*.webp, built by the offline baker): colour mask tinted per fighter + white/ink layer
 const SH = {}; const TINT = {};
 export async function loadVFX(base = 'vfx/') {
-  const meta = await (await fetch(base + 'meta.json?v=7')).json();
+  const meta = await (await fetch(base + 'meta.json?v=8')).json();
   const img = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
-  await Promise.all(Object.entries(meta).map(async ([k, m]) => { if (m.one) { const w = await img(base + k + '.webp?v=7'); if (w) SH[k] = { ...m, c: null, w }; return; } const [c, w] = await Promise.all([img(base + k + '_c.webp?v=7'), img(base + k + '_w.webp?v=7')]); if (c && w) SH[k] = { ...m, c, w }; }));
+  await Promise.all(Object.entries(meta).map(async ([k, m]) => { if (m.one) { const w = await img(base + k + '.webp?v=8'); if (w) SH[k] = { ...m, c: null, w }; return; } const [c, w] = await Promise.all([img(base + k + '_c.webp?v=8'), img(base + k + '_w.webp?v=8')]); if (c && w) SH[k] = { ...m, c, w }; }));
 }
 function tint(name, col) { const id = name + col; if (TINT[id]) return TINT[id]; const s = SH[name].c, c = document.createElement('canvas'); c.width = s.width; c.height = s.height; const x = c.getContext('2d'); x.drawImage(s, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); return TINT[id] = c; }
 // toon volume effects (fire, energy, smoke, sparks, spirals): pre-coloured, no tint
@@ -19,8 +19,8 @@ export function sheet(name, x, y, o = {}) { if (!SH[name]) return false; FX.item
 
 // Main hit spark: white core, spikes that lean along the knockback direction, one thin ring.
 export function burst(x, y, o = {}) {
-  const s = Math.min(1.9, o.size || 1), k = o.k || 'meccanico', rot = o.ang == null || k === 'nigo' ? 0 : o.ang;
-  toon('im_' + k, x, y, s, rot, s > 1.2 ? 30 : 40);
+  const s = Math.min(1.7, o.size || 1), k = o.k || 'meccanico', rot = o.ang == null || k === 'nigo' ? 0 : o.ang;
+  toon('im_' + k, x, y, s * .8, rot, 44);
   if (o.ang != null) for (let i = 0; i < 3 + s * 4; i++) { const a = o.ang + rnd(-.5, .5), v = rnd(900, 1900) * s; P.push({ k: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(.12, .26), t: 0, col: i % 2 ? o.c1 || '#ffe14a' : '#ffffff', w: rnd(3, 7) }); } // streaks fly the way the victim flies
 }
 // Element variants all reduce to the same clean spark, tinted.
@@ -28,8 +28,12 @@ export function ink(x, y, s = 1) { burst(x, y, { size: s * .9, c1: '#b98cff' });
 export function sparks(x, y, n = 12, s = 1) { n = Math.min(10, Math.round(n / 4)); for (let i = 0; i < n; i++) { const a = rnd(-Math.PI * .95, -Math.PI * .05), v = rnd(500, 1000) * s; P.push({ k: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(.18, .35), t: 0, col: i % 2 ? '#ffd23f' : '#fff6b0', w: 3, g: 2200 }); } }
 export function pixels(x, y, col = '#4ff6ff', n = 8, s = 1, dir = 0) { n = Math.min(8, Math.round(n / 2)); for (let i = 0; i < n; i++) { const a = dir ? (dir > 0 ? rnd(-.5, .5) : Math.PI + rnd(-.5, .5)) : rnd(0, 6.28), v = rnd(200, 600) * s; P.push({ k: 'pix', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(.15, .3), t: 0, col: i % 2 ? col : '#ffffff', r: rnd(5, 9), g: 0 }); } }
 export function shards(x, y, n = 6, s = 1) { n = Math.min(5, n); for (let i = 0; i < n; i++) { const a = rnd(0, 6.28), v = rnd(300, 700) * s; P.push({ k: 'shard', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(.2, .35), t: 0, col: '#bff8ff', r: rnd(9, 15), rot: rnd(0, 6), vr: rnd(-12, 12), g: 0 }); } }
-export function dust(x, y, dir = 0, s = 1) { if (sheet('dust', x - dir * 26, y - 22 * s, { col: null, sx: .8 * s * (dir || 1), sy: .62 * s, fps: 30 })) return; if (sheet('puff', x - dir * 30, y - 22 * s, { sx: .7 * s * (dir || 1), sy: .45 * s, fps: 26 })) return; for (let i = 0; i < 3; i++) P.push({ k: 'puff', x: x + rnd(-18, 18), y: y - rnd(2, 10), vx: (dir ? -dir * rnd(80, 220) : rnd(-180, 180)) * s, vy: rnd(-60, -15), life: rnd(.22, .34), t: 0, col: '#ffffff', a: .45, r: rnd(9, 15) * s, g: 0 }); }
-export function smoke(x, y) { if (toon('smoke', x + rnd(-10, 10), y + rnd(-10, 10), .46, rnd(-3, 3), 34)) return; if (sheet('puff', x + rnd(-6, 6), y + rnd(-6, 6), { sx: .45, sy: .45, rot: rnd(-.4, .4), fps: 22 })) return; P.push({ k: 'puff', x: x + rnd(-8, 8), y: y + rnd(-8, 8), vx: 0, vy: 0, life: .4, t: 0, col: '#e9e4f2', a: .55, r: rnd(12, 18), g: 0 }); }
+// soft cartoon puffs: two tones, they rise, shrink and go (no outline, no holes)
+function puff(x, y, vx, vy, r, life, a = .8, tone = 0) { P.push({ k: 'puff', x, y, vx, vy, life, t: 0, r, a, tone, g: 0 }); }
+export function dust(x, y, dir = 0, s = 1) { const n = 5 + Math.round(s * 5); for (let i = 0; i < n; i++) { const d = dir ? -dir : i % 2 ? 1 : -1, q = Math.random(); puff(x + d * (4 + 26 * q), y - 3 - rnd(0, 8), d * (60 + 260 * q) * s, -rnd(10, 95) * s, (13 - 7 * q) * Math.sqrt(s) * rnd(.7, 1.15), rnd(.2, .42), .8); } }
+export function smoke(x, y) { for (let i = 0; i < 4; i++) puff(x + rnd(-17, 17), y + rnd(-15, 15), rnd(-34, 34), -rnd(5, 60), rnd(6, 15), rnd(.2, .42), .5, 1); }
+// swing mark along the real path of the striking limb
+export function ribbon(f, pts, len) { FX.items.push({ k: 'rib', f, face: f.face, pts, w: Math.min(34, 14 + len * .05), col: f.c.col, t: 0, life: .2 }); }
 export function elec(x, y, s = 1) { sheet('elec', x, y, { col: '#b44dff', sx: s * .7, sy: s * .7, rot: Math.random() * 6.3, fps: 26 }); }
 export function bolt(x1, y1, x2, y2, life = .14) { FX.items.push({ k: 'bolt', x1, y1, x2, y2, t: 0, life, seed: Math.random() * 99 }); }
 export function text(x, y, txt, col = '#ffd23f', s = 1) { FX.items.push({ k: 'text', x, y, txt, col, t: 0, life: .7, s: s * .8 }); }
@@ -58,9 +62,9 @@ export function draw(g) {
     const k = 1 - p.t / p.life;
     if (p.k === 'spark') { g.strokeStyle = p.col; g.globalAlpha = Math.min(1, k * 2); g.lineWidth = p.w * k + 1; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * .03, p.y - p.vy * .03); g.stroke(); }
     else if (p.k === 'pix') { g.fillStyle = p.col; g.globalAlpha = k; const r = p.r * k + 1; g.fillRect(p.x - r / 2, p.y - r / 2, r, r); }
-    else if (p.k === 'puff') { g.globalAlpha = p.a * k; g.fillStyle = p.col; g.beginPath(); g.arc(p.x, p.y, p.r * (1.5 - k * .5), 0, 7); g.fill(); }
     else if (p.k === 'shard') { g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.globalAlpha = k; g.fillStyle = p.col; g.beginPath(); g.moveTo(0, -p.r); g.lineTo(p.r * .5, 0); g.lineTo(0, p.r * .7); g.lineTo(-p.r * .4, 0); g.fill(); g.restore(); }
   }
+  for (const lay of [0, 1]) for (const p of P) if (p.k === 'puff') { const k = 1 - p.t / p.life, r = p.r * (.3 + .7 * Math.min(1, k * 1.6)), d = lay ? 0 : 3.2; g.globalAlpha = p.a * Math.min(1, k * 2.5); g.fillStyle = lay ? p.tone ? '#ebe6f2' : '#fbf2e4' : p.tone ? '#8f86a3' : '#a59486'; g.beginPath(); g.arc(p.x + d * .6, p.y + d, r, 0, 7); g.fill(); }   // shade first, then light: the puffs melt into one cloud
   g.globalAlpha = 1;
   for (const e of FX.items) {
     const u = e.t / e.life, k = 1 - u;
@@ -70,6 +74,9 @@ export function draw(g) {
       if (e.col && S.c) g.drawImage(tint(e.name, e.col), f * sz, 0, sz, sz, -sz / 2, -sz / 2, sz, sz);
       g.drawImage(S.w, f * sz, 0, sz, sz, -sz / 2, -sz / 2, sz, sz);
       if (S.glow) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = S.glow; g.drawImage(S.w, f * sz, 0, sz, sz, -sz / 2, -sz / 2, sz, sz); } g.restore();
+    } else if (e.k === 'rib') {
+      const n = e.pts.length - 1, head = Math.min(1, u * 5), tail = Math.max(0, (u - .12) / .88), p = q => { const i = Math.min(n - 1, Math.floor(q * n)), r = q * n - i, A = e.pts[i], B = e.pts[i + 1]; return [e.f.x + A[0] + (B[0] - A[0]) * r, e.f.y + A[1] + (B[1] - A[1]) * r]; };
+      for (const [col, wk, al] of [[e.col, 1, .75], ['#ffffff', .42, .95]]) { const L = [], R = []; for (let i = 0; i <= 14; i++) { const v = i / 14, q = tail + (head - tail) * v, a = p(Math.max(0, q - .02)), b = p(Math.min(1, q + .02)), c = p(q), dx = b[0] - a[0], dy = b[1] - a[1], m = Math.hypot(dx, dy) || 1, w = e.w * wk * Math.pow(v, .7) * (.35 + .65 * k) * (v > .93 ? (1 - v) / .07 * .6 + .4 : 1); L.push([c[0] - dy / m * w, c[1] + dx / m * w]); R.unshift([c[0] + dy / m * w * .5, c[1] - dx / m * w * .5]); } g.globalAlpha = al * Math.min(1, k * 2.2); g.fillStyle = col; g.beginPath(); [...L, ...R].forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.fill(); } g.globalAlpha = 1;
     } else if (e.k === 'hit') {
       const R = 120 * e.s, grow = ease(Math.min(1, u * 3));
       g.save(); g.translate(e.x, e.y);

@@ -26,7 +26,7 @@ export function initOnline(api) {
   const at = p => fb.ref(db, room.base + '/' + p);
   const within = (p, ms = 12000) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('Il server non risponde. Controlla la connessione e riprova.')), ms))]);
   async function connect() {
-    if (db) return; fb = await within(import('../lib/firebase.js?v=7'));
+    if (db) return; fb = await within(import('../lib/firebase.js?v=8'));
     const test = params.has('test') && params.get('db'); db = fb.getDatabase(fb.initializeApp(FIREBASE), test || undefined);
   }
   async function create() {
@@ -79,7 +79,7 @@ export function initOnline(api) {
   }
   function gone(msg = 'Il rivale è uscito dalla stanza.') {
     const guest = NET.side === 1, busy = NET.playing || G.state === 'vs'; $('loading').hidden = true;
-    if (guest || busy) { NET.leave(); api.toTitle(); showOnly('online', 'soundBtn', 'fsBtn'); say(msg); return; }
+    if (guest || busy) { NET.leave(); api.toTitle(); showOnly('online'); say(msg); return; }
     room.foe = null; room.here = false; Object.assign(room.mine, { rdy: 0, ld: 0, m: null }); room.last = 0; room.loading = 0; room.rtt = null; room.lat = { d: [], r: [] }; hangUp(); fb.remove(at('guest')); publish(); if (G.state === 'results') api.toTitle(); NET.lobby(); $('lbFoe').dataset.note = msg; refresh();
   }
   NET.leave = () => {
@@ -179,7 +179,7 @@ export function initOnline(api) {
 
   // -------------------------------------------------------------- screens
   const say = t => $('onMsg').textContent = t;
-  const pan = (el, c, who, team, stt, rdy) => { el.style.setProperty('--c', c.col); el.style.setProperty('--t', team); el.classList.toggle('rdy', rdy); el.innerHTML = `<img class="pf" src="sprites/${c.k}_face.jpg" alt=""><div class="pi"><span class="who">${who}</span><h3>${c.name}</h3><span class="sp">Super: ${c.super}</span><span class="stt">${stt}</span></div>`; };
+  const pan = (el, c, who, team, stt, rdy) => { el.style.setProperty('--c', c.col); el.style.setProperty('--t', team); el.classList.toggle('rdy', rdy); el.innerHTML = `<img class="pf" src="faces/${c.k}.webp?v=8" alt=""><div class="pi"><span class="who">${who}</span><h3>${c.name}</h3><span class="sp">Super: ${c.super}</span><span class="stt">${stt}</span></div>`; };
   function netChip() {
     if (!room || $('lobby').hidden) return; const el = $('lbNet'), ok = room.foe && room.rtt != null;
     el.textContent = !room.foe ? 'In attesa' : !ok ? 'Collego…' : `${isDirect() ? 'Diretta' : 'Via server'} · ${Math.round(room.rtt)} ms`; el.className = 'chip ' + (ok ? room.rtt < 90 ? 'c' : 'y' : '');
@@ -211,7 +211,7 @@ export function initOnline(api) {
   NET.rematch = () => { if (room.mine.rdy <= room.last) ready(); $('rematch').firstElementChild.textContent = 'ASPETTO…'; };
   let busy = false;
   const attempt = async (what, f) => { if (busy) return; busy = true; say(what); try { await f(); say(''); } catch (e) { room = null; NET.active = false; say(/permission/i.test(e.message) ? 'Il database rifiuta l’accesso: vanno aggiornate le regole di Firebase.' : e.message); } busy = false; };
-  $('onlineBtn').onclick = () => { api.audio(); sfx('click'); say(''); showOnly('online', 'soundBtn', 'fsBtn'); };
+  $('onlineBtn').onclick = () => { api.audio(); sfx('click'); say(''); showOnly('online'); };
   $('onBack').onclick = () => { sfx('click'); api.toTitle(); };
   $('onCreate').onclick = () => { sfx('click'); attempt('Creo la stanza…', create); };
   $('onForm').onsubmit = e => { e.preventDefault(); $('onCode').blur(); sfx('click'); attempt('Cerco la stanza…', () => join($('onCode').value)); };
@@ -219,7 +219,7 @@ export function initOnline(api) {
   $('lbReady').onclick = () => { sfx('click'); ready(); };
   $('lbShare').onclick = async () => { const url = location.origin + location.pathname + '?stanza=' + room.code, el = $('lbShare').firstElementChild;
     try { if (navigator.share && matchMedia('(pointer:coarse)').matches) await navigator.share({ title: 'La Cumpa', text: `Ti sfido a La Cumpa! Codice: ${room.code}`, url }); else { await navigator.clipboard.writeText(url); el.textContent = 'LINK COPIATO'; setTimeout(() => el.textContent = 'INVITA', 1800); } } catch (e) {} };
-  NET.open = code => { showOnly('online', 'soundBtn', 'fsBtn'); $('onCode').value = code.toUpperCase().slice(0, 5); $('onForm').requestSubmit(); };
+  NET.open = code => { showOnly('online'); $('onCode').value = code.toUpperCase().slice(0, 5); $('onForm').requestSubmit(); };
   addEventListener('pagehide', e => { if (!e.persisted) NET.leave(); });
   return NET;
 }
