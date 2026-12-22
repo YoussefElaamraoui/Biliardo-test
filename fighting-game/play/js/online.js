@@ -3,7 +3,7 @@
 //  - Match packets travel phone to phone over WebRTC; if the network blocks that, they go through Firebase.
 //  - Both phones run the whole simulation and exchange only inputs. The rival's next inputs are predicted;
 //    when the real ones differ, the match rewinds to that frame and replays silently (rollback).
-const VERSION = 8; // bump whenever gameplay numbers change: both players need the same rules
+const VERSION = 9; // bump whenever gameplay numbers change: both players need the same rules
 const FIREBASE = { apiKey: 'AIzaSyDXQc202pBgrRTwVzPp9og7tHkS9mUzlYQ', authDomain: 'biliardo-7ec2c.firebaseapp.com', databaseURL: 'https://biliardo-7ec2c-default-rtdb.europe-west1.firebasedatabase.app', projectId: 'biliardo-7ec2c' };
 const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478', 'stun:stun1.l.google.com:3478', 'stun:global.stun.twilio.com:3478'] }];
 const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', LIFE = 3 * 3600e3;
@@ -26,7 +26,7 @@ export function initOnline(api) {
   const at = p => fb.ref(db, room.base + '/' + p);
   const within = (p, ms = 12000) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('Il server non risponde. Controlla la connessione e riprova.')), ms))]);
   async function connect() {
-    if (db) return; fb = await within(import('../lib/firebase.js?v=20'));
+    if (db) return; fb = await within(import('../lib/firebase.js?v=21'));
     const test = params.has('test') && params.get('db'); db = fb.getDatabase(fb.initializeApp(FIREBASE), test || undefined);
   }
   async function create() {
