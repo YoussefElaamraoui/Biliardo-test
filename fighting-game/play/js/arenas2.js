@@ -1,10 +1,10 @@
 // Image arenas (Stitch backgrounds) with animated overlays and platforms drawn in each room's style.
-import { W, H } from './arenas.js?v=17';
+import { W, H } from './arenas.js?v=18';
 const INK = '#17121f', rnd = (a, b) => a + Math.random() * (b - a);
 const line = (g, w, c) => { g.lineWidth = w; g.strokeStyle = c; g.lineJoin = 'round'; g.lineCap = 'round'; };
 const LAYOUT = { main: { x0: 140, x1: 1460, y: 650 }, plats: [], blast: { l: -760, r: 2360, t: -840, b: 1380 }, spawn: [480, 1120], respawnY: 170 };
 const pl = (x0, x1, y) => ({ x0, x1, y });
-const PLATS = { garage: [pl(210, 610, 395), pl(990, 1390, 395), pl(610, 990, 170)], mente: [pl(230, 650, 392), pl(950, 1370, 392)], lab: [pl(520, 1080, 392)], server: [pl(600, 1000, 395), pl(230, 540, 190), pl(1060, 1370, 190)], strategia: [] }; // each arena plays differently; the last one is flat
+const PLATS = { garage: [pl(210, 610, 350), pl(990, 1390, 350), pl(610, 990, 100)], mente: [pl(230, 650, 350), pl(950, 1370, 350)], lab: [pl(520, 1080, 350)], server: [pl(600, 1000, 350), pl(230, 540, 125), pl(1060, 1370, 125)], strategia: [] }; // each arena plays differently; the last one is flat
 
 // parts of the decks that turn: x, y, radius, speed
 export const SPIN = { garage: [[800, 931, 58, 3], [678, 884, 39, 4.5], [922, 884, 39, 4.5]], server: [[585, 819, 69, -9], [1015, 819, 69, -9], [800, 843, 96, 7]] };
@@ -24,13 +24,13 @@ function glow(g, x, y, r, col, a) { g.save(); g.globalCompositeOperation = 'ligh
 function speedVignette(g) { const gr = g.createRadialGradient(W / 2, H / 2, H * .45, W / 2, H / 2, H * .95); gr.addColorStop(0, '#00000000'); gr.addColorStop(1, '#0b081499'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
 
 function make(key, name, sub, owner, file, overlay) {
-  const A = { key, name, sub, owner, thumb: `art/th_${key}.jpg?v=17`, ...structuredClone(LAYOUT), plats: PLATS[key] };
+  const A = { key, name, sub, owner, thumb: `art/th_${key}.jpg?v=18`, ...structuredClone(LAYOUT), plats: PLATS[key] };
   // static layers are painted once into offscreen canvases: the per-frame cost is two drawImage calls
-  A.build = () => { A.st = {}; A.bgc = null; A.im = img(`art/bg_${key}.webp?v=17`); };
+  A.build = () => { A.st = {}; A.bgc = null; A.im = img(`art/bg_${key}.webp?v=18`); };
   const bake = () => { if (A.bgc || !A.im.complete || !A.im.naturalWidth) return; const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); cover(x, A.im); speedVignette(x); A.bgc = c; };
   A.bg = (g, t, dt) => { bake(); if (A.bgc) g.drawImage(A.bgc, 0, 0); else cover(g, A.im); overlay(g, t, dt, A.st); };
-  A.fg = g => { const i = A.sim ??= img(`art/stage_${key}.webp?v=17`); if (i.complete && i.naturalWidth) g.drawImage(i, -100, 100, 1800, 1100);
-    if (SPIN[key]) { const w = A.wim ??= img(`art/spin_${key}.webp?v=17`), t = performance.now() / 1000; if (w.complete && w.naturalWidth) for (const [x, y, r, v] of SPIN[key]) { g.save(); g.translate(x, y); g.rotate(-t * v); g.drawImage(w, -r, -r, 2 * r, 2 * r); g.restore(); } } };   // canvas fallback: the same drawn deck the WebGL view uses
+  A.fg = g => { const i = A.sim ??= img(`art/stage_${key}.webp?v=18`); if (i.complete && i.naturalWidth) g.drawImage(i, -100, 100, 1800, 1100);
+    if (SPIN[key]) { const w = A.wim ??= img(`art/spin_${key}.webp?v=18`), t = performance.now() / 1000; if (w.complete && w.naturalWidth) for (const [x, y, r, v] of SPIN[key]) { g.save(); g.translate(x, y); g.rotate(-t * v); g.drawImage(w, -r, -r, 2 * r, 2 * r); g.restore(); } } };   // canvas fallback: the same drawn deck the WebGL view uses
   A.over = () => {};
   return A;
 }

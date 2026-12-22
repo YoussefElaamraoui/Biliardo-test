@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="La Cumpa"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="art/icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#17121f">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="La Cumpa"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="art/icon.png"><link rel="preload" as="image" href="art/key_hd.webp?v=18"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#17121f">
 <title>La Cumpa</title>
 <style>
 @font-face{font-family:Kanit;font-style:italic;font-weight:900;font-display:block;src:url(fonts/kanit-latin-900-italic.woff2) format('woff2')}
@@ -40,12 +40,12 @@ body:has(#title:not([hidden])) .hudbtn,body:has(#pause:not([hidden])) .hudbtn{to
 .logo span{display:block}.logo span+span{margin-left:calc(5*var(--u));color:var(--sun)}
 
 /* loading and first tap */
-#loading,#startOverlay{background:linear-gradient(90deg,#140d1ff0,#140d1f80 45%,transparent 75%),url(art/key_tavolo.jpg) 60% 40%/cover;padding:0 0 calc(var(--sb) + 5*var(--u)) calc(var(--sl) + 3*var(--u));display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:calc(5*var(--u))}
+#loading,#startOverlay{background:linear-gradient(90deg,#140d1ff0,#140d1f80 45%,transparent 75%),url(art/key_hd.webp?v=18) 60% 40%/cover;padding:0 0 calc(var(--sb) + 5*var(--u)) calc(var(--sl) + 3*var(--u));display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:calc(5*var(--u))}
 #loading .bar{width:calc(80*var(--u));height:calc(2.4*var(--u));background:#ffffff30;transform:skewX(-10deg)}#loadBar{height:100%;width:0;background:var(--sun)}
 .tip{color:#fffc;max-width:calc(110*var(--u))}
 
 /* title */
-#title{background:var(--red)}
+#title{background:linear-gradient(100deg,#e5233bf2 0 34%,#e5233bb8 60%,#c2142bd0),url(art/sh_garage.webp?v=18) 50% 35%/cover,var(--red)}
 #crew{--k:min(1vh,100vw/216);position:absolute;right:0;bottom:0;width:calc(140*var(--k));height:calc(100*var(--k));pointer-events:none}
 #crew img{position:absolute;height:calc(var(--h)*var(--k));left:calc(var(--x)*var(--k));top:calc(var(--y)*var(--k));filter:drop-shadow(calc(1.6*var(--u)) calc(1.2*var(--u)) 0 #7d0a1f)}
 #title::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(transparent,#5c0719cc);pointer-events:none}
@@ -57,8 +57,8 @@ body:has(#title:not([hidden])) .hudbtn,body:has(#pause:not([hidden])) .hudbtn{to
 
 /* two fighters face to face: selection and online room */
 .face2{background:var(--ink)}
-.side{position:absolute;inset:0;overflow:hidden;background:var(--c);transition:filter .18s}
-.side.l{clip-path:polygon(0 0,56% 0,44% 100%,0 100%);z-index:1}
+.side{position:absolute;inset:0;overflow:hidden;background:var(--c);--bg:none;transition:filter .18s}
+.side::before{content:"";position:absolute;inset:0;background:var(--bg) 50% 30%/cover;opacity:.62}.side.l{clip-path:polygon(0 0,56% 0,44% 100%,0 100%);z-index:1}
 .side .fig{position:absolute;height:128%;top:7%;left:34%;transform:translateX(-50%);filter:drop-shadow(calc(2*var(--u)) 0 0 #0004)}
 .side.r .fig{left:67%;transform:translateX(-50%) scaleX(-1)}
 .side .fig.dog{left:36%}.side.r .fig.dog{left:65%}
@@ -108,7 +108,7 @@ body:has(#title:not([hidden])) .hudbtn,body:has(#pause:not([hidden])) .hudbtn{to
 #coList{display:none;position:absolute;left:calc(var(--sl) + 8*var(--u));right:calc(var(--sr) + 8*var(--u));top:calc(var(--st) + 17*var(--u));bottom:calc(var(--sb) + 3*var(--u));max-width:calc(190*var(--u));margin:0 auto;grid-auto-rows:1fr;align-items:center}
 #how.co .cmd{display:none}#how.co #coList{display:grid}#coList>div{display:grid;grid-template-columns:calc(34*var(--u)) 1fr;align-items:center}#coList h3{font:italic 900 calc(5.6*var(--u))/1.1 var(--D)}#coList p{display:flex;flex-wrap:wrap;gap:calc(1.4*var(--u))}#coList b{background:var(--ink);color:#fff;font:italic 900 calc(4*var(--u))/1 var(--D);padding:calc(1.7*var(--u)) calc(3.4*var(--u));transform:skewX(-8deg)}
 #arenaScr.train .diff{display:none}
-#how .scrT{text-shadow:none}#how .scrT p{font:700 calc(3.8*var(--u))/1.2 var(--B)}
+#gfxBtn{position:absolute;z-index:4;right:var(--sr);top:var(--st);min-height:max(9*var(--u),44px);padding:0 calc(4*var(--u));background:var(--ink);color:#fff;font:italic 700 calc(3.8*var(--u))/1 var(--D);transform:skewX(-10deg)}#how .scrT{text-shadow:none}#how .scrT p{font:700 calc(3.8*var(--u))/1.2 var(--B)}
 .cmd{position:absolute;left:calc(var(--sl) + 4*var(--u));right:calc(var(--sr) + 4*var(--u));top:calc(var(--st) + 17*var(--u));bottom:var(--sb);max-width:calc(230*var(--u));margin:0 auto;display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(4,1fr);column-gap:calc(9*var(--u))}
 .cmd>div{display:grid;grid-template-columns:calc(17*var(--u)) 1fr;column-gap:calc(4*var(--u));align-items:center;align-content:center}
 .cmd kbd{grid-row:1/3;justify-self:center;display:grid;place-items:center;text-align:center;width:calc(15.5*var(--u));height:calc(15.5*var(--u));font:italic 900 calc(4.4*var(--u))/1 var(--D);background:var(--ink);color:var(--k,#fff)}
@@ -145,7 +145,7 @@ body:has(#pause:not([hidden])) #soundBtn{right:calc(var(--sr) + 106*var(--u))}bo
 #pauseTag{margin-bottom:calc(3*var(--u));font-weight:700}
 
 /* results */
-#results{background:var(--c)}
+#results{background:var(--c)}#results::before{content:"";position:absolute;inset:0;background:var(--bg,none) 50% 30%/cover;opacity:.6}
 #results .fig{position:absolute;height:112%;top:4%;left:27%;transform:translateX(-50%);filter:drop-shadow(calc(2.4*var(--u)) calc(1*var(--u)) 0 #0004)}
 #results .fig.dog{left:30%}
 #results .r{position:absolute;inset:0;background:var(--ink);clip-path:polygon(61% 0,100% 0,100% 100%,49% 100%)}
@@ -180,7 +180,7 @@ body:has(#pause:not([hidden])) #soundBtn{right:calc(var(--sr) + 106*var(--u))}bo
 <div class="screen" id="loading"><div class="logo"><span>La</span><span>Cumpa</span></div><div class="bar"><div id="loadBar"></div></div><p class="tip" id="tip"></p></div>
 <div class="screen" id="startOverlay" hidden><div class="logo"><span>La</span><span>Cumpa</span></div><button class="btn"><span>Tocca per iniziare</span></button></div>
 
-<div class="screen" id="title" hidden><div class="dots"></div><div id="crew"><img src="hero/analista_idle.webp?v=17" alt="" style="--h:104;--x:29;--y:5;--dl:0.12s"><img src="hero/riccio_intro.webp?v=17" alt="" style="--h:100;--x:51;--y:5;--dl:0.06s"><img src="hero/meccanico_idle.webp?v=17" alt="" style="--h:106;--x:88;--y:9;--dl:0.0s"><img src="hero/nigo_idle.webp?v=17" alt="" style="--h:118;--x:0;--y:20;--dl:0.2s"><img src="hero/emmanuel_win1.webp?v=17" alt="" style="--h:90;--x:61;--y:47;--dl:0.26s"></div>
+<div class="screen" id="title" hidden><div class="dots"></div><div id="crew"><img src="hero/analista_idle.webp?v=18" alt="" style="--h:104;--x:29;--y:5;--dl:0.12s"><img src="hero/riccio_intro.webp?v=18" alt="" style="--h:100;--x:51;--y:5;--dl:0.06s"><img src="hero/meccanico_idle.webp?v=18" alt="" style="--h:106;--x:88;--y:9;--dl:0.0s"><img src="hero/nigo_idle.webp?v=18" alt="" style="--h:118;--x:0;--y:20;--dl:0.2s"><img src="hero/emmanuel_win1.webp?v=18" alt="" style="--h:90;--x:61;--y:47;--dl:0.26s"></div>
  <div class="menu"><h1 class="logo" aria-label="La Cumpa"><span>La</span><span>Cumpa</span></h1>
   <button class="btn" id="playBtn"><span>Sfida la CPU</span></button>
   <button class="btn ink" id="onlineBtn"><span>Gioca online</span></button>
@@ -188,7 +188,7 @@ body:has(#pause:not([hidden])) #soundBtn{right:calc(var(--sr) + 106*var(--u))}bo
  <div id="iosHint" hidden><b>Schermo intero su iPhone:</b> tocca Condividi, poi “Aggiungi alla schermata Home”, e apri La Cumpa dall’icona.</div>
 </div>
 
-<div class="screen" id="how" hidden><div class="dots"></div><button class="back" id="howBack" aria-label="Indietro"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><div class="scrT tabs"><button id="tabCmd" class="on">Comandi</button><button id="tabCo">Combo</button></div><div id="coList"></div><div class="cmd"><div style="--k:#fff"><kbd class="kk">A D</kbd><kbd class="kt">Leva</kbd><h3>Muoviti</h3><p><span class="kt" style="display:inline">Trascina il pollice sinistro. Giù per scendere dalle piattaforme.</span><span class="kk">S per scendere dalle piattaforme e cadere più veloce.</span></p></div><div style="--k:#fff"><kbd class="kk">W</kbd><kbd class="kt ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500 19.500 11M12 3.500 4.500 11M12 11l7.500 7.500M12 11l-7.500 7.500"/></svg>Salto</kbd><h3>Salta</h3><p>Due volte in aria. Cadendo vicino al bordo ti aggrappi: su per risalire.</p></div><div style="--k:#ffd91f"><kbd class="kk">J</kbd><kbd class="kt ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11.5V8.8a1.8 1.8 0 0 1 3.6 0V7.6a1.8 1.8 0 0 1 3.6 0v.5a1.8 1.8 0 0 1 3.5.4v.8a1.7 1.7 0 0 1 3.3.6v4.6c0 3-2.3 5.5-5.5 5.5h-2.7C7.300 20 5 17.700 5 14.800z"/><path d="M8.600 8.600v3M12.200 8.300v3.300M15.700 9v2.600M5 12.400h6.300a1.700 1.700 0 0 1 0 3.400H9"/></svg>Att</kbd><h3>Attacco</h3><p>Premilo di seguito o tienilo premuto. Cambia con su, con giù, in corsa e in aria.</p></div><div style="--k:#ff8a2a"><kbd class="kk">K</kbd><kbd class="kt ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.500 11 3l5 2.300 1.700 4-7.600 3.700L5.700 11z"/><path d="m12.600 11.900 5.200 8.600 2.700-1.600-5.200-8.500"/></svg>Pesante</kbd><h3>Pesante</h3><p>Chiude le combo. Tienilo per caricarlo. Con su è un montante, in aria schiaccia.</p></div><div style="--k:#2fe6d6"><kbd class="kk">L</kbd><kbd class="kt ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.500 2.500 5 13.500h5.600L9.500 21.500 19 9.800h-6z"/></svg>Spec</kbd><h3>Speciale</h3><p>Il potere del lottatore, poi si ricarica. In aria con su torni sulla pedana.</p></div><div style="--k:#b9a8ff"><kbd class="kk">Shift</kbd><kbd class="kt ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.800 19.500 5.500v6c0 4.500-3.200 7.900-7.500 9.700-4.300-1.800-7.500-5.200-7.500-9.700v-6z"/><path d="M12 7v9"/></svg>Scudo</kbd><h3>Scudo</h3><p>Ognuno ha la sua difesa. Alzata all’ultimo istante è parata. Con una direzione schivi.</p></div><div style="--k:#b9a8ff"><kbd class="kk">O</kbd><kbd class="kt">Scudo<br>+ Att</kbd><h3>Presa</h3><p>Afferra anche chi para, poi lo lanci. L’attacco batte la presa.</p></div><div style="--k:#ffd91f"><kbd class="kk">I</kbd><kbd class="kt">★</kbd><h3>Super</h3><p>Quando la barra sotto il danno è piena. Si riempie colpendo e subendo.</p></div></div></div>
+<div class="screen" id="how" hidden><div class="dots"></div><button id="gfxBtn"></button><button class="back" id="howBack" aria-label="Indietro"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><div class="scrT tabs"><button id="tabCmd" class="on">Comandi</button><button id="tabCo">Combo</button></div><div id="coList"></div><div class="cmd"><div style="--k:#fff"><kbd class="kk">A D</kbd><kbd class="kt">Leva</kbd><h3>Muoviti</h3><p><span class="kt" style="display:inline">Trascina il pollice sinistro. Giù per scendere dalle piattaforme.</span><span class="kk">S per scendere dalle piattaforme e cadere più veloce.</span></p></div><div style="--k:#fff"><kbd class="kk">W</kbd><kbd class="kt ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500 19.500 11M12 3.500 4.500 11M12 11l7.500 7.500M12 11l-7.500 7.500"/></svg>Salto</kbd><h3>Salta</h3><p>Due volte in aria. Cadendo vicino al bordo ti aggrappi: su per risalire.</p></div><div style="--k:#ffd91f"><kbd class="kk">J</kbd><kbd class="kt ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11.5V8.8a1.8 1.8 0 0 1 3.6 0V7.6a1.8 1.8 0 0 1 3.6 0v.5a1.8 1.8 0 0 1 3.5.4v.8a1.7 1.7 0 0 1 3.3.6v4.6c0 3-2.3 5.5-5.5 5.5h-2.7C7.300 20 5 17.700 5 14.800z"/><path d="M8.600 8.600v3M12.200 8.300v3.300M15.700 9v2.600M5 12.400h6.300a1.700 1.700 0 0 1 0 3.400H9"/></svg>Att</kbd><h3>Attacco</h3><p>Premilo di seguito o tienilo premuto. Cambia con su, con giù, in corsa e in aria.</p></div><div style="--k:#ff8a2a"><kbd class="kk">K</kbd><kbd class="kt ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.500 11 3l5 2.300 1.700 4-7.600 3.700L5.700 11z"/><path d="m12.600 11.900 5.200 8.600 2.700-1.600-5.200-8.500"/></svg>Pesante</kbd><h3>Pesante</h3><p>Chiude le combo. Tienilo per caricarlo. Con su è un montante, in aria schiaccia.</p></div><div style="--k:#2fe6d6"><kbd class="kk">L</kbd><kbd class="kt ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.500 2.500 5 13.500h5.600L9.500 21.500 19 9.800h-6z"/></svg>Spec</kbd><h3>Speciale</h3><p>Il potere del lottatore, poi si ricarica. In aria con su torni sulla pedana.</p></div><div style="--k:#b9a8ff"><kbd class="kk">Shift</kbd><kbd class="kt ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.800 19.500 5.500v6c0 4.500-3.200 7.900-7.500 9.700-4.300-1.800-7.500-5.200-7.500-9.700v-6z"/><path d="M12 7v9"/></svg>Scudo</kbd><h3>Scudo</h3><p>Ognuno ha la sua difesa. Alzata all’ultimo istante è parata. Con una direzione schivi.</p></div><div style="--k:#b9a8ff"><kbd class="kk">O</kbd><kbd class="kt">Scudo<br>+ Att</kbd><h3>Presa</h3><p>Afferra anche chi para, poi lo lanci. L’attacco batte la presa.</p></div><div style="--k:#ffd91f"><kbd class="kk">I</kbd><kbd class="kt">★</kbd><h3>Super</h3><p>Quando la barra sotto il danno è piena. Si riempie colpendo e subendo.</p></div></div></div>
 
 <div class="screen face2" id="select" hidden>
  <div class="side r" id="panP2"></div><div class="side l" id="panP1"></div>
@@ -226,5 +226,5 @@ body:has(#pause:not([hidden])) #soundBtn{right:calc(var(--sr) + 106*var(--u))}bo
 <button class="btn" id="skipBtn" hidden><span>Salta</span></button>
 <div id="safe" style="position:fixed;visibility:hidden;pointer-events:none;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)"></div>
 <div id="rot"><svg viewBox="0 0 60 100"><rect x="5" y="5" width="50" height="90" rx="9"/><path d="M25 85h10"/></svg>Gira il telefono</div>
-<script type="module" src="js/game.js?v=17"></script>
+<script type="module" src="js/game.js?v=18"></script>
 </body></html>
